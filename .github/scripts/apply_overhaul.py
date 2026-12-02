@@ -770,7 +770,7 @@ src = src.replace('''\tforeman.add_child(sprite)
 
 # Keep physical collision geometry aligned with the active explorable zone.
 # These are walk-blocking building/stall footprints, not broad invisible walls.
-const _zone_collider_patch = r"""
+_zone_collider_patch = r"""
 func _rebuild_world_colliders() -> void:
 	for old_body in get_tree().get_nodes_in_group("generated_world_collider"):
 		old_body.queue_free()
