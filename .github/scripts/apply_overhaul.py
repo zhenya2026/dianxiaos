@@ -864,6 +864,9 @@ if _collider_patch_count != 1:
 # Give each named resident a time-of-day routine instead of random wandering all day.
 _npc_schedule_code = r"""
 const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
+# 1982-03-01 is Monday; advance the weekday as the in-game clock crosses midnight.
+var npc_schedule_weekday: int = 1
+var npc_schedule_last_minute: int = -1
 
 func _load_npc_daily_schedule(npc_name: String) -> Array[Dictionary]:
 	var id_by_name := {
@@ -926,8 +929,10 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 func _update_npc_ai(delta: float) -> void:
 	var resolver = NPC_SCHEDULE_SCRIPT.new()
 	var minute_of_day: int = posmod(int(minutes), 1440)
-	# Until the in-game calendar exposes a weekday, use the authored weekday routine.
-	var weekday: int = 1
+	if npc_schedule_last_minute >= 0 and npc_schedule_last_minute - minute_of_day > 720:
+		npc_schedule_weekday = (npc_schedule_weekday + 1) % 7
+	npc_schedule_last_minute = minute_of_day
+	var weekday: int = npc_schedule_weekday
 	for npc in npc_nodes:
 		if not npc.visible:
 			continue
