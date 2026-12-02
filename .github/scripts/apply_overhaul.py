@@ -194,14 +194,16 @@ src = src.replace('shape.radius = 11', 'shape.radius = 14').replace('shape.heigh
 pattern = r'func _build_npcs\(\) -> void:.*?(?=func _build_camera\(\) -> void:)'
 replacement = '''func _make_npc_frames(index: int) -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	var atlas := AtlasTexture.new()
-	atlas.atlas = NPC_SHEET
-	atlas.region = Rect2(Vector2(index * 80, 0), Vector2(80, 112))
 	for animation_name in ["idle", "walk_down", "walk_left", "walk_right", "walk_up"]:
 		frames.add_animation(animation_name)
-		frames.set_animation_speed(animation_name, 1.0)
 		frames.set_animation_loop(animation_name, true)
-		frames.add_frame(animation_name, atlas)
+		var frame_count := 2 if animation_name == "idle" else 4
+		frames.set_animation_speed(animation_name, 2.0 if animation_name == "idle" else 7.0)
+		for frame_index in range(frame_count):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = NPC_SHEET
+			atlas.region = Rect2(Vector2(frame_index * 80, index * 112), Vector2(80, 112))
+			frames.add_frame(animation_name, atlas)
 	return frames
 
 func _build_npcs() -> void:
@@ -713,6 +715,8 @@ func _show_prologue() -> void:
 \tcolumn.add_child(start)
 
 func _rebuild_world_colliders() -> void:
+\tfor old_body in get_tree().get_nodes_in_group("generated_world_collider"):
+\t\told_body.queue_free()
 \tvar areas: Array[Rect2] = [
 \t\tRect2(420, 35, 520, 300),
 \t\tRect2(1030, 70, 390, 285),
@@ -722,6 +726,7 @@ func _rebuild_world_colliders() -> void:
 \tfor area in areas:
 \t\tvar body := StaticBody2D.new()
 \t\tbody.name = "WorldObstacle"
+\t\tbody.add_to_group("generated_world_collider")
 \t\tbody.position = area.position + area.size * 0.5
 \t\tvar shape_node := CollisionShape2D.new()
 \t\tvar rect_shape := RectangleShape2D.new()
