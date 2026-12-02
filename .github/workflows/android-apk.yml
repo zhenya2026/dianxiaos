@@ -139,14 +139,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "===== PROJECT SETTINGS ====="
-          sed -n '1,220p' project.godot
-          echo "===== SCENES ====="
-          find . -type f -name '*.tscn' -not -path './.godot/*' | sort
-          echo "===== SCRIPTS ====="
-          find . -type f -name '*.gd' -not -path './.godot/*' | sort
-          echo "===== ART ASSETS ====="
-          find . -type f \\( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.svg' \\) -not -path './.godot/*' | sort | head -250
+          python3 - <<'PY'
+          from pathlib import Path
+          print('===== PROJECT SETTINGS =====')
+          print(Path('project.godot').read_text(encoding='utf-8'))
+          for pattern in ('*.tscn', '*.gd'):
+              for p in sorted(Path('.').rglob(pattern)):
+                  if '.godot' in p.parts: continue
+                  print(f'\\n===== FILE: {p} =====')
+                  if p.suffix in ('.gd', '.tscn'):
+                      print(p.read_text(encoding='utf-8', errors='replace'))
+          print('\\n===== IMAGE ASSETS =====')
+          for p in sorted(Path('.').rglob('*')):
+              if p.is_file() and p.suffix.lower() in ('.png','.webp','.jpg','.jpeg','.svg') and '.godot' not in p.parts:
+                  print(f'{p} {p.stat().st_size} bytes')
+          PY
 
       - name: Configure Godot Android paths
         run: |
