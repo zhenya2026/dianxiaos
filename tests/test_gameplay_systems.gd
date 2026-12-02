@@ -10,6 +10,7 @@ func _initialize() -> void:
 	_test_npc_schedule()
 	_test_npc_data()
 	_test_navigation_grid()
+	_test_navigation_no_route()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -88,3 +89,16 @@ func _test_navigation_grid() -> void:
 		if cell.y == 7:
 			passed_opening = true
 	assert(passed_opening, "NPC navigation should use the available opening in the wall.")
+
+func _test_navigation_no_route() -> void:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, 8, 8)
+	grid.cell_size = Vector2(32, 32)
+	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	# A complete wall separates the start and destination; no direct fallback is allowed.
+	for y in range(0, 8):
+		grid.set_point_solid(Vector2i(4, y), true)
+	var path: PackedVector2Array = grid.get_point_path(Vector2i(1, 3), Vector2i(6, 3))
+	assert(path.is_empty(), "An unreachable NPC destination must return no route, not a path through the wall.")
