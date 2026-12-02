@@ -71,7 +71,7 @@ jobs:
           p = Path("scripts/main.gd")
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              s2, n = re.subn(r'(?m)^(\s*var\s+walk_name)\s*:?=\s*', r'\1: String = ', s, count=1)
+              s2, n = re.subn(r'(?m)^(\s*var\s+walk_name)\s*:?=\s*', lambda m: m.group(1) + ': String = ', s, count=1)
               if n:
                   p.write_text(s2, encoding="utf-8")
                   print("Applied explicit String type to walk_name.")
@@ -104,62 +104,8 @@ jobs:
                       raise SystemExit("Android export preset options section missing")
                   s = s.replace(marker, marker + "\n" + line, 1)
           s = s.replace('gradle_build/use_gradle_build=false', 'gradle_build/use_gradle_build=true')
-          s = re.sub(r'(?m)^gradle_build/min_sdk=.*
-        run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-
-      - name: Import and validate project scripts
-        run: |
-          set -euo pipefail
-          godot --headless --editor --path . --quit
-
-      - name: Export Android APK
-        run: |
-          set -euo pipefail
-          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
-          test -s build/android/Hutong1982-0.3.1-arm64.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Hutong1982-Android-APK
-          path: build/android/*.apk
-          if-no-files-found: error
-          retention-days: 14
-, 'gradle_build/min_sdk=24', s)
-          s = re.sub(r'(?m)^gradle_build/target_sdk=.*
-        run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          EOF
-
-      - name: Import and validate project scripts
-        run: |
-          set -euo pipefail
-          godot --headless --editor --path . --quit
-
-      - name: Export Android APK
-        run: |
-          set -euo pipefail
-          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
-          test -s build/android/Hutong1982-0.3.1-arm64.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Hutong1982-Android-APK
-          path: build/android/*.apk
-          if-no-files-found: error
-          retention-days: 14
-, 'gradle_build/target_sdk=34', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', lambda _: 'gradle_build/min_sdk=24', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', lambda _: 'gradle_build/target_sdk=34', s)
           p.write_text(s, encoding="utf-8")
           print("Configured Android Gradle export with min SDK 24 and target SDK 34.")
           PY
