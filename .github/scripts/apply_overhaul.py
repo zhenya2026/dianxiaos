@@ -782,8 +782,8 @@ func _rebuild_npc_navigation_grid(areas: Array[Rect2]) -> void:
 	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	grid.update()
-	for y in range(grid.region.position.y, grid.region.end.y):
-		for x in range(grid.region.position.x, grid.region.end.x):
+	for y in range(grid.region.position.y, grid.region.position.y + grid.region.size.y):
+		for x in range(grid.region.position.x, grid.region.position.x + grid.region.size.x):
 			var center := Vector2((float(x) + 0.5) * NPC_NAV_CELL_SIZE, (float(y) + 0.5) * NPC_NAV_CELL_SIZE)
 			for area in areas:
 				if area.has_point(center):
@@ -903,6 +903,9 @@ func _rebuild_world_colliders() -> void:
 		body.add_child(shape_node)
 		add_child(body)
 	_rebuild_npc_navigation_grid(areas)
+	# A zone change rebuilds the grid; force every visible NPC to calculate a fresh route.
+	for npc in npc_nodes:
+		npc.set_meta("activity_key", "")
 """
 src, _collider_patch_count = re.subn(
     r'(?ms)^func _rebuild_world_colliders\(\) -> void:.*?(?=^func |\Z)',
