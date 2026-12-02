@@ -61,6 +61,10 @@ jobs:
           ls -la
           test -f project.godot
           test -f export_presets.cfg
+          echo "===== SOURCE scripts/main.gd lines 88-100 ====="
+          nl -ba scripts/main.gd | sed -n '88,100p'
+          echo "===== ORIGINAL export_presets.cfg ====="
+          cat export_presets.cfg
           python3 - <<'PY'
           from pathlib import Path
           import re
