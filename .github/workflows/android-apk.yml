@@ -135,6 +135,19 @@ jobs:
           print("Configured standard Android debug APK export.")
           PY
 
+      - name: Inspect game scenes, scripts and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "===== PROJECT SETTINGS ====="
+          sed -n '1,220p' project.godot
+          echo "===== SCENES ====="
+          find . -type f -name '*.tscn' -not -path './.godot/*' | sort
+          echo "===== SCRIPTS ====="
+          find . -type f -name '*.gd' -not -path './.godot/*' | sort
+          echo "===== ART ASSETS ====="
+          find . -type f \\( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.svg' \\) -not -path './.godot/*' | sort | head -250
+
       - name: Configure Godot Android paths
         run: |
           set -euo pipefail
