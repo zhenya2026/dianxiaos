@@ -1,8 +1,6 @@
 name: Build Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 permissions:
   contents: read
@@ -221,6 +219,8 @@ jobs:
           grep -q 'walk-player.png' scripts/main.gd
           grep -q 'scene-factory.jpg' scripts/main.gd
           echo "Migration art is now referenced by the runtime game script."
+          cp scripts/main.gd build/audit/main.gd
+          echo "Captured the exact integrated runtime source for review."
 
       - name: Configure Godot Android paths
         run: |
