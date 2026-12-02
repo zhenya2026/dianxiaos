@@ -138,6 +138,14 @@ src = src.replace(
     'sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))',
     1
 )
+src = src.replace(
+    'sprite.sprite_frames = _make_npc_frames(5)',
+    'sprite.sprite_frames = _make_npc_frames(MAN_WALK_TEX, Vector2i(369, 402))'
+)
+src = src.replace(
+    'sprite.position = Vector2(0, -34)\\n\\tsprite.scale = Vector2(0.82,0.82)',
+    'sprite.position = Vector2(0, -56)\\n\\tsprite.scale = Vector2(64.0 / 369.0, 112.0 / 402.0)'
+)
 src = src.replace('sprite.modulate = def.tint', 'sprite.modulate = Color.WHITE')
 
 # Rebind the two extra-area textures to the supplied period-art scenes.
