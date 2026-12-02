@@ -756,5 +756,24 @@ src = src.replace('''\tforeman.add_child(sprite)
 \tforeman.add_child(foreman_body)
 \tadd_child(foreman)''', 1)
 
+
+# Remove duplicate top-level GDScript function definitions created by repeated patch passes.
+# Keep the first implementation of each function and retain all following unique methods.
+_func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\\(", src))
+if _func_matches:
+    _parts = []
+    _seen_funcs = set()
+    _cursor = 0
+    for _i, _match in enumerate(_func_matches):
+        _parts.append(src[_cursor:_match.start()])
+        _end = _func_matches[_i + 1].start() if _i + 1 < len(_func_matches) else len(src)
+        _name = _match.group(1)
+        if _name not in _seen_funcs:
+            _parts.append(src[_match.start():_end])
+            _seen_funcs.add(_name)
+        _cursor = _end
+    _parts.append(src[_cursor:])
+    src = "".join(_parts)
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
