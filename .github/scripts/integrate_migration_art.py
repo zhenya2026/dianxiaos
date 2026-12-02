@@ -128,8 +128,16 @@ src = src.replace('sprite.sprite_frames = _make_npc_frames(index)', '''var art_p
 		sprite.sprite_frames = _make_npc_frames(art_profile.sheet, art_profile.cell)
 		sprite.position = Vector2(0, -float(art_profile.height) * 0.5)
 		sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))''')
-src = src.replace('sprite.scale = Vector2(0.82, 0.82)', 'sprite.scale = Vector2(0.25, 0.25)')
-src = src.replace('sprite.position = Vector2(0, -34)', 'sprite.position = Vector2(0, -48)')
+src = src.replace(
+    'sprite.position = Vector2(0, -34)',
+    'sprite.position = Vector2(0, -float(art_profile.height) * 0.5)',
+    1
+)
+src = src.replace(
+    'sprite.scale = Vector2(0.82, 0.82)',
+    'sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))',
+    1
+)
 src = src.replace('sprite.modulate = def.tint', 'sprite.modulate = Color.WHITE')
 
 # Rebind the two extra-area textures to the supplied period-art scenes.
