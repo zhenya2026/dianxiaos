@@ -224,6 +224,7 @@ jobs:
           grep -q '_rebuild_npc_navigation_grid' scripts/main.gd
           grep -q '_build_npc_nav_path' scripts/main.gd
           grep -q 'npc_navigation_grid.get_point_path' scripts/main.gd
+          grep -q '_test_navigation_grid' tests/test_gameplay_systems.gd
           test -s scripts/systems/npc_schedule.gd
           test -s data/npcs/major_npcs.json
           echo "Migration art, authored NPC schedules, and obstacle-aware NPC navigation are wired into the runtime game script."
