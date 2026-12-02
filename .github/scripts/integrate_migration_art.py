@@ -165,5 +165,29 @@ src = src.replace(
     '\t_load_game_if_exists()\n\t_show_prologue()',
     '\tvar has_existing_save := FileAccess.file_exists(SAVE_PATH)\n\t_load_game_if_exists()\n\tif not has_existing_save:\n\t\t_show_prologue()'
 )
+# Expose the supplied school scene as a real explorable destination.
+area_list_old = '''{"label":"县城集市", "zone":"market"},
+		{"label":"青河机械厂", "zone":"factory"}'''
+area_list_new = '''{"label":"县城集市", "zone":"market"},
+		{"label":"青河县学校", "zone":"school"},
+		{"label":"青河机械厂", "zone":"factory"}'''
+if area_list_old in src:
+    src = src.replace(area_list_old, area_list_new, 1)
+
+market_branch = '''	elif zone_name == "market":
+		current_zone = "market"'''
+school_branch = '''	elif zone_name == "school":
+		current_zone = "school"
+		world_sprite.texture = SCHOOL_TEX
+		player.position = Vector2(835, 470)
+		for npc in npc_nodes:
+			npc.visible = npc.name == "小明"
+			if npc.name == "小明":
+				npc.position = Vector2(1010, 500)
+	elif zone_name == "market":
+		current_zone = "market"'''
+if market_branch in src:
+    src = src.replace(market_branch, school_branch, 1)
+
 main.write_text(src, encoding="utf-8")
 print("Integrated supplied 1982 scene plates and 5x4 character walk sheets; retained source aspect ratio.")
