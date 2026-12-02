@@ -135,7 +135,7 @@ src = src.replace(
 )
 src = src.replace(
     'sprite.scale = Vector2(0.82, 0.82)',
-    'sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))',
+    'sprite.scale = Vector2(float(art_profile.width) / float(art_profile.cell.x), float(art_profile.height) / float(art_profile.cell.y))',
     1
 )
 src = src.replace(
