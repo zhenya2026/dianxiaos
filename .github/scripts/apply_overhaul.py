@@ -9,7 +9,8 @@ main_path = ROOT / "scripts/main.gd"
 src = main_path.read_text(encoding="utf-8")
 # Runtime bridge for the authored major-NPC schedule data.
 src = src.replace(
-    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")',
+    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
+var npc_schedule_resolver = NPC_SCHEDULE_SCRIPT.new()',
     'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")'
 )
 
@@ -927,7 +928,7 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 	return home
 
 func _update_npc_ai(delta: float) -> void:
-	var resolver = NPC_SCHEDULE_SCRIPT.new()
+	var resolver = npc_schedule_resolver
 	var minute_of_day: int = posmod(int(minutes), 1440)
 	if npc_schedule_last_minute >= 0 and npc_schedule_last_minute - minute_of_day > 720:
 		npc_schedule_weekday = (npc_schedule_weekday + 1) % 7
