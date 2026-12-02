@@ -171,6 +171,47 @@ jobs:
           test -s assets/qinghe_courtyard.png
           test -s assets/qinghe_market.png
 
+      - name: Extract and inspect supplied art migration pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="./1982场景与人物素材迁移包.zip"
+          test -s "$ARCHIVE" || { echo "Supplied art migration archive is missing."; exit 1; }
+          mkdir -p /tmp/hutong-art assets/migration build/audit
+          unzip -q "$ARCHIVE" -d /tmp/hutong-art
+          SOURCE="/tmp/hutong-art/migration_source"
+          test -d "$SOURCE/assets" || { echo "migration_source/assets not found."; exit 1; }
+          cp -a "$SOURCE/assets/." assets/migration/
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          root = Path("assets/migration")
+          rows = []
+          for path in sorted(root.rglob("*")):
+              if not path.is_file():
+                  continue
+              item = {"file": str(path), "bytes": path.stat().st_size}
+              try:
+                  with Image.open(path) as im:
+                      item.update({"width": im.width, "height": im.height, "mode": im.mode, "frames": getattr(im, "n_frames", 1)})
+                      if path.name.startswith("walk-") or path.name in ("player-sprite.png", "npc-wang.png", "npc-xiaoming.png"):
+                          item["frame_grid_candidates"] = [
+                              {"columns": c, "rows": r, "cell": [im.width // c, im.height // r]}
+                              for c, r in ((5,4),(4,4),(4,6),(5,5),(4,5))
+                              if im.width % c == 0 and im.height % r == 0
+                          ]
+              except Exception:
+                  pass
+              rows.append(item)
+          report = {"asset_count": len(rows), "assets": rows}
+          Path("build/audit/migration-art-manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+          cp "$SOURCE/App.tsx" build/audit/migration-App.tsx
+          cp "$SOURCE/theme.css" build/audit/migration-theme.css
+          echo "Copied supplied art into assets/migration for controlled integration."
+
       - name: Configure Godot Android paths
         run: |
           set -euo pipefail
