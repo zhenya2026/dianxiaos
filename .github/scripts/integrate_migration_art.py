@@ -144,7 +144,7 @@ src = src.replace(
 )
 src = src.replace(
     'sprite.position = Vector2(0, -34)\n\tsprite.scale = Vector2(0.82,0.82)',
-    'sprite.position = Vector2(0, -56)\\n\\tsprite.scale = Vector2(64.0 / 369.0, 112.0 / 402.0)'
+    'sprite.position = Vector2(0, -56)\n\tsprite.scale = Vector2(64.0 / 369.0, 112.0 / 402.0)'
 )
 src = src.replace('sprite.modulate = def.tint', 'sprite.modulate = Color.WHITE')
 
