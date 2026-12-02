@@ -81,6 +81,195 @@ jobs:
           else:
               raise SystemExit("scripts/main.gd not found")
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("project.godot")
+          s = p.read_text(encoding="utf-8")
+          key = "textures/vram_compression/import_etc2_astc"
+          line = key + "=true"
+          pattern = rf'(?m)^{re.escape(key)}=.*
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("export_presets.cfg")
+          s = p.read_text(encoding="utf-8")
+          vals = {
+              "keystore/debug": str(Path.home() / ".android/debug.keystore"),
+              "keystore/debug_user": "androiddebugkey",
+              "keystore/debug_password": "android",
+          }
+          for key, value in vals.items():
+              line = f'{key}="{value}"'
+              pattern = rf'(?m)^{re.escape(key)}=.*$'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, lambda _: line, s)
+              else:
+                  marker = "[preset.0.options]"
+                  if marker not in s:
+                      raise SystemExit("Android export preset options section missing")
+                  s = s.replace(marker, marker + "\n" + line, 1)
+          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*$', lambda _: 'gradle_build/use_gradle_build=false', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', '', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', '', s)
+          p.write_text(s, encoding="utf-8")
+          print("Configured standard Android APK template export (Gradle disabled).")
+          PY
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import and validate Godot project
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
+          echo "Godot project import completed."
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          test -s build/android/Hutong1982-0.3.1-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Android-APK
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+          if re.search(pattern, s):
+              s = re.sub(pattern, lambda _: line, s)
+          elif re.search(r'(?m)^\\[rendering\\]\\s*
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("export_presets.cfg")
+          s = p.read_text(encoding="utf-8")
+          vals = {
+              "keystore/debug": str(Path.home() / ".android/debug.keystore"),
+              "keystore/debug_user": "androiddebugkey",
+              "keystore/debug_password": "android",
+          }
+          for key, value in vals.items():
+              line = f'{key}="{value}"'
+              pattern = rf'(?m)^{re.escape(key)}=.*$'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, lambda _: line, s)
+              else:
+                  marker = "[preset.0.options]"
+                  if marker not in s:
+                      raise SystemExit("Android export preset options section missing")
+                  s = s.replace(marker, marker + "\n" + line, 1)
+          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*$', lambda _: 'gradle_build/use_gradle_build=false', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', '', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', '', s)
+          p.write_text(s, encoding="utf-8")
+          print("Configured standard Android APK template export (Gradle disabled).")
+          PY
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import and validate Godot project
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
+          echo "Godot project import completed."
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          test -s build/android/Hutong1982-0.3.1-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Android-APK
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+, s):
+              s = re.sub(r'(?m)^\\[rendering\\]\\s*
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("export_presets.cfg")
+          s = p.read_text(encoding="utf-8")
+          vals = {
+              "keystore/debug": str(Path.home() / ".android/debug.keystore"),
+              "keystore/debug_user": "androiddebugkey",
+              "keystore/debug_password": "android",
+          }
+          for key, value in vals.items():
+              line = f'{key}="{value}"'
+              pattern = rf'(?m)^{re.escape(key)}=.*$'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, lambda _: line, s)
+              else:
+                  marker = "[preset.0.options]"
+                  if marker not in s:
+                      raise SystemExit("Android export preset options section missing")
+                  s = s.replace(marker, marker + "\n" + line, 1)
+          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*$', lambda _: 'gradle_build/use_gradle_build=false', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', '', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', '', s)
+          p.write_text(s, encoding="utf-8")
+          print("Configured standard Android APK template export (Gradle disabled).")
+          PY
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import and validate Godot project
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
+          echo "Godot project import completed."
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          test -s build/android/Hutong1982-0.3.1-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Android-APK
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+, lambda m: m.group(0) + "\\n" + line, s, count=1)
+          else:
+              s += "\\n[rendering]\\n" + line + "\\n"
+          p.write_text(s, encoding="utf-8")
+          print("Enabled ETC2/ASTC texture import required for Android export.")
+          PY
+          grep -n -A8 '^\\[rendering\\]' project.godot
           mkdir -p build/android
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
