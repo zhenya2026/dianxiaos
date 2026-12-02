@@ -104,7 +104,11 @@ jobs:
                   if marker not in s:
                       raise SystemExit("Android export preset options section missing")
                   s = s.replace(marker, marker + "\n" + line, 1)
-          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*
+          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*$', lambda _: 'gradle_build/use_gradle_build=false', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', '', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', '', s)
+          p.write_text(s, encoding="utf-8")
+          print("Configured standard Android APK template export (Gradle disabled).")
           PY
 
       - name: Configure Godot Android paths
