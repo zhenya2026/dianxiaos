@@ -80,14 +80,14 @@ if count != 1:
 npc_frames = r"""
 func _npc_art_profile(npc_name: String) -> Dictionary:
 	if npc_name.contains("王"):
-		return {"sheet": WANG_WALK_TEX, "cell": Vector2i(322, 372), "height": 110.0}
+		return {"sheet": WANG_WALK_TEX, "cell": Vector2i(322, 372), "width": 70.0, "height": 110.0}
 	if npc_name.contains("小明"):
-		return {"sheet": XIAOMING_WALK_TEX, "cell": Vector2i(282, 339), "height": 106.0}
+		return {"sheet": XIAOMING_WALK_TEX, "cell": Vector2i(282, 339), "width": 55.0, "height": 106.0}
 	if npc_name.contains("男孩"):
-		return {"sheet": BOY_WALK_TEX, "cell": Vector2i(207, 270), "height": 92.0}
+		return {"sheet": BOY_WALK_TEX, "cell": Vector2i(207, 270), "width": 69.0, "height": 92.0}
 	if npc_name.contains("姑娘") or npc_name.contains("女孩") or npc_name.contains("方婶"):
-		return {"sheet": GIRL_WALK_TEX, "cell": Vector2i(323, 384), "height": 104.0}
-	return {"sheet": MAN_WALK_TEX, "cell": Vector2i(369, 402), "height": 112.0}
+		return {"sheet": GIRL_WALK_TEX, "cell": Vector2i(323, 384), "width": 50.0, "height": 104.0}
+	return {"sheet": MAN_WALK_TEX, "cell": Vector2i(369, 402), "width": 64.0, "height": 112.0}
 
 func _make_npc_frames(sheet: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var frames := SpriteFrames.new()
@@ -127,7 +127,7 @@ src = src.replace('player_anim.scale = Vector2(0.23, 0.23)', 'player_anim.scale 
 src = src.replace('sprite.sprite_frames = _make_npc_frames(index)', '''var art_profile: Dictionary = _npc_art_profile(str(def.name))
 		sprite.sprite_frames = _make_npc_frames(art_profile.sheet, art_profile.cell)
 		sprite.position = Vector2(0, -float(art_profile.height) * 0.5)
-		sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))''')
+		sprite.scale = Vector2(float(art_profile.width) / float(art_profile.cell.x), float(art_profile.height) / float(art_profile.cell.y))''')
 src = src.replace(
     'sprite.position = Vector2(0, -34)',
     'sprite.position = Vector2(0, -float(art_profile.height) * 0.5)',
