@@ -221,9 +221,12 @@ jobs:
           grep -q 'func _load_npc_daily_schedule' scripts/main.gd
           grep -q 'resolver.resolve_activity' scripts/main.gd
           grep -q 'daily_schedule' scripts/main.gd
+          grep -q '_rebuild_npc_navigation_grid' scripts/main.gd
+          grep -q '_build_npc_nav_path' scripts/main.gd
+          grep -q 'npc_navigation_grid.get_point_path' scripts/main.gd
           test -s scripts/systems/npc_schedule.gd
           test -s data/npcs/major_npcs.json
-          echo "Migration art and authored NPC schedules are wired into the runtime game script."
+          echo "Migration art, authored NPC schedules, and obstacle-aware NPC navigation are wired into the runtime game script."
           cp scripts/main.gd build/audit/main.gd
           echo "Captured the exact integrated runtime source for review."
 
