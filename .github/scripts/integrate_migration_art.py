@@ -78,11 +78,18 @@ if count != 1:
     raise SystemExit("Could not replace player animation builder")
 
 npc_frames = r"""
-func _make_npc_frames(index: int) -> SpriteFrames:
-	var sheets: Array[Texture2D] = [GIRL_WALK_TEX, MAN_WALK_TEX, WANG_WALK_TEX, MAN_WALK_TEX, GIRL_WALK_TEX, MAN_WALK_TEX]
-	var cells: Array[Vector2i] = [Vector2i(323,384), Vector2i(369,402), Vector2i(322,372), Vector2i(369,402), Vector2i(323,384), Vector2i(369,402)]
-	var sheet: Texture2D = sheets[clampi(index, 0, sheets.size() - 1)]
-	var cell: Vector2i = cells[clampi(index, 0, cells.size() - 1)]
+func _npc_art_profile(npc_name: String) -> Dictionary:
+	if npc_name.contains("王"):
+		return {"sheet": WANG_WALK_TEX, "cell": Vector2i(322, 372), "height": 110.0}
+	if npc_name.contains("小明"):
+		return {"sheet": XIAOMING_WALK_TEX, "cell": Vector2i(282, 339), "height": 106.0}
+	if npc_name.contains("男孩"):
+		return {"sheet": BOY_WALK_TEX, "cell": Vector2i(207, 270), "height": 92.0}
+	if npc_name.contains("姑娘") or npc_name.contains("女孩") or npc_name.contains("方婶"):
+		return {"sheet": GIRL_WALK_TEX, "cell": Vector2i(323, 384), "height": 104.0}
+	return {"sheet": MAN_WALK_TEX, "cell": Vector2i(369, 402), "height": 112.0}
+
+func _make_npc_frames(sheet: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	var directions := ["down", "up", "right", "left"]
 	for row_index in range(4):
@@ -116,7 +123,11 @@ src = src.replace('player_anim.scale = Vector2(0.48, 0.48)', 'player_anim.scale 
 src = src.replace('player_anim.scale = Vector2(0.29, 0.29)', 'player_anim.scale = Vector2(0.25, 0.25)')
 src = src.replace('player_anim.scale = Vector2(0.23, 0.23)', 'player_anim.scale = Vector2(0.25, 0.25)')
 
-# NPC sprites use individual migration sheets, not the old generated colour-block atlas.
+# NPC sprites use identity-matched migration sheets and their authored native heights.
+src = src.replace('sprite.sprite_frames = _make_npc_frames(index)', '''var art_profile: Dictionary = _npc_art_profile(str(def.name))
+		sprite.sprite_frames = _make_npc_frames(art_profile.sheet, art_profile.cell)
+		sprite.position = Vector2(0, -float(art_profile.height) * 0.5)
+		sprite.scale = Vector2(float(art_profile.height) / float(art_profile.cell.y), float(art_profile.height) / float(art_profile.cell.y))''')
 src = src.replace('sprite.scale = Vector2(0.82, 0.82)', 'sprite.scale = Vector2(0.25, 0.25)')
 src = src.replace('sprite.position = Vector2(0, -34)', 'sprite.position = Vector2(0, -48)')
 src = src.replace('sprite.modulate = def.tint', 'sprite.modulate = Color.WHITE')
