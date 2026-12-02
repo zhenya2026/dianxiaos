@@ -759,7 +759,7 @@ src = src.replace('''\tforeman.add_child(sprite)
 
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
 # Keep the first implementation of each function and retain all following unique methods.
-_func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\\(", src))
+_func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\(", src))
 if _func_matches:
     _parts = []
     _seen_funcs = set()
