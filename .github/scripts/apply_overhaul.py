@@ -7,13 +7,6 @@ ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
 main_path = ROOT / "scripts/main.gd"
 src = main_path.read_text(encoding="utf-8")
-# Runtime bridge for the authored major-NPC schedule data.
-src = src.replace(
-    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
-var npc_schedule_resolver = NPC_SCHEDULE_SCRIPT.new()',
-    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")'
-)
-
 def make_bg(kind):
     W, H = 836, 470
     im = Image.new("RGB", (W, H), "#b8ad88")
@@ -865,6 +858,7 @@ if _collider_patch_count != 1:
 # Give each named resident a time-of-day routine instead of random wandering all day.
 _npc_schedule_code = r"""
 const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
+var npc_schedule_resolver = NPC_SCHEDULE_SCRIPT.new()
 # 1982-03-01 is Monday; advance the weekday as the in-game clock crosses midnight.
 var npc_schedule_weekday: int = 1
 var npc_schedule_last_minute: int = -1
