@@ -9,6 +9,7 @@ func _initialize() -> void:
 	_test_memory_book()
 	_test_npc_schedule()
 	_test_npc_data()
+	_test_navigation_grid()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -67,3 +68,23 @@ func _test_npc_data() -> void:
 		assert(not npc.get("schedule", []).is_empty(), "Every major NPC needs a daily schedule.")
 		var current: Dictionary = resolver.resolve_activity(npc["schedule"], 600, 2, "summer", "clear", {"location": npc.get("home_location", "")})
 		assert(not str(current.get("location", "")).is_empty(), "Schedule resolution must return a location.")
+
+func _test_navigation_grid() -> void:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, 10, 8)
+	grid.cell_size = Vector2(32, 32)
+	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	# A wall blocks the direct route; NPCs must go around its lower opening.
+	for y in range(0, 7):
+		grid.set_point_solid(Vector2i(4, y), true)
+	var path: PackedVector2Array = grid.get_point_path(Vector2i(2, 3), Vector2i(7, 3))
+	assert(path.size() > 5, "NPC navigation should route around a blocked corridor.")
+	var passed_opening := false
+	for point in path:
+		var cell := Vector2i(int(floor(point.x / 32.0)), int(floor(point.y / 32.0)))
+		assert(not grid.is_point_solid(cell), "NPC navigation path must not cross solid cells.")
+		if cell.y == 7:
+			passed_opening = true
+	assert(passed_opening, "NPC navigation should use the available opening in the wall.")
