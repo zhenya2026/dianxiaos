@@ -733,5 +733,28 @@ func _rebuild_world_colliders() -> void:
 '''
 src = src.replace('func _build_world() -> void:', extra + 'func _build_world() -> void:', 1)
 
+
+# Rebuild the correct obstacle set whenever the player changes between street and factory.
+src = src.replace('''\tworld_sprite.texture = FACTORY_TEX
+\tplayer.position = Vector2(835, 760)''', '''\tworld_sprite.texture = FACTORY_TEX
+\t_rebuild_world_colliders()
+\tplayer.position = Vector2(835, 760)''', 1)
+src = src.replace('''\tworld_sprite.texture = WORLD_TEX
+\tplayer.position = Vector2(1570, 470)''', '''\tworld_sprite.texture = WORLD_TEX
+\t_rebuild_world_colliders()
+\tplayer.position = Vector2(1570, 470)''', 1)
+# Factory foreman is also a solid character, not a walk-through decoration.
+src = src.replace('''\tforeman.add_child(sprite)
+\tadd_child(foreman)''', '''\tforeman.add_child(sprite)
+\tvar foreman_body := StaticBody2D.new()
+\tvar foreman_shape := CollisionShape2D.new()
+\tvar foreman_capsule := CapsuleShape2D.new()
+\tforeman_capsule.radius = 10.0
+\tforeman_capsule.height = 30.0
+\tforeman_shape.shape = foreman_capsule
+\tforeman_body.add_child(foreman_shape)
+\tforeman.add_child(foreman_body)
+\tadd_child(foreman)''', 1)
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
