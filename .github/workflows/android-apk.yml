@@ -206,6 +206,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Hutong1982-Android-APK
-          path: |\n            build/android/*.apk\n            build/audit/*
+          path: |
+            build/android/*.apk
+            build/audit/*
           if-no-files-found: error
           retention-days: 14
