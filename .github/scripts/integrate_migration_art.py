@@ -54,7 +54,7 @@ func _make_frames(_row: int) -> SpriteFrames:
 	var cell := Vector2i(376, 444)
 	var directions := ["down", "up", "right", "left"]
 	for row_index in range(4):
-		var animation_name := "walk_" + directions[row_index]
+		var animation_name: String = "walk_" + directions[row_index]
 		frames.add_animation(animation_name)
 		frames.set_animation_speed(animation_name, 8.0)
 		frames.set_animation_loop(animation_name, true)
@@ -86,7 +86,7 @@ func _make_npc_frames(index: int) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	var directions := ["down", "up", "right", "left"]
 	for row_index in range(4):
-		var animation_name := "walk_" + directions[row_index]
+		var animation_name: String = "walk_" + directions[row_index]
 		frames.add_animation(animation_name)
 		frames.set_animation_speed(animation_name, 7.0)
 		frames.set_animation_loop(animation_name, true)
