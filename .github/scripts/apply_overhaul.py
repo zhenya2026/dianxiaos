@@ -7,6 +7,11 @@ ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
 main_path = ROOT / "scripts/main.gd"
 src = main_path.read_text(encoding="utf-8")
+# Runtime bridge for the authored major-NPC schedule data.
+src = src.replace(
+    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")',
+    'const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")'
+)
 
 def make_bg(kind):
     W, H = 836, 470
@@ -219,6 +224,7 @@ func _build_npcs() -> void:
 		npc.position = def.pos
 		npc.z_index = 0
 		npc.set_meta("definition", def)
+		npc.set_meta("daily_schedule", _load_npc_daily_schedule(str(def.name)))
 		npc.set_meta("origin", def.pos)
 		npc.set_meta("wander_target", def.pos)
 		npc.set_meta("wander_timer", randf_range(1.0, 4.0))
@@ -857,39 +863,90 @@ if _collider_patch_count != 1:
 
 # Give each named resident a time-of-day routine instead of random wandering all day.
 _npc_schedule_code = r"""
+const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
+
+func _load_npc_daily_schedule(npc_name: String) -> Array[Dictionary]:
+	var id_by_name := {
+		"王大爷": "wang", "方婶": "fang", "小明": "xiaoming",
+		"赵师傅": "zhao", "刘大爷": "laoliu"
+	}
+	var npc_id: String = str(id_by_name.get(npc_name, ""))
+	if npc_id.is_empty():
+		return []
+	var file := FileAccess.open("res://data/npcs/major_npcs.json", FileAccess.READ)
+	if file == null:
+		push_warning("Major NPC schedule data is unavailable.")
+		return []
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		return []
+	for entry in parsed.get("npcs", []):
+		if str(entry.get("id", "")) == npc_id:
+			var result: Array[Dictionary] = []
+			for item in entry.get("schedule", []):
+				if item is Dictionary:
+					result.append(item.duplicate(true))
+			return result
+	return []
+
+func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
+	match current_zone:
+		"courtyard":
+			var courtyard_points := {
+				"courtyard": Vector2(470, 390),
+				"courtyard_wang_home": Vector2(650, 270),
+				"courtyard_fang_home": Vector2(300, 360),
+				"courtyard_xiaoming_home": Vector2(600, 390),
+				"courtyard_chess_corner": Vector2(650, 390)
+			}
+			return courtyard_points.get(location, home)
+		"street":
+			if location == "old_street":
+				return Vector2(930, 475)
+			return home
+		"school":
+			if location == "school":
+				return Vector2(1010, 500)
+			return home
+		"factory":
+			var factory_points := {
+				"factory_residential_block": Vector2(470, 420),
+				"factory_workshop": Vector2(1510, 520),
+				"factory_canteen": Vector2(1200, 520)
+			}
+			return factory_points.get(location, home)
+		"market":
+			if location == "market":
+				return Vector2(420, 410)
+			if location == "market_residential_lane":
+				return Vector2(100, 400)
+			return home
+	return home
+
 func _update_npc_ai(delta: float) -> void:
-	var hour := int(minutes / 60.0) % 24
+	var resolver = NPC_SCHEDULE_SCRIPT.new()
+	var minute_of_day: int = posmod(int(minutes), 1440)
+	# Until the in-game calendar exposes a weekday, use the authored weekday routine.
+	var weekday: int = 1
 	for npc in npc_nodes:
 		if not npc.visible:
 			continue
-		var def: Dictionary = npc.get_meta("definition")
-		var schedule := str(def.get("schedule", "wander"))
-		var home: Vector2 = def.get("pos", npc.position)
-		var anchor := home
-		match schedule:
-			"shop":
-				anchor = home if hour >= 7 and hour < 18 else Vector2(550, 700)
-			"factory":
-				anchor = home if hour < 7 or hour >= 17 else Vector2(1510, 720)
-			"school":
-				anchor = home if hour < 7 or hour >= 16 else Vector2(1000, 190)
-			"wander":
-				anchor = Vector2(470, 690) if hour < 6 or hour >= 21 else home
-		if npc.get_meta("schedule_anchor", Vector2(-9999, -9999)) != anchor:
+		var home: Vector2 = npc.get_meta("origin", npc.position)
+		var schedule: Array[Dictionary] = npc.get_meta("daily_schedule", [])
+		var fallback := {"location": "", "activity": "stay_nearby"}
+		var activity: Dictionary = resolver.resolve_activity(schedule, minute_of_day, weekday, "spring", "clear", fallback)
+		var location: String = str(activity.get("location", ""))
+		var anchor: Vector2 = _npc_position_for_location(location, home)
+		var activity_key: String = location + ":" + str(activity.get("activity", ""))
+		if str(npc.get_meta("activity_key", "")) != activity_key:
+			npc.set_meta("activity_key", activity_key)
 			npc.set_meta("schedule_anchor", anchor)
 			npc.set_meta("wander_target", anchor)
-			npc.set_meta("wander_timer", 0.0)
-		var timer := float(npc.get_meta("wander_timer", 0.0)) - delta
-		npc.set_meta("wander_timer", timer)
-		if timer <= 0.0:
-			var target := anchor + Vector2(randf_range(-34, 34), randf_range(-18, 18))
-			npc.set_meta("wander_target", target)
-			npc.set_meta("wander_timer", randf_range(3.0, 7.0))
-		var target: Vector2 = npc.get_meta("wander_target")
+		var target: Vector2 = npc.get_meta("wander_target", anchor)
 		var diff := target - npc.position
 		var sprite := npc.get_child(0) as AnimatedSprite2D
-		if diff.length() > 4.0:
-			npc.position += diff.normalized() * 20.0 * delta
+		if diff.length() > 3.0:
+			npc.position += diff.normalized() * 24.0 * delta
 			npc.position.x = clampf(npc.position.x, 24.0, WORLD_SIZE.x - 24.0)
 			npc.position.y = clampf(npc.position.y, 150.0, WORLD_SIZE.y - 28.0)
 			if absf(diff.x) > absf(diff.y):
