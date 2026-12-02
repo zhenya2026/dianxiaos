@@ -71,7 +71,13 @@ func _make_frames(_row: int) -> SpriteFrames:
 	idle.region = Rect2(Vector2i(0, 0), cell)
 	frames.add_frame("idle", idle)
 	return frames
+"""
+src, count = re.subn(r'(?ms)^func _make_frames\(row: int\) -> SpriteFrames:.*?(?=^func )',
+                     lambda _: player_frames + "\n", src, count=1)
+if count != 1:
+    raise SystemExit("Could not replace player animation builder")
 
+npc_frames = r"""
 func _make_npc_frames(index: int) -> SpriteFrames:
 	var sheets: Array[Texture2D] = [GIRL_WALK_TEX, MAN_WALK_TEX, WANG_WALK_TEX, MAN_WALK_TEX, GIRL_WALK_TEX, MAN_WALK_TEX]
 	var cells: Array[Vector2i] = [Vector2i(323,384), Vector2i(369,402), Vector2i(322,372), Vector2i(369,402), Vector2i(323,384), Vector2i(369,402)]
@@ -98,10 +104,11 @@ func _make_npc_frames(index: int) -> SpriteFrames:
 	frames.add_frame("idle", idle)
 	return frames
 """
-src, count = re.subn(r'(?ms)^func _make_frames\(row: int\) -> SpriteFrames:.*?(?=^func )',
-                     lambda _: player_frames + "\n", src, count=1)
-if count != 1:
-    raise SystemExit("Could not replace player animation builder")
+src, npc_count = re.subn(r'(?ms)^func _make_npc_frames\(index: int\) -> SpriteFrames:.*?(?=^func )',
+                         lambda _: npc_frames + "\\n", src, count=1)
+if npc_count != 1:
+    raise SystemExit("Could not replace NPC animation builder")
+
 
 # Replace the player anchor/scale to match the 112px native-height reference character.
 src = src.replace('player_anim.position = Vector2(0, -3)', 'player_anim.position = Vector2(0, -56)')
