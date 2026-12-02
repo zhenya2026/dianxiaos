@@ -100,8 +100,8 @@ make_bg("courtyard").save(ASSETS / "qinghe_courtyard.png")
 make_bg("market").save(ASSETS / "qinghe_market.png")
 
 # Six individually designed 80x112 pixel characters; transparent background.
-sheet = Image.new("RGBA", (80*6,112), (0,0,0,0))
-def character(index, kind):
+sheet = Image.new("RGBA", (80*4,112*6), (0,0,0,0))
+def character(index, kind, pose=0):
     im = Image.new("RGBA",(80,112),(0,0,0,0)); d=ImageDraw.Draw(im)
     # soft ground shadow
     d.ellipse((19,99,62,108), fill=(40,34,27,75))
@@ -118,9 +118,13 @@ def character(index, kind):
         coat="#526d8c"; lower="#455a79"; hair="#29242a"
     else:
         coat="#4d7180"; lower="#394c55"; hair="#302b27"
-    # legs and shoes
-    d.rectangle((29,78,38,99), fill="#4a3e36"); d.rectangle((45,78,54,99), fill="#4a3e36")
-    d.rectangle((25,96,40,103), fill="#302b28"); d.rectangle((43,96,59,103), fill="#302b28")
+    # Four distinct walk-cycle poses; keep the ground anchor fixed.
+    leg_offsets = [(-5, 4), (-2, -2), (4, -4), (2, 2)]
+    left_dx, right_dx = leg_offsets[pose % 4]
+    d.rectangle((29+left_dx,78,38+left_dx,99), fill="#4a3e36")
+    d.rectangle((45+right_dx,78,54+right_dx,99), fill="#4a3e36")
+    d.rectangle((25+left_dx,96,40+left_dx,103), fill="#302b28")
+    d.rectangle((43+right_dx,96,59+right_dx,103), fill="#302b28")
     # torso silhouette, collar, sleeves
     d.polygon([(26,42),(54,42),(64,78),(17,78)], fill=coat, outline="#3c3730")
     d.rectangle((34,43,47,53), fill=skin)
@@ -173,7 +177,8 @@ def character(index, kind):
     return im
 kinds=["shopgirl","neighbor","worker","elder","student","foreman"]
 for i,k in enumerate(kinds):
-    sheet.alpha_composite(character(i,k),(i*80,0))
+    for frame in range(4):
+        sheet.alpha_composite(character(i,k,frame),(frame*80,i*112))
 sheet.save(ASSETS/"qinghe_npc_sheet.png")
 
 # project orientation: 0 is landscape in Godot 4.x.
