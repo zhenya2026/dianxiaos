@@ -385,11 +385,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 func _draw() -> void:
 	for tree_index in 4:
-		var center := [Vector2(90, 500), Vector2(1510, 510), Vector2(115, 815), Vector2(1540, 790)][tree_index]
+		var center: Vector2 = [Vector2(90, 500), Vector2(1510, 510), Vector2(115, 815), Vector2(1540, 790)][tree_index]
 		for leaf_index in 12:
 			var angle := float(leaf_index) * 0.52
 			var sway := sin(elapsed * 1.9 + angle + tree_index) * 9.0
-			var point := center + Vector2(cos(angle) * 24.0 + sway, sin(angle) * 18.0)
+			var point: Vector2 = center + Vector2(cos(angle) * 24.0 + sway, sin(angle) * 18.0)
 			draw_rect(Rect2(point, Vector2(9, 6)), Color("#6f8e55") if leaf_index % 2 == 0 else Color("#91a96a"))
 	for bird_index in 3:
 		var bx := fposmod(elapsed * (52.0 + bird_index * 19.0) + bird_index * 390.0, 1900.0) - 100.0
