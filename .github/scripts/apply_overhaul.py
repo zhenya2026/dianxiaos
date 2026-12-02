@@ -1,0 +1,356 @@
+from pathlib import Path
+import re, math
+from PIL import Image, ImageDraw
+
+ROOT = Path(".")
+ASSETS = ROOT / "assets"
+ASSETS.mkdir(exist_ok=True)
+main_path = ROOT / "scripts/main.gd"
+src = main_path.read_text(encoding="utf-8")
+
+def make_bg(kind):
+    W, H = 836, 470
+    im = Image.new("RGB", (W, H), "#b8ad88")
+    d = ImageDraw.Draw(im)
+    # Warm 1980s hand-painted pixel-art palette, with deliberately broad walkable paths.
+    d.rectangle((0,0,W,H), fill="#b9b08e")
+    d.rectangle((0,0,W,118), fill="#c6b18a")
+    d.rectangle((0,118,W,H), fill="#b8ad88")
+    # distant wall and roofs
+    d.rectangle((0,0,W,42), fill="#8b7964")
+    for x in range(-20,W,90):
+        d.rectangle((x,0,x+76,22), fill="#765f50")
+        d.line((x,0,x+76,0), fill="#d0b38b", width=3)
+    if kind == "courtyard":
+        # U-shaped residential buildings around a broad central yard
+        d.rectangle((28,52,300,190), fill="#b66f4d", outline="#624b3e", width=4)
+        d.rectangle((540,48,808,194), fill="#c07a52", outline="#624b3e", width=4)
+        d.rectangle((270,36,565,116), fill="#a75f43", outline="#624b3e", width=4)
+        for x in range(48,290,62):
+            d.rectangle((x,78,x+34,128), fill="#6f8c88", outline="#584b40", width=3)
+            d.line((x+17,78,x+17,128), fill="#d9c49a", width=2)
+        for x in range(560,790,62):
+            d.rectangle((x,78,x+34,128), fill="#718d89", outline="#584b40", width=3)
+            d.line((x+17,78,x+17,128), fill="#d9c49a", width=2)
+        d.rectangle((342,58,490,116), fill="#d0a06b", outline="#624b3e", width=3)
+        d.rectangle((388,70,440,116), fill="#5e5145")
+        # stone yard and paths
+        d.rectangle((0,198,W,H), fill="#b7a887")
+        d.polygon([(330,175),(510,175),(836,470),(0,470)], fill="#cdbb98")
+        for y in range(220,460,34):
+            for x in range((y//34%2)*22,836,58):
+                d.rectangle((x,y,x+24,y+12), outline="#aa9877", width=1)
+        # communal water tap, wash line, benches, bicycles, trees
+        d.rectangle((394,205,414,248), fill="#647d78", outline="#4b5145", width=2)
+        d.line((404,205,404,190), fill="#4b5145", width=4)
+        d.line((70,175,760,175), fill="#554e42", width=2)
+        for x in range(110,720,115):
+            d.line((x,176,x+10,212), fill="#eee0c4", width=2)
+            d.rectangle((x+5,190,x+32,208), fill=["#bd5145","#5b7690","#d1b76d"][x%3], outline="#665848")
+        d.rectangle((90,320,190,334), fill="#76563f", outline="#4d4035", width=2)
+        d.rectangle((610,300,710,314), fill="#76563f", outline="#4d4035", width=2)
+        for x,y in [(45,250),(760,255),(55,410),(770,405)]:
+            d.rectangle((x-5,y,x+5,y+42), fill="#76513b")
+            d.ellipse((x-27,y-38,x+27,y+12), fill="#557451", outline="#405c43", width=2)
+            d.ellipse((x-18,y-48,x+20,y-4), fill="#6f8757")
+        # doorway labels and details
+        for x in [65,580,700]:
+            d.rectangle((x,138,x+32,184), fill="#65483a", outline="#d1ae7c", width=3)
+        for x in range(25,810,40):
+            d.point((x,225+(x%5)*7), fill="#8c8067")
+    else:
+        # County market: shopfronts on both sides, open central aisle
+        d.rectangle((16,48,275,190), fill="#b66e4d", outline="#5d493b", width=4)
+        d.rectangle((560,48,820,190), fill="#b97850", outline="#5d493b", width=4)
+        for x in [36,120,204,580,664,748]:
+            d.rectangle((x,80,x+54,142), fill="#67817d", outline="#56483b", width=3)
+            d.line((x+27,80,x+27,142), fill="#d8c39c", width=2)
+        d.rectangle((0,200,W,H), fill="#b9aa87")
+        d.polygon([(300,170),(540,170),(836,470),(0,470)], fill="#cdbb98")
+        # colorful awnings and stalls
+        for x, col in [(55,"#a94d3e"),(235,"#d0a14f"),(550,"#66866f"),(720,"#9d5545")]:
+            d.rectangle((x,160,x+110,205), fill="#76513b", outline="#4e4136", width=3)
+            for j in range(0,110,22):
+                d.polygon([(x+j,160),(x+j+22,160),(x+j+15,188),(x+j-7,188)], fill=col if (j//22)%2==0 else "#e0c89d")
+            d.rectangle((x+8,190,x+102,202), fill="#8e6748")
+            for k in range(4):
+                bx=x+12+k*22
+                d.rectangle((bx,172,bx+12,187), fill=["#c18b45","#7f9a71","#bd6551","#d4bd82"][k], outline="#51473b")
+        # baskets, crates, handcarts
+        for x,y in [(180,280),(230,305),(610,280),(675,320),(95,360),(740,390)]:
+            d.rectangle((x,y,x+36,y+28), fill="#9a7048", outline="#594532", width=2)
+            d.line((x,y+8,x+36,y+8), fill="#d1aa70", width=2)
+            d.line((x+12,y,x+12,y+28), fill="#6f523a", width=2)
+        d.rectangle((380,315,455,338), fill="#6b5740", outline="#463d32", width=2)
+        d.ellipse((385,332,405,352), fill="#3f3c35")
+        d.ellipse((430,332,450,352), fill="#3f3c35")
+        # overhead bunting
+        d.line((0,120,836,110), fill="#554c40", width=2)
+        for x in range(20,830,42):
+            d.polygon([(x,116),(x+18,116),(x+9,138)], fill=["#b64f40","#d1b65e","#63816d"][x//42%3])
+    # crisp pixel-art grain and foreground edge
+    for x in range(8,W,23):
+        for y in range(215,H,29):
+            if (x*7+y*3)%5==0:
+                d.rectangle((x,y,x+2,y+2), fill="#a99b7c")
+    d.rectangle((0,H-8,W,H), fill="#786b56")
+    return im.resize((1672,941), Image.Resampling.NEAREST)
+
+make_bg("courtyard").save(ASSETS / "qinghe_courtyard.png")
+make_bg("market").save(ASSETS / "qinghe_market.png")
+
+# Six individually designed 80x112 pixel characters; transparent background.
+sheet = Image.new("RGBA", (80*6,112), (0,0,0,0))
+def character(index, kind):
+    im = Image.new("RGBA",(80,112),(0,0,0,0)); d=ImageDraw.Draw(im)
+    # soft ground shadow
+    d.ellipse((19,99,62,108), fill=(40,34,27,75))
+    skin="#e5b78e"; dark="#342d29"
+    if kind=="shopgirl":
+        coat="#b94e43"; lower="#6b4c52"; hair="#29242a"
+    elif kind=="neighbor":
+        coat="#80634b"; lower="#55483e"; hair="#b9b4a4"
+    elif kind=="worker":
+        coat="#527b8b"; lower="#394f5a"; hair="#302b27"
+    elif kind=="elder":
+        coat="#c4a77a"; lower="#77705c"; hair="#c9c4b3"
+    elif kind=="student":
+        coat="#526d8c"; lower="#455a79"; hair="#29242a"
+    else:
+        coat="#4d7180"; lower="#394c55"; hair="#302b27"
+    # legs and shoes
+    d.rectangle((29,78,38,99), fill="#4a3e36"); d.rectangle((45,78,54,99), fill="#4a3e36")
+    d.rectangle((25,96,40,103), fill="#302b28"); d.rectangle((43,96,59,103), fill="#302b28")
+    # torso silhouette, collar, sleeves
+    d.polygon([(26,42),(54,42),(64,78),(17,78)], fill=coat, outline="#3c3730")
+    d.rectangle((34,43,47,53), fill=skin)
+    d.polygon([(30,43),(40,53),(34,58),(25,46)], fill="#e2d3b5")
+    d.polygon([(49,43),(40,53),(47,58),(56,46)], fill="#e2d3b5")
+    d.rectangle((37,56,42,74), fill="#d4c49c")
+    # face and ears
+    d.ellipse((24,8,56,43), fill=skin, outline="#44372f", width=2)
+    d.rectangle((20,21,25,31), fill=skin); d.rectangle((55,21,60,31), fill=skin)
+    # hair / cap / headwear
+    if kind=="worker":
+        d.rectangle((21,7,59,17), fill="#405d68", outline="#293b42", width=2)
+        d.rectangle((17,15,63,20), fill="#405d68")
+    elif kind=="neighbor":
+        d.pieslice((22,4,58,39),180,360,fill="#b7b4a8",outline="#5b554c")
+        d.rectangle((23,21,28,35), fill=hair); d.rectangle((52,21,57,35), fill=hair)
+    elif kind=="elder":
+        d.pieslice((22,5,58,39),180,360,fill="#d0cbbd",outline="#716b60")
+        d.rectangle((22,20,28,34), fill=hair); d.rectangle((52,20,58,34), fill=hair)
+    elif kind=="shopgirl":
+        d.pieslice((20,2,60,40),180,360,fill=hair,outline="#1f1c20")
+        d.ellipse((17,16,29,29),fill=hair); d.ellipse((51,16,63,29),fill=hair)
+        d.rectangle((24,6,56,13),fill=hair)
+    elif kind=="student":
+        d.pieslice((20,2,60,40),180,360,fill=hair,outline="#1f1c20")
+        d.rectangle((18,20,25,50),fill=hair); d.rectangle((55,20,62,50),fill=hair)
+        d.rectangle((24,5,55,12),fill=hair)
+    else:
+        d.pieslice((21,3,59,39),180,360,fill=hair,outline="#1f1c20")
+    # eyes, nose, mouth
+    d.point((34,27), fill="#302824"); d.point((47,27), fill="#302824")
+    d.line((39,32,42,33), fill="#9c6b55", width=1)
+    # role-specific accessories
+    if kind=="shopgirl":
+        d.polygon([(24,48),(55,48),(59,78),(20,78)], fill="#7d4240", outline="#3f302e")
+        d.rectangle((33,57,47,73), fill="#e1c79b")
+        d.rectangle((36,59,44,64), fill="#b34c40")
+    elif kind=="worker" or kind=="foreman":
+        d.rectangle((20,53,60,76), outline="#d4c69c", width=2)
+        d.rectangle((48,58,54,65), fill="#d2b35e")
+        d.rectangle((27,60,34,67), fill="#d2b35e")
+    elif kind=="student":
+        d.polygon([(30,43),(50,43),(45,54),(35,54)], fill="#b94e43")
+        d.rectangle((30,54,51,60), fill="#b94e43")
+    elif kind=="elder":
+        d.line((62,60,67,101), fill="#684d37", width=3)
+        d.rectangle((28,52,51,74), fill="#d4c4a0")
+    else:
+        d.rectangle((25,56,54,72), fill="#8d765c")
+    return im
+kinds=["shopgirl","neighbor","worker","elder","student","foreman"]
+for i,k in enumerate(kinds):
+    sheet.alpha_composite(character(i,k),(i*80,0))
+sheet.save(ASSETS/"qinghe_npc_sheet.png")
+
+# project orientation: 0 is landscape in Godot 4.x.
+project = ROOT/"project.godot"
+p = project.read_text(encoding="utf-8")
+p = re.sub(r'(?m)^window/handheld/orientation=.*$', 'window/handheld/orientation=0', p)
+project.write_text(p, encoding="utf-8")
+
+# New textures and NPC atlas.
+src = src.replace(
+    'const FACTORY_TEX: Texture2D = preload("res://assets/qinghe_factory.png")',
+    'const FACTORY_TEX: Texture2D = preload("res://assets/qinghe_factory.png")\nconst COURTYARD_TEX: Texture2D = preload("res://assets/qinghe_courtyard.png")\nconst MARKET_TEX: Texture2D = preload("res://assets/qinghe_market.png")\nconst NPC_SHEET: Texture2D = preload("res://assets/qinghe_npc_sheet.png")'
+)
+src = src.replace('player_anim.scale = Vector2(0.23, 0.23)', 'player_anim.scale = Vector2(0.29, 0.29)')
+src = src.replace('shape.radius = 11', 'shape.radius = 14').replace('shape.height = 35', 'shape.height = 42')
+
+# Replace NPC construction and create a six-character atlas with independent appearances.
+pattern = r'func _build_npcs\(\) -> void:.*?(?=func _build_camera\(\) -> void:)'
+replacement = '''func _make_npc_frames(index: int) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	var atlas := AtlasTexture.new()
+	atlas.atlas = NPC_SHEET
+	atlas.region = Rect2(Vector2(index * 80, 0), Vector2(80, 112))
+	for animation_name in ["idle", "walk_down", "walk_left", "walk_right", "walk_up"]:
+		frames.add_animation(animation_name)
+		frames.set_animation_speed(animation_name, 1.0)
+		frames.set_animation_loop(animation_name, true)
+		frames.add_frame(animation_name, atlas)
+	return frames
+
+func _build_npcs() -> void:
+	var index := 0
+	for def in npc_defs:
+		var npc := Node2D.new()
+		npc.name = str(def.name)
+		npc.position = def.pos
+		npc.z_index = 0
+		npc.set_meta("definition", def)
+		npc.set_meta("origin", def.pos)
+		npc.set_meta("wander_target", def.pos)
+		npc.set_meta("wander_timer", randf_range(1.0, 4.0))
+		var sprite := AnimatedSprite2D.new()
+		sprite.sprite_frames = _make_npc_frames(index)
+		sprite.animation = "idle"
+		sprite.position = Vector2(0, -34)
+		sprite.scale = Vector2(0.82, 0.82)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		npc.add_child(sprite)
+		var shadow := Polygon2D.new()
+		shadow.polygon = PackedVector2Array([Vector2(-15,9),Vector2(0,4),Vector2(15,9),Vector2(0,14)])
+		shadow.color = Color(0.12,0.10,0.08,0.28)
+		npc.add_child(shadow)
+		add_child(npc)
+		npc_nodes.append(npc)
+		index += 1
+
+'''
+src, n = re.subn(pattern, replacement, src, flags=re.S)
+if n != 1: raise SystemExit(f"NPC block replacement count {n}")
+
+# Use a unique factory foreman sprite instead of the protagonist.
+src = src.replace('sprite.sprite_frames = _make_frames(0)\n\tsprite.animation = "idle"\n\tsprite.scale = Vector2(0.19,0.19)',
+                  'sprite.sprite_frames = _make_npc_frames(5)\n\tsprite.animation = "idle"\n\tsprite.position = Vector2(0, -34)\n\tsprite.scale = Vector2(0.82,0.82)')
+
+# Add map access and landscape-friendly room for the action stack.
+src = src.replace('actions.offset_top = -285', 'actions.offset_top = -350')
+src = src.replace('_add_button(actions, "任务日志", _open_quest_log, Vector2(116,36))',
+                  '_add_button(actions, "场景地图", _open_area_map, Vector2(116,36))\n\t_add_button(actions, "任务日志", _open_quest_log, Vector2(116,36))')
+
+# Replace point-only movement test with axis-separated movement and obstacle margins.
+src = src.replace('''		var intended := player.position + input_vec.normalized() * (RUN_SPEED if running and stamina > 1.0 else WALK_SPEED) * delta
+		if not _is_blocked(intended):
+			player.velocity = input_vec.normalized() * speed
+			player.move_and_slide()
+		else:
+			player.velocity = Vector2.ZERO''',
+'''		var movement := input_vec.normalized() * speed * delta
+		var next_x := player.position + Vector2(movement.x, 0)
+		if not _is_blocked(next_x):
+			player.position.x = next_x.x
+		var next_y := player.position + Vector2(0, movement.y)
+		if not _is_blocked(next_y):
+			player.position.y = next_y.y
+		player.velocity = movement / maxf(delta, 0.001)''')
+
+# Give all maps independent obstacle layouts and expand static obstacles by the player's footprint.
+old = '''	if current_zone == "factory":
+		# 工厂院内留出中间通道和南侧大门出口。
+		obstacles = [Rect2(0, 0, 590, 235), Rect2(1120, 0, 552, 295), Rect2(1360, 500, 312, 300)]
+	else:
+		obstacles = [
+			Rect2(420, 35, 520, 300),
+			Rect2(1030, 70, 390, 285),
+			Rect2(0, 600, 430, 330),
+			Rect2(520, 820, 900, 120)
+		]
+	for area in obstacles:
+		if area.has_point(pos):
+			return true'''
+new = '''	if current_zone == "factory":
+		obstacles = [Rect2(0, 0, 590, 235), Rect2(1120, 0, 552, 295), Rect2(1360, 500, 312, 300)]
+	elif current_zone == "courtyard":
+		obstacles = [Rect2(28, 52, 272, 138), Rect2(540, 48, 268, 146), Rect2(270, 36, 295, 82), Rect2(390, 190, 30, 55)]
+	elif current_zone == "market":
+		obstacles = [Rect2(16, 48, 259, 145), Rect2(560, 48, 260, 145), Rect2(55, 160, 110, 45), Rect2(235, 160, 110, 45), Rect2(550, 160, 110, 45), Rect2(720, 160, 110, 45)]
+	else:
+		obstacles = [
+			Rect2(420, 35, 520, 300), Rect2(1030, 70, 390, 285),
+			Rect2(0, 600, 430, 330), Rect2(520, 820, 900, 120),
+			Rect2(300, 420, 28, 34), Rect2(980, 420, 22, 24)
+		]
+	for area in obstacles:
+		if area.grow(15).has_point(pos):
+			return true'''
+if old not in src: raise SystemExit("Could not locate obstacle block")
+src = src.replace(old,new)
+
+# Add explorable courtyard and market map selection before the quest log.
+marker = 'func _open_quest_log() -> void:'
+area_code = '''func _open_area_map() -> void:
+	_show_modal("青河县 · 区域地图")
+	var box := _modal_box()
+	for item in [
+		{"label":"青河县主街", "zone":"street"},
+		{"label":"居民大院", "zone":"courtyard"},
+		{"label":"县城集市", "zone":"market"},
+		{"label":"青河机械厂", "zone":"factory"}
+	]:
+		var zone_name: String = item.zone
+		var button := Button.new()
+		button.text = str(item.label)
+		button.custom_minimum_size = Vector2(250, 42)
+		button.pressed.connect(func(): _switch_extra_zone(zone_name))
+		box.add_child(button)
+	_add_modal_close(box)
+
+func _switch_extra_zone(zone_name: String) -> void:
+	_close_modal()
+	if zone_name == "factory":
+		if current_zone == "street":
+			_enter_factory()
+		else:
+			_show_toast("请先回到主街，再进入机械厂。")
+		return
+	for npc in npc_nodes:
+		npc.visible = true
+	if zone_name == "street":
+		current_zone = "street"
+		world_sprite.texture = WORLD_TEX
+		player.position = Vector2(820, 555)
+		var street_positions := [Vector2(690,300),Vector2(510,465),Vector2(1280,470),Vector2(1090,650),Vector2(930,475)]
+		for i in range(mini(npc_nodes.size(), street_positions.size())):
+			npc_nodes[i].position = street_positions[i]
+	elif zone_name == "courtyard":
+		current_zone = "courtyard"
+		world_sprite.texture = COURTYARD_TEX
+		player.position = Vector2(420, 390)
+		var courtyard_positions := [Vector2(650,270),Vector2(300,360),Vector2(600,390),Vector2(200,410),Vector2(470,300)]
+		for i in range(mini(npc_nodes.size(), courtyard_positions.size())):
+			npc_nodes[i].position = courtyard_positions[i]
+	elif zone_name == "market":
+		current_zone = "market"
+		world_sprite.texture = MARKET_TEX
+		player.position = Vector2(420, 410)
+		var market_positions := [Vector2(130,260),Vector2(310,350),Vector2(700,260),Vector2(600,410),Vector2(480,330)]
+		for i in range(mini(npc_nodes.size(), market_positions.size())):
+			npc_nodes[i].position = market_positions[i]
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(WORLD_SIZE.x)
+	camera.limit_bottom = int(WORLD_SIZE.y)
+	_say("青河县", "你来到了新的街区。四处走走，和街坊聊聊，看看这里有什么新鲜事。")
+	_show_toast("已抵达：" + str(zone_name))
+
+'''
+if marker not in src: raise SystemExit("Quest log marker missing")
+src = src.replace(marker, area_code + marker, 1)
+
+main_path.write_text(src, encoding="utf-8")
+print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
