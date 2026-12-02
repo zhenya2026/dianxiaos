@@ -104,11 +104,42 @@ jobs:
                   if marker not in s:
                       raise SystemExit("Android export preset options section missing")
                   s = s.replace(marker, marker + "\n" + line, 1)
-          s = s.replace('gradle_build/use_gradle_build=false', 'gradle_build/use_gradle_build=true')
-          s = re.sub(r'(?m)^gradle_build/min_sdk=.*$', lambda _: 'gradle_build/min_sdk=24', s)
-          s = re.sub(r'(?m)^gradle_build/target_sdk=.*$', lambda _: 'gradle_build/target_sdk=34', s)
+          s = re.sub(r'(?m)^gradle_build/use_gradle_build=.*
+          PY
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import and validate Godot project
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
+          echo "Godot project import completed."
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          test -s build/android/Hutong1982-0.3.1-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Android-APK
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+, lambda _: 'gradle_build/use_gradle_build=false', s)
+          s = re.sub(r'(?m)^gradle_build/min_sdk=.*\\n?', '', s)
+          s = re.sub(r'(?m)^gradle_build/target_sdk=.*\\n?', '', s)
           p.write_text(s, encoding="utf-8")
-          print("Configured Android Gradle export with min SDK 24 and target SDK 34.")
+          print("Configured standard Android APK template export (Gradle disabled).")
           PY
 
       - name: Configure Godot Android paths
