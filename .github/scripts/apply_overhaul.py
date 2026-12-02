@@ -772,6 +772,64 @@ src = src.replace('''\tforeman.add_child(sprite)
 # Keep physical collision geometry aligned with the active explorable zone.
 # These are walk-blocking building/stall footprints, not broad invisible walls.
 _zone_collider_patch = r"""
+const NPC_NAV_CELL_SIZE: float = 32.0
+var npc_navigation_grid: AStarGrid2D
+
+func _rebuild_npc_navigation_grid(areas: Array[Rect2]) -> void:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, ceili(WORLD_SIZE.x / NPC_NAV_CELL_SIZE), ceili(WORLD_SIZE.y / NPC_NAV_CELL_SIZE))
+	grid.cell_size = Vector2(NPC_NAV_CELL_SIZE, NPC_NAV_CELL_SIZE)
+	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	for y in range(grid.region.position.y, grid.region.end.y):
+		for x in range(grid.region.position.x, grid.region.end.x):
+			var center := Vector2((float(x) + 0.5) * NPC_NAV_CELL_SIZE, (float(y) + 0.5) * NPC_NAV_CELL_SIZE)
+			for area in areas:
+				if area.has_point(center):
+					grid.set_point_solid(Vector2i(x, y), true)
+					break
+	npc_navigation_grid = grid
+
+func _nearest_walkable_nav_cell(world_position: Vector2) -> Vector2i:
+	if npc_navigation_grid == null:
+		return Vector2i(-1, -1)
+	var raw := Vector2i(
+		clampi(int(floor(world_position.x / NPC_NAV_CELL_SIZE)), 0, npc_navigation_grid.region.size.x - 1),
+		clampi(int(floor(world_position.y / NPC_NAV_CELL_SIZE)), 0, npc_navigation_grid.region.size.y - 1)
+	)
+	if not npc_navigation_grid.is_point_solid(raw):
+		return raw
+	for radius in range(1, 10):
+		var best := Vector2i(-1, -1)
+		var best_distance := INF
+		for y in range(raw.y - radius, raw.y + radius + 1):
+			for x in range(raw.x - radius, raw.x + radius + 1):
+				if abs(x - raw.x) != radius and abs(y - raw.y) != radius:
+					continue
+				var candidate := Vector2i(x, y)
+				if not npc_navigation_grid.is_in_boundsv(candidate) or npc_navigation_grid.is_point_solid(candidate):
+					continue
+				var distance := Vector2(candidate - raw).length_squared()
+				if distance < best_distance:
+					best = candidate
+					best_distance = distance
+		if best.x >= 0:
+			return best
+	return Vector2i(-1, -1)
+
+func _build_npc_nav_path(from_position: Vector2, to_position: Vector2) -> PackedVector2Array:
+	if npc_navigation_grid == null:
+		return PackedVector2Array([to_position])
+	var start_cell := _nearest_walkable_nav_cell(from_position)
+	var end_cell := _nearest_walkable_nav_cell(to_position)
+	if start_cell.x < 0 or end_cell.x < 0:
+		return PackedVector2Array([to_position])
+	var points: PackedVector2Array = npc_navigation_grid.get_point_path(start_cell, end_cell)
+	if points.is_empty():
+		return PackedVector2Array([to_position])
+	return points
+
 func _rebuild_world_colliders() -> void:
 	for old_body in get_tree().get_nodes_in_group("generated_world_collider"):
 		old_body.queue_free()
@@ -844,6 +902,7 @@ func _rebuild_world_colliders() -> void:
 		shape_node.shape = rect_shape
 		body.add_child(shape_node)
 		add_child(body)
+	_rebuild_npc_navigation_grid(areas)
 """
 src, _collider_patch_count = re.subn(
     r'(?ms)^func _rebuild_world_colliders\(\) -> void:.*?(?=^func |\Z)',
@@ -941,18 +1000,24 @@ func _update_npc_ai(delta: float) -> void:
 		if str(npc.get_meta("activity_key", "")) != activity_key:
 			npc.set_meta("activity_key", activity_key)
 			npc.set_meta("schedule_anchor", anchor)
-			npc.set_meta("wander_target", anchor)
-		var target: Vector2 = npc.get_meta("wander_target", anchor)
-		var diff := target - npc.position
+			npc.set_meta("nav_path", _build_npc_nav_path(npc.position, anchor))
+			npc.set_meta("nav_path_index", 0)
+		var path: PackedVector2Array = npc.get_meta("nav_path", PackedVector2Array())
+		var path_index: int = int(npc.get_meta("nav_path_index", 0))
+		while path_index < path.size() and npc.position.distance_to(path[path_index]) < 7.0:
+			path_index += 1
+		npc.set_meta("nav_path_index", path_index)
 		var sprite := npc.get_child(0) as AnimatedSprite2D
-		if diff.length() > 3.0:
-			npc.position += diff.normalized() * 24.0 * delta
+		if path_index < path.size():
+			var next_point: Vector2 = path[path_index]
+			var movement: Vector2 = next_point - npc.position
+			npc.position = npc.position.move_toward(next_point, 24.0 * delta)
 			npc.position.x = clampf(npc.position.x, 24.0, WORLD_SIZE.x - 24.0)
 			npc.position.y = clampf(npc.position.y, 150.0, WORLD_SIZE.y - 28.0)
-			if absf(diff.x) > absf(diff.y):
-				sprite.play("walk_right" if diff.x >= 0 else "walk_left")
+			if absf(movement.x) > absf(movement.y):
+				sprite.play("walk_right" if movement.x >= 0 else "walk_left")
 			else:
-				sprite.play("walk_down" if diff.y >= 0 else "walk_up")
+				sprite.play("walk_down" if movement.y >= 0 else "walk_up")
 		else:
 			sprite.play("idle")
 """
