@@ -820,14 +820,12 @@ func _nearest_walkable_nav_cell(world_position: Vector2) -> Vector2i:
 
 func _build_npc_nav_path(from_position: Vector2, to_position: Vector2) -> PackedVector2Array:
 	if npc_navigation_grid == null:
-		return PackedVector2Array([to_position])
+		return PackedVector2Array()
 	var start_cell := _nearest_walkable_nav_cell(from_position)
 	var end_cell := _nearest_walkable_nav_cell(to_position)
 	if start_cell.x < 0 or end_cell.x < 0:
-		return PackedVector2Array([to_position])
+		return PackedVector2Array()
 	var points: PackedVector2Array = npc_navigation_grid.get_point_path(start_cell, end_cell)
-	if points.is_empty():
-		return PackedVector2Array([to_position])
 	return points
 
 func _rebuild_world_colliders() -> void:
@@ -983,6 +981,27 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 			return home
 	return home
 
+func _npc_idle_animation_for_activity(activity_name: String) -> String:
+	var facing_by_activity := {
+		"play_chess": "walk_down",
+		"read_old_newspaper": "walk_left",
+		"prepare_breakfast": "walk_down",
+		"cook_and_rest": "walk_left",
+		"mend_clothes_and_chat": "walk_down",
+		"prepare_dinner": "walk_down",
+		"attend_school": "walk_down",
+		"play_with_friends": "walk_down",
+		"repair_bicycle": "walk_left",
+		"machine_repair": "walk_left",
+		"teach_apprentice": "walk_right",
+		"lunch": "walk_down",
+		"sell_goods": "walk_down",
+		"sell_and_chat": "walk_down",
+		"set_up_stall": "walk_down",
+		"buy_groceries": "walk_down"
+	}
+	return str(facing_by_activity.get(activity_name, "idle"))
+
 func _update_npc_ai(delta: float) -> void:
 	var resolver = npc_schedule_resolver
 	var minute_of_day: int = posmod(int(minutes), 1440)
@@ -999,12 +1018,15 @@ func _update_npc_ai(delta: float) -> void:
 		var activity: Dictionary = resolver.resolve_activity(schedule, minute_of_day, weekday, "spring", "clear", fallback)
 		var location: String = str(activity.get("location", ""))
 		var anchor: Vector2 = _npc_position_for_location(location, home)
-		var activity_key: String = location + ":" + str(activity.get("activity", ""))
+		var activity_name: String = str(activity.get("activity", "stay_nearby"))
+		var activity_key: String = location + ":" + activity_name
 		if str(npc.get_meta("activity_key", "")) != activity_key:
 			npc.set_meta("activity_key", activity_key)
+			npc.set_meta("activity_name", activity_name)
 			npc.set_meta("schedule_anchor", anchor)
 			npc.set_meta("nav_path", _build_npc_nav_path(npc.position, anchor))
 			npc.set_meta("nav_path_index", 0)
+			npc.set_meta("route_blocked", false)
 		var path: PackedVector2Array = npc.get_meta("nav_path", PackedVector2Array())
 		var path_index: int = int(npc.get_meta("nav_path_index", 0))
 		while path_index < path.size() and npc.position.distance_to(path[path_index]) < 7.0:
@@ -1022,7 +1044,11 @@ func _update_npc_ai(delta: float) -> void:
 			else:
 				sprite.play("walk_down" if movement.y >= 0 else "walk_up")
 		else:
-			sprite.play("idle")
+			var idle_animation := _npc_idle_animation_for_activity(str(npc.get_meta("activity_name", "")))
+			if sprite.animation != idle_animation or sprite.is_playing():
+				sprite.play(idle_animation)
+				if idle_animation != "idle":
+					sprite.stop()
 """
 src, _npc_schedule_count = re.subn(
     r'(?ms)^func _update_npc_ai\(delta: float\) -> void:.*?(?=^func |\Z)',
