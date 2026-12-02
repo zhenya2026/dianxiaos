@@ -212,6 +212,16 @@ jobs:
           cp "$SOURCE/theme.css" build/audit/migration-theme.css
           echo "Copied supplied art into assets/migration for controlled integration."
 
+      - name: Integrate supplied scene art and animated character sheets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/integrate_migration_art.py
+          grep -q 'reference-scene-live.jpg' scripts/main.gd
+          grep -q 'walk-player.png' scripts/main.gd
+          grep -q 'scene-factory.jpg' scripts/main.gd
+          echo "Migration art is now referenced by the runtime game script."
+
       - name: Configure Godot Android paths
         run: |
           set -euo pipefail
