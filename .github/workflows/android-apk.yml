@@ -155,6 +155,16 @@ jobs:
                   print(f'{p} {p.stat().st_size} bytes')
           PY
 
+      - name: Apply landscape, NPC, collision and new-area overhaul
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet Pillow
+          python3 .github/scripts/apply_overhaul.py
+          test -s assets/qinghe_npc_sheet.png
+          test -s assets/qinghe_courtyard.png
+          test -s assets/qinghe_market.png
+
       - name: Configure Godot Android paths
         run: |
           set -euo pipefail
