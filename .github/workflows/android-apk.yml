@@ -8,34 +8,115 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-24.04
-    container:
-      image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - name: Unpack Godot project archive
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot 4.3 and Android export templates
+        run: |
+          set -euo pipefail
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
+          godot --version
+
+      - name: Unpack and prepare Godot project
         shell: bash
         run: |
+          set -euo pipefail
           ARCHIVE="$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)"
-          if [ -z "$ARCHIVE" ]; then
-            echo "Upload Hutong1982_安卓导出准备_v0.3.1.zip to the repository root first."
-            exit 1
-          fi
+          test -n "$ARCHIVE" || { echo "Project ZIP not found in repository root"; exit 1; }
           mkdir -p /tmp/hutong-project
           unzip -q "$ARCHIVE" -d /tmp/hutong-project
           PROJECT_DIR="$(find /tmp/hutong-project -name project.godot -printf '%h\n' | head -n 1)"
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "project.godot not found in archive"
-            exit 1
-          fi
+          test -n "$PROJECT_DIR" || { echo "project.godot not found"; exit 1; }
           cp -a "$PROJECT_DIR"/. .
-      - name: Import project
-        run: godot --headless --editor --path . --quit
+          echo "Project files:"
+          ls -la
+          test -f project.godot
+          test -f export_presets.cfg
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("scripts/main.gd")
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s2, n = re.subn(r'(?m)^(\s*var\s+walk_name)\s*=', r'\1: String =', s, count=1)
+              if n:
+                  p.write_text(s2, encoding="utf-8")
+                  print("Applied explicit String type to walk_name.")
+              else:
+                  print("walk_name declaration pattern not found; leaving source unchanged.")
+          else:
+              raise SystemExit("scripts/main.gd not found")
+          PY
+          mkdir -p build/android
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("export_presets.cfg")
+          s = p.read_text(encoding="utf-8")
+          vals = {
+              "keystore/debug": str(Path.home() / ".android/debug.keystore"),
+              "keystore/debug_user": "androiddebugkey",
+              "keystore/debug_password": "android",
+          }
+          for key, value in vals.items():
+              line = f'{key}="{value}"'
+              pattern = rf'(?m)^{re.escape(key)}=.*$'
+              if re.search(pattern, s):
+                  s = re.sub(pattern, lambda _: line, s)
+              else:
+                  marker = "[preset.0.options]"
+                  if marker not in s:
+                      raise SystemExit("Android export preset options section missing")
+                  s = s.replace(marker, marker + "\n" + line, 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Import and validate project scripts
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --quit
+
       - name: Export Android APK
         run: |
-          mkdir -p build/android
+          set -euo pipefail
           godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          test -s build/android/Hutong1982-0.3.1-arm64.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: Hutong1982-Android-APK
