@@ -313,13 +313,12 @@ area_code = '''func _open_area_map() -> void:
 func _switch_extra_zone(zone_name: String) -> void:
 	_close_modal()
 	if zone_name == "factory":
-		if current_zone == "street":
-			_enter_factory()
-		else:
-			_show_toast("请先回到主街，再进入机械厂。")
+		if current_zone != "street":
+			_switch_extra_zone("street")
+		_enter_factory()
 		return
 	for npc in npc_nodes:
-		npc.visible = true
+		npc.visible = npc.name != "赵班长"
 	if zone_name == "street":
 		current_zone = "street"
 		world_sprite.texture = WORLD_TEX
