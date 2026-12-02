@@ -376,5 +376,36 @@ src = src.replace('func _add_button(parent: Control, text_value: String, callbac
 
 func _add_button(parent: Control, text_value: String, callback: Callable, min_size: Vector2) -> Button:''')
 
+
+# Add living foliage and small flying birds to the scene.
+ambient_code = """extends Node2D
+var elapsed := 0.0
+func _process(delta: float) -> void:
+	elapsed += delta
+	queue_redraw()
+func _draw() -> void:
+	for tree_index in 4:
+		var center := [Vector2(90, 500), Vector2(1510, 510), Vector2(115, 815), Vector2(1540, 790)][tree_index]
+		for leaf_index in 12:
+			var angle := float(leaf_index) * 0.52
+			var sway := sin(elapsed * 1.9 + angle + tree_index) * 9.0
+			var point := center + Vector2(cos(angle) * 24.0 + sway, sin(angle) * 18.0)
+			draw_rect(Rect2(point, Vector2(9, 6)), Color("#6f8e55") if leaf_index % 2 == 0 else Color("#91a96a"))
+	for bird_index in 3:
+		var bx := fposmod(elapsed * (52.0 + bird_index * 19.0) + bird_index * 390.0, 1900.0) - 100.0
+		var by := 135.0 + sin(elapsed * 1.5 + bird_index * 2.0) * 22.0 + bird_index * 30.0
+		var flap := sin(elapsed * 14.0 + bird_index) * 7.0
+		draw_line(Vector2(bx - 10, by), Vector2(bx, by + flap), Color("#403b35"), 3.0)
+		draw_line(Vector2(bx, by + flap), Vector2(bx + 10, by), Color("#403b35"), 3.0)
+"""
+(ASSETS / "ambient_motion.gd").write_text(ambient_code, encoding="utf-8")
+src = src.replace('''	ambient.color = Color(1.0, 0.97, 0.88)
+	add_child(ambient)''', '''	ambient.color = Color(1.0, 0.97, 0.88)
+	add_child(ambient)
+	var nature := Node2D.new()
+	nature.set_script(load("res://assets/ambient_motion.gd"))
+	nature.z_index = 5
+	add_child(nature)''')
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
