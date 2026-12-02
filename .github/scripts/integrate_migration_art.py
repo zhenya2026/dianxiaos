@@ -105,7 +105,7 @@ func _make_npc_frames(index: int) -> SpriteFrames:
 	return frames
 """
 src, npc_count = re.subn(r'(?ms)^func _make_npc_frames\(index: int\) -> SpriteFrames:.*?(?=^func )',
-                         lambda _: npc_frames + "\\n", src, count=1)
+                         lambda _: npc_frames + "\n", src, count=1)
 if npc_count != 1:
     raise SystemExit("Could not replace NPC animation builder")
 
