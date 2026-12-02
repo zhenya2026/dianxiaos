@@ -561,5 +561,17 @@ func _rebuild_world_colliders() -> void:
 src = src.replace('func _build_world() -> void:', extra + 'func _build_world() -> void:', 1)
 src = src.replace('\t_say("青河县", "你来到了新的街区。四处走走，和街坊聊聊，看看这里有什么新鲜事。")', '\t_rebuild_world_colliders()\n\t_say("青河县", "你来到了新的街区。四处走走，和街坊聊聊，看看这里有什么新鲜事。")', 1)
 
+
+# The earlier collision pass used axis-stepping. Replace it with CharacterBody2D physics.
+src = src.replace('''\t\tvar movement := input_vec.normalized() * speed * delta
+\t\tvar next_x := player.position + Vector2(movement.x, 0)
+\t\tif not _is_blocked(next_x):
+\t\t\tplayer.position.x = next_x.x
+\t\tvar next_y := player.position + Vector2(0, movement.y)
+\t\tif not _is_blocked(next_y):
+\t\t\tplayer.position.y = next_y.y
+\t\tplayer.velocity = movement / maxf(delta, 0.001)''', '''\t\tplayer.velocity = input_vec.normalized() * speed
+\t\tplayer.move_and_slide()''')
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
