@@ -767,6 +767,65 @@ src = src.replace('''\tforeman.add_child(sprite)
 \tadd_child(foreman)''', 1)
 
 
+
+# Keep physical collision geometry aligned with the active explorable zone.
+# These are walk-blocking building/stall footprints, not broad invisible walls.
+const _zone_collider_patch = r"""
+func _rebuild_world_colliders() -> void:
+	for old_body in get_tree().get_nodes_in_group("generated_world_collider"):
+		old_body.queue_free()
+	var areas: Array[Rect2] = []
+	match current_zone:
+		"factory":
+			areas = [
+				Rect2(0, 0, 590, 235),
+				Rect2(1120, 0, 552, 295),
+				Rect2(1360, 500, 312, 300)
+			]
+		"courtyard":
+			areas = [
+				Rect2(28, 52, 272, 138),
+				Rect2(540, 48, 268, 146),
+				Rect2(270, 36, 295, 82),
+				Rect2(390, 190, 30, 55)
+			]
+		"market":
+			areas = [
+				Rect2(16, 48, 259, 145),
+				Rect2(560, 48, 260, 145),
+				Rect2(55, 160, 110, 45),
+				Rect2(235, 160, 110, 45),
+				Rect2(550, 160, 110, 45),
+				Rect2(720, 160, 110, 45)
+			]
+		_:
+			areas = [
+				Rect2(420, 35, 520, 300),
+				Rect2(1030, 70, 390, 285),
+				Rect2(0, 600, 430, 330),
+				Rect2(520, 820, 900, 120)
+			]
+	for area in areas:
+		var body := StaticBody2D.new()
+		body.name = "WorldObstacle"
+		body.add_to_group("generated_world_collider")
+		body.position = area.position + area.size * 0.5
+		var shape_node := CollisionShape2D.new()
+		var rect_shape := RectangleShape2D.new()
+		rect_shape.size = area.size
+		shape_node.shape = rect_shape
+		body.add_child(shape_node)
+		add_child(body)
+"""
+src, _collider_patch_count = re.subn(
+    r'(?ms)^func _rebuild_world_colliders\(\) -> void:.*?(?=^func |\Z)',
+    lambda _m: _zone_collider_patch,
+    src,
+    count=1
+)
+if _collider_patch_count != 1:
+    raise SystemExit("Could not replace world collider builder safely.")
+
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
 # Keep the first implementation of each function and retain all following unique methods.
 _func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\(", src))
