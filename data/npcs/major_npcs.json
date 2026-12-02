@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "weekday_convention": "0=星期日，1=星期一……6=星期六",
+  "npcs": [
+    {
+      "id": "wang",
+      "display_name": "王大爷",
+      "role": "退休工人",
+      "home_location": "courtyard_wang_home",
+      "personality": [
+        "慢热",
+        "爱面子",
+        "念旧",
+        "棋艺好"
+      ],
+      "likes": [
+        "象棋",
+        "旧报纸",
+        "清茶",
+        "有人听他讲过去"
+      ],
+      "dislikes": [
+        "被催促",
+        "别人敷衍下棋"
+      ],
+      "schedule": [
+        {
+          "start_minute": 360,
+          "end_minute": 450,
+          "location": "courtyard_wang_home",
+          "activity": "morning_routine",
+          "priority": 1
+        },
+        {
+          "start_minute": 450,
+          "end_minute": 660,
+          "location": "old_street",
+          "activity": "walk_and_chat",
+          "priority": 1
+        },
+        {
+          "start_minute": 660,
+          "end_minute": 780,
+          "location": "courtyard",
+          "activity": "lunch_and_rest",
+          "priority": 1
+        },
+        {
+          "start_minute": 840,
+          "end_minute": 1020,
+          "location": "courtyard_chess_corner",
+          "activity": "play_chess",
+          "priority": 1
+        },
+        {
+          "start_minute": 1020,
+          "end_minute": 1260,
+          "location": "courtyard_wang_home",
+          "activity": "read_old_newspaper",
+          "priority": 1
+        },
+        {
+          "start_minute": 1260,
+          "end_minute": 360,
+          "location": "courtyard_wang_home",
+          "activity": "sleep",
+          "priority": 1
+        }
+      ],
+      "story_flags": [
+        "old_chess_friend",
+        "old_photo_unfound"
+      ],
+      "memory_hooks": [
+        "wang_first_chess",
+        "wang_old_photo_restored"
+      ]
+    },
+    {
+      "id": "fang",
+      "display_name": "方婶",
+      "role": "街坊邻居",
+      "home_location": "courtyard_fang_home",
+      "personality": [
+        "热心",
+        "嘴硬心软",
+        "习惯照顾别人",
+        "不太会表达孤单"
+      ],
+      "likes": [
+        "家常菜",
+        "收拾整齐的院子",
+        "邻里闲聊",
+        "孩子们的近况"
+      ],
+      "dislikes": [
+        "浪费粮食",
+        "别人把关心当成理所当然"
+      ],
+      "schedule": [
+        {
+          "start_minute": 330,
+          "end_minute": 480,
+          "location": "courtyard_fang_home",
+          "activity": "prepare_breakfast",
+          "priority": 1
+        },
+        {
+          "start_minute": 480,
+          "end_minute": 660,
+          "location": "old_street",
+          "activity": "buy_groceries",
+          "priority": 1
+        },
+        {
+          "start_minute": 660,
+          "end_minute": 840,
+          "location": "courtyard_fang_home",
+          "activity": "cook_and_rest",
+          "priority": 1
+        },
+        {
+          "start_minute": 840,
+          "end_minute": 1020,
+          "location": "courtyard",
+          "activity": "mend_clothes_and_chat",
+          "priority": 1
+        },
+        {
+          "start_minute": 1020,
+          "end_minute": 1260,
+          "location": "courtyard_fang_home",
+          "activity": "prepare_dinner",
+          "priority": 1
+        },
+        {
+          "start_minute": 1260,
+          "end_minute": 330,
+          "location": "courtyard_fang_home",
+          "activity": "rest",
+          "priority": 1
+        }
+      ],
+      "story_flags": [
+        "children_work_away",
+        "extra_portion_habit"
+      ],
+      "memory_hooks": [
+        "fang_shared_supper",
+        "fang_saved_recipe"
+      ]
+    },
+    {
+      "id": "xiaoming",
+      "display_name": "小明",
+      "role": "胡同里的孩子",
+      "home_location": "courtyard_xiaoming_home",
+      "personality": [
+        "好奇",
+        "好胜",
+        "爱动手",
+        "有点冒失"
+      ],
+      "likes": [
+        "自行车",
+        "弹珠",
+        "机械零件",
+        "听大人讲故事"
+      ],
+      "dislikes": [
+        "被当成小孩子敷衍",
+        "练习失败后被嘲笑"
+      ],
+      "schedule": [
+        {
+          "start_minute": 390,
+          "end_minute": 450,
+          "location": "courtyard",
+          "activity": "walk_to_school",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 450,
+          "end_minute": 960,
+          "location": "school",
+          "activity": "attend_school",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 960,
+          "end_minute": 1110,
+          "location": "courtyard",
+          "activity": "play_with_friends",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 450,
+          "end_minute": 690,
+          "location": "old_street",
+          "activity": "weekend_errand",
+          "weekdays": [
+            0
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 690,
+          "end_minute": 1020,
+          "location": "courtyard",
+          "activity": "repair_bicycle",
+          "weekdays": [
+            0
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 1110,
+          "end_minute": 390,
+          "location": "courtyard_xiaoming_home",
+          "activity": "homework_and_sleep",
+          "priority": 1
+        }
+      ],
+      "story_flags": [
+        "bicycle_chain_loose",
+        "wants_to_be_taken_seriously"
+      ],
+      "memory_hooks": [
+        "xiaoming_first_repair",
+        "xiaoming_marble_game"
+      ]
+    },
+    {
+      "id": "zhao",
+      "display_name": "赵师傅",
+      "role": "国营机械厂老师傅",
+      "home_location": "factory_residential_block",
+      "personality": [
+        "严厉",
+        "讲规矩",
+        "手艺精",
+        "不善表达认可"
+      ],
+      "likes": [
+        "工具保养",
+        "守时",
+        "肯学肯问的年轻人"
+      ],
+      "dislikes": [
+        "糟蹋工具",
+        "不懂装懂",
+        "工作时嬉闹"
+      ],
+      "schedule": [
+        {
+          "start_minute": 360,
+          "end_minute": 450,
+          "location": "factory_residential_block",
+          "activity": "commute",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 450,
+          "end_minute": 720,
+          "location": "factory_workshop",
+          "activity": "machine_repair",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 720,
+          "end_minute": 780,
+          "location": "factory_canteen",
+          "activity": "lunch",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 780,
+          "end_minute": 1020,
+          "location": "factory_workshop",
+          "activity": "teach_apprentice",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 1020,
+          "end_minute": 360,
+          "location": "factory_residential_block",
+          "activity": "return_home",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "priority": 2
+        },
+        {
+          "start_minute": 480,
+          "end_minute": 1020,
+          "location": "old_street",
+          "activity": "buy_parts_and_read_paper",
+          "weekdays": [
+            0
+          ],
+          "priority": 1
+        }
+      ],
+      "story_flags": [
+        "old_lathe_noise",
+        "toolbox_inheritance"
+      ],
+      "memory_hooks": [
+        "zhao_first_repair",
+        "zhao_toolbox_handover"
+      ]
+    },
+    {
+      "id": "laoliu",
+      "display_name": "刘大爷",
+      "role": "自由市场摊主",
+      "home_location": "market_residential_lane",
+      "personality": [
+        "精明",
+        "爱开玩笑",
+        "消息灵通",
+        "讲人情"
+      ],
+      "likes": [
+        "新鲜货",
+        "讲信用的熟客",
+        "旧物交换"
+      ],
+      "dislikes": [
+        "赊账不认",
+        "随意翻动摊货"
+      ],
+      "schedule": [
+        {
+          "start_minute": 330,
+          "end_minute": 450,
+          "location": "market",
+          "activity": "set_up_stall",
+          "priority": 1
+        },
+        {
+          "start_minute": 450,
+          "end_minute": 720,
+          "location": "market",
+          "activity": "sell_goods",
+          "priority": 1
+        },
+        {
+          "start_minute": 720,
+          "end_minute": 780,
+          "location": "market",
+          "activity": "lunch",
+          "priority": 1
+        },
+        {
+          "start_minute": 780,
+          "end_minute": 1020,
+          "location": "market",
+          "activity": "sell_and_chat",
+          "priority": 1
+        },
+        {
+          "start_minute": 1020,
+          "end_minute": 1200,
+          "location": "market_residential_lane",
+          "activity": "pack_and_return",
+          "priority": 1
+        },
+        {
+          "start_minute": 1200,
+          "end_minute": 330,
+          "location": "market_residential_lane",
+          "activity": "rest",
+          "priority": 1
+        }
+      ],
+      "story_flags": [
+        "knows_old_town_news",
+        "keeps_a_box_of_old_objects"
+      ],
+      "memory_hooks": [
+        "laoliu_old_object_trade"
+      ]
+    }
+  ]
+}
