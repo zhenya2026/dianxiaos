@@ -179,13 +179,23 @@ jobs:
       - name: Import and validate Godot project
         run: |
           set -euo pipefail
-          godot --headless --editor --path . --quit
-          echo "Godot project import completed."
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-import.log; then
+            echo "Godot script validation failed."
+            exit 1
+          fi
+          echo "Godot project import and script validation completed."
 
       - name: Export Android APK
         run: |
           set -euo pipefail
-          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk
+          set -o pipefail
+          godot --headless --path . --verbose --export-debug "Android" build/android/Hutong1982-0.3.1-arm64.apk 2>&1 | tee /tmp/godot-export.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-export.log; then
+            echo "Godot script validation failed during export."
+            exit 1
+          fi
           test -s build/android/Hutong1982-0.3.1-arm64.apk
 
       - uses: actions/upload-artifact@v4
