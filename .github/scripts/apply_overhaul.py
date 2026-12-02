@@ -609,7 +609,7 @@ src = src.replace('''\t\tnpc.add_child(shadow)
 \t\tadd_child(npc)''', 1)
 
 # Quest and tutorial labels are attached to the real UI build method.
-src = src.replace('var hint_label: Label', 'var hint_label: Label\nvar quest_hint_label: Label\nvar guide_hint_label: Label', 1)
+
 src = src.replace('''\troot.add_child(hint)
 \thint_label = hint
 \ttoast_label = Label.new()''', '''\troot.add_child(hint)
