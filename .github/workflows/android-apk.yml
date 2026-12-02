@@ -158,6 +158,7 @@ jobs:
       - name: Generate structured project audit
         run: |
           set -euo pipefail
+          mkdir -p build/audit
           python3 .github/scripts/audit_project.py > build/audit/audit-console.txt
 
       - name: Apply landscape, NPC, collision and new-area overhaul
