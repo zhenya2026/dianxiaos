@@ -351,5 +351,30 @@ func _switch_extra_zone(zone_name: String) -> void:
 if marker not in src: raise SystemExit("Quest log marker missing")
 src = src.replace(marker, area_code + marker, 1)
 
+
+# Further presentation pass: enlarge the player and put action icons along the bottom.
+src = src.replace('player_anim.scale = Vector2(0.23, 0.23)', 'player_anim.scale = Vector2(0.48, 0.48)')
+src = src.replace('var actions := VBoxContainer.new()', 'var actions := HBoxContainer.new()')
+src = src.replace('actions.anchor_left = 1.0\n\tactions.anchor_right = 1.0', 'actions.anchor_left = 0.5\n\tactions.anchor_right = 0.5')
+src = src.replace('actions.offset_left = -132\n\tactions.offset_right = -10\n\tactions.offset_top = -285\n\tactions.offset_bottom = -10', 'actions.offset_left = -250\n\tactions.offset_right = 250\n\tactions.offset_top = -76\n\tactions.offset_bottom = -8')
+src = src.replace('_add_button(actions, "交谈 / 互动", _interact, Vector2(116,48))', '_add_icon_button(actions, "✋", "交谈互动", _interact)')
+src = src.replace('var run_button := _add_button(actions, "按住奔跑", func(): running = true, Vector2(116,40))', 'var run_button := _add_icon_button(actions, "➤", "按住奔跑", func(): running = true)')
+src = src.replace('_add_button(actions, "商店 / 集市", _open_nearby_store, Vector2(116,40))', '_add_icon_button(actions, "▤", "商店集市", _open_nearby_store)')
+src = src.replace('_add_button(actions, "背包", _open_inventory, Vector2(116,40))', '_add_icon_button(actions, "▣", "背包", _open_inventory)')
+src = src.replace('_add_button(actions, "生活", _open_life_menu, Vector2(116,40))', '_add_icon_button(actions, "⌂", "生活", _open_life_menu)')
+src = src.replace('_add_button(actions, "任务日志", _open_quest_log, Vector2(116,36))', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)')
+src = src.replace('_add_button(actions, "存档", _save_game, Vector2(116,36))', '_add_icon_button(actions, "💾", "存档", _save_game)')
+src = src.replace('func _add_button(parent: Control, text_value: String, callback: Callable, min_size: Vector2) -> Button:', '''func _add_icon_button(parent: Control, glyph: String, hint: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = glyph
+	button.tooltip_text = hint
+	button.custom_minimum_size = Vector2(58, 58)
+	button.add_theme_font_size_override("font_size", 25)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+func _add_button(parent: Control, text_value: String, callback: Callable, min_size: Vector2) -> Button:''')
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
