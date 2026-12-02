@@ -905,7 +905,7 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 				return Vector2(930, 475)
 			return home
 		"school":
-			if location == "school":
+			if location == "school" or location.begins_with("courtyard"):
 				return Vector2(1010, 500)
 			return home
 		"factory":
