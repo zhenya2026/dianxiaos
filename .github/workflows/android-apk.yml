@@ -244,6 +244,11 @@ jobs:
           fi
           echo "Godot project import and script validation completed."
 
+      - name: Run gameplay system tests
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script tests/test_gameplay_systems.gd
+
       - name: Export Android APK
         run: |
           set -euo pipefail
