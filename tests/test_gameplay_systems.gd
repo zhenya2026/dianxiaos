@@ -8,6 +8,7 @@ func _initialize() -> void:
 	_test_relationship_model()
 	_test_memory_book()
 	_test_npc_schedule()
+	_test_npc_data()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -52,3 +53,17 @@ func _test_npc_schedule() -> void:
 	assert(night_walk.get("activity") == "walk", "Cross-midnight schedule should resolve.")
 	var rainy_night: Dictionary = resolver.resolve_activity(schedule, 1380, 6, "summer", "rain", fallback)
 	assert(rainy_night.get("activity") == "sleep", "Weather filters should fall back when unmatched.")
+
+func _test_npc_data() -> void:
+	var file := FileAccess.open("res://data/npcs/major_npcs.json", FileAccess.READ)
+	assert(file != null, "Major NPC data file should exist.")
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	assert(parsed is Dictionary, "Major NPC data should be valid JSON.")
+	var npcs: Array = parsed.get("npcs", [])
+	assert(npcs.size() >= 5, "Initial major NPC data should include five residents.")
+	var resolver = NPCScheduleScript.new()
+	for npc in npcs:
+		assert(not str(npc.get("id", "")).is_empty(), "Every NPC needs a stable id.")
+		assert(not npc.get("schedule", []).is_empty(), "Every major NPC needs a daily schedule.")
+		var current: Dictionary = resolver.resolve_activity(npc["schedule"], 600, 2, "summer", "clear", {"location": npc.get("home_location", "")})
+		assert(not str(current.get("location", "")).is_empty(), "Schedule resolution must return a location.")
