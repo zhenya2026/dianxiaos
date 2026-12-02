@@ -159,7 +159,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet Pillow
+          python3 -m pip install --break-system-packages --quiet Pillow
           python3 .github/scripts/apply_overhaul.py
           test -s assets/qinghe_npc_sheet.png
           test -s assets/qinghe_courtyard.png
