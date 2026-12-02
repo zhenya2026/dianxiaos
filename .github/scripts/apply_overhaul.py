@@ -407,5 +407,159 @@ src = src.replace('''	ambient.color = Color(1.0, 0.97, 0.88)
 	nature.z_index = 5
 	add_child(nature)''')
 
+
+# ===== Gameplay foundation pass: physical world bodies, prologue, quest guidance =====
+# Player movement must rely on Godot physics instead of the previous point-only test.
+src = src.replace('''\t\tvar intended := player.position + input_vec.normalized() * (RUN_SPEED if running and stamina > 1.0 else WALK_SPEED) * delta
+\t\tif not _is_blocked(intended):
+\t\t\tplayer.velocity = input_vec.normalized() * speed
+\t\t\tplayer.move_and_slide()
+\t\telse:
+\t\t\tplayer.velocity = Vector2.ZERO''', '''\t\tplayer.velocity = input_vec.normalized() * speed
+\t\tplayer.move_and_slide()''')
+
+# Build physical StaticBody2D colliders for every major obstacle in each explorable area.
+src = src.replace('\t_build_world()\n\t_build_player()', '\t_build_world()\n\t_rebuild_world_colliders()\n\t_build_player()', 1)
+src = src.replace('''\t\tadd_child(npc)
+\t\tnpc_nodes.append(npc)''', '''\t\tvar npc_body := StaticBody2D.new()
+\t\tnpc_body.name = "NPCPhysicalBody"
+\t\tvar npc_shape := CollisionShape2D.new()
+\t\tvar npc_capsule := CapsuleShape2D.new()
+\t\tnpc_capsule.radius = 10.0
+\t\tnpc_capsule.height = 30.0
+\t\tnpc_shape.shape = npc_capsule
+\t\tnpc_shape.position = Vector2(0, 3)
+\t\tnpc_body.add_child(npc_shape)
+\t\tnpc.add_child(npc_body)
+\t\tadd_child(npc)
+\t\tnpc_nodes.append(npc)''', 1)
+
+# Add right-side quest and tutorial guidance.
+src = src.replace('var hint_label: Label', 'var hint_label: Label\nvar quest_hint_label: Label\nvar guide_hint_label: Label', 1)
+ui_anchor = '\thint_label = hint\n'
+ui_insert = '''\thint_label = hint
+\tvar quest_panel := _panel(root, Vector2(0, 112), Vector2(238, 178))
+\tquest_panel.anchor_left = 1.0
+\tquest_panel.anchor_right = 1.0
+\tquest_panel.offset_left = -248
+\tquest_panel.offset_right = -10
+\tquest_panel.offset_top = 82
+\tquest_panel.offset_bottom = 260
+\tvar quest_box := VBoxContainer.new()
+\tquest_panel.add_child(quest_box)
+\tvar quest_title := Label.new()
+\tquest_title.text = "📜 今日目标"
+\tquest_title.add_theme_color_override("font_color", Color("f0d69e"))
+\tquest_title.add_theme_font_size_override("font_size", 16)
+\tquest_box.add_child(quest_title)
+\tquest_hint_label = Label.new()
+\tquest_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+\tquest_hint_label.add_theme_font_size_override("font_size", 13)
+\tquest_box.add_child(quest_hint_label)
+\tvar guide_title := Label.new()
+\tguide_title.text = "新手指引"
+\tguide_title.add_theme_color_override("font_color", Color("9fd0b0"))
+\tquest_box.add_child(guide_title)
+\tguide_hint_label = Label.new()
+\tguide_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+\tguide_hint_label.add_theme_font_size_override("font_size", 12)
+\tquest_box.add_child(guide_hint_label)
+'''
+if ui_anchor not in src: raise SystemExit("UI hint anchor missing")
+src = src.replace(ui_anchor, ui_insert, 1)
+src = src.replace('\t_update_hud()\n\t_check_time_rollover()', '\t_update_hud()\n\t_update_quest_guide()\n\t_check_time_rollover()', 1)
+
+# First-launch story: a two-page prologue before control is handed to the player.
+src = src.replace('\t_load_game_if_exists()\n', '\t_load_game_if_exists()\n\t_show_prologue()\n', 1)
+extra = '''
+func _update_quest_guide() -> void:
+\tif quest_hint_label == null or guide_hint_label == null:
+\t\treturn
+\tif quest_stage <= 0:
+\t\tquest_hint_label.text = "主线·初来乍到\\n和街坊老周聊聊，打听县城里的工作机会。\\n\\n支线·熟悉街坊\\n向小芳问问供销社近况。"
+\telif quest_stage == 1:
+\t\tquest_hint_label.text = "主线·找份工作\\n去机械厂找王师傅，了解临时帮工的要求。\\n\\n支线·街坊闲谈\\n和陈大爷聊聊青河县的旧事。"
+\telse:
+\t\tquest_hint_label.text = "主线·站稳脚跟\\n继续完成机械厂工作，积累收入和经验。\\n\\n支线·经营生活\\n购买生活用品，照顾饥饿与心情。"
+\tguide_hint_label.text = "左下摇杆移动；靠近人物后点互动。\\n长按奔跑消耗体力；背包查看物品。"
+
+func _show_prologue() -> void:
+\tgame_paused = true
+\tmodal_layer.visible = true
+\tfor child in modal_layer.get_children():
+\t\tchild.queue_free()
+\tvar shade := ColorRect.new()
+\tshade.color = Color(0.035, 0.045, 0.04, 0.96)
+\tshade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+\tmodal_layer.add_child(shade)
+\tvar card := PanelContainer.new()
+\tcard.anchor_left = 0.12
+\tcard.anchor_right = 0.88
+\tcard.anchor_top = 0.13
+\tcard.anchor_bottom = 0.87
+\tshade.add_child(card)
+\tvar column := VBoxContainer.new()
+\tcolumn.add_theme_constant_override("separation", 14)
+\tcard.add_child(column)
+\tvar title := Label.new()
+\ttitle.text = "胡同里的春天 · 1982"
+\ttitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+\ttitle.add_theme_font_size_override("font_size", 26)
+\ttitle.add_theme_color_override("font_color", Color("f0d69e"))
+\tcolumn.add_child(title)
+\tvar picture := ColorRect.new()
+\tpicture.custom_minimum_size = Vector2(0, 150)
+\tpicture.color = Color("9a7958")
+\tcolumn.add_child(picture)
+\tvar story := Label.new()
+\tstory.name = "PrologueText"
+\tstory.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+\tstory.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+\tstory.add_theme_font_size_override("font_size", 17)
+\tstory.text = "林建国，二十四岁。你在外地做临时工的活计结束了，手头只攒下二十元钱。家里来信说，青河县机械厂正在招临时帮工。你收拾起旧行李，坐了一夜慢车，终于在1982年3月1日清晨抵达青河县。\\n\\n陌生的街道、热气腾腾的早点摊，还有刚刚苏醒的小城——你决定从这里重新开始。"
+\tcolumn.add_child(story)
+\tvar hint := Label.new()
+\thint.text = "先读完这段经历，再开始你的新生活。"
+\thint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+\tcolumn.add_child(hint)
+\tvar start := Button.new()
+\tstart.text = "开始在青河县生活"
+\tstart.custom_minimum_size = Vector2(0, 52)
+\tstart.pressed.connect(func():
+\t\tmodal_layer.visible = false
+\t\tgame_paused = false
+\t\t_say("青河县街道", "新的生活开始了。先去找老周打听工作吧。")
+\t\t_show_toast("主线任务已更新")
+\t)
+\tcolumn.add_child(start)
+
+func _rebuild_world_colliders() -> void:
+\tfor old_body in get_tree().get_nodes_in_group("world_obstacles"):
+\t\told_body.queue_free()
+\tvar areas: Array[Rect2] = []
+\tif current_zone == "factory":
+\t\tareas = [Rect2(0, 0, 590, 235), Rect2(1120, 0, 552, 295), Rect2(1360, 500, 312, 300)]
+\telif current_zone == "courtyard":
+\t\tareas = [Rect2(28, 52, 272, 138), Rect2(540, 48, 268, 146), Rect2(270, 36, 295, 82), Rect2(390, 190, 30, 55)]
+\telif current_zone == "market":
+\t\tareas = [Rect2(16, 48, 259, 145), Rect2(560, 48, 260, 145), Rect2(55, 160, 110, 45), Rect2(235, 160, 110, 45), Rect2(550, 160, 110, 45), Rect2(720, 160, 110, 45)]
+\telse:
+\t\tareas = [Rect2(420, 35, 520, 300), Rect2(1030, 70, 390, 285), Rect2(0, 600, 430, 330), Rect2(520, 820, 900, 120)]
+\tfor area in areas:
+\t\tvar body := StaticBody2D.new()
+\t\tbody.name = "WorldObstacle"
+\t\tbody.add_to_group("world_obstacles")
+\t\tbody.position = area.position + area.size * 0.5
+\t\tvar shape_node := CollisionShape2D.new()
+\t\tvar rect_shape := RectangleShape2D.new()
+\t\trect_shape.size = area.size
+\t\tshape_node.shape = rect_shape
+\t\tbody.add_child(shape_node)
+\t\tadd_child(body)
+
+'''
+src = src.replace('func _build_world() -> void:', extra + 'func _build_world() -> void:', 1)
+src = src.replace('\t_say("青河县", "你来到了新的街区。四处走走，和街坊聊聊，看看这里有什么新鲜事。")', '\t_rebuild_world_colliders()\n\t_say("青河县", "你来到了新的街区。四处走走，和街坊聊聊，看看这里有什么新鲜事。")', 1)
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
