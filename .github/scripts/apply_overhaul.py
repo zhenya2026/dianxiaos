@@ -826,6 +826,86 @@ src, _collider_patch_count = re.subn(
 if _collider_patch_count != 1:
     raise SystemExit("Could not replace world collider builder safely.")
 
+
+# Give each named resident a time-of-day routine instead of random wandering all day.
+_npc_schedule_code = r"""
+func _update_npc_ai(delta: float) -> void:
+	var hour := int(minutes / 60.0) % 24
+	for npc in npc_nodes:
+		if not npc.visible:
+			continue
+		var def: Dictionary = npc.get_meta("definition")
+		var schedule := str(def.get("schedule", "wander"))
+		var home: Vector2 = def.get("pos", npc.position)
+		var anchor := home
+		match schedule:
+			"shop":
+				anchor = home if hour >= 7 and hour < 18 else Vector2(550, 700)
+			"factory":
+				anchor = home if hour < 7 or hour >= 17 else Vector2(1510, 720)
+			"school":
+				anchor = home if hour < 7 or hour >= 16 else Vector2(1000, 190)
+			"wander":
+				anchor = Vector2(470, 690) if hour < 6 or hour >= 21 else home
+		if npc.get_meta("schedule_anchor", Vector2(-9999, -9999)) != anchor:
+			npc.set_meta("schedule_anchor", anchor)
+			npc.set_meta("wander_target", anchor)
+			npc.set_meta("wander_timer", 0.0)
+		var timer := float(npc.get_meta("wander_timer", 0.0)) - delta
+		npc.set_meta("wander_timer", timer)
+		if timer <= 0.0:
+			var target := anchor + Vector2(randf_range(-34, 34), randf_range(-18, 18))
+			npc.set_meta("wander_target", target)
+			npc.set_meta("wander_timer", randf_range(3.0, 7.0))
+		var target: Vector2 = npc.get_meta("wander_target")
+		var diff := target - npc.position
+		var sprite := npc.get_child(0) as AnimatedSprite2D
+		if diff.length() > 4.0:
+			npc.position += diff.normalized() * 20.0 * delta
+			npc.position.x = clampf(npc.position.x, 24.0, WORLD_SIZE.x - 24.0)
+			npc.position.y = clampf(npc.position.y, 150.0, WORLD_SIZE.y - 28.0)
+			if absf(diff.x) > absf(diff.y):
+				sprite.play("walk_right" if diff.x >= 0 else "walk_left")
+			else:
+				sprite.play("walk_down" if diff.y >= 0 else "walk_up")
+		else:
+			sprite.play("idle")
+"""
+src, _npc_schedule_count = re.subn(
+    r'(?ms)^func _update_npc_ai\(delta: float\) -> void:.*?(?=^func |\Z)',
+    lambda _m: _npc_schedule_code,
+    src,
+    count=1
+)
+if _npc_schedule_count != 1:
+    raise SystemExit("Could not replace NPC routine safely.")
+
+# Remove the temporary factory foreman when leaving, avoiding invisible stale NPCs
+# and duplicate foremen after repeated visits.
+_leave_factory_patch = '''func _leave_factory() -> void:
+	current_zone = "street"
+	world_sprite.texture = WORLD_TEX
+	player.position = Vector2(1570, 470)
+	for npc in npc_nodes:
+		if npc.name == "赵班长":
+			npc.queue_free()
+			npc_nodes.erase(npc)
+		else:
+			npc.visible = true
+	camera.limit_right = int(WORLD_SIZE.x)
+	camera.limit_bottom = int(WORLD_SIZE.y)
+	_rebuild_world_colliders()
+	_say("青河县主街", "你回到了县城主街。街坊们仍在忙碌，集市上叫卖声不断。")
+'''
+src, _leave_factory_count = re.subn(
+    r'(?ms)^func _leave_factory\(\) -> void:.*?(?=^func |\Z)',
+    lambda _m: _leave_factory_patch,
+    src,
+    count=1
+)
+if _leave_factory_count != 1:
+    raise SystemExit("Could not replace factory exit safely.")
+
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
 # Keep the first implementation of each function and retain all following unique methods.
 _func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\(", src))
