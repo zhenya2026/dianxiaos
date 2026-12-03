@@ -1531,7 +1531,8 @@ func _check_relationship_milestone(npc_key: String) -> String:
 		var reward_item := str(event_rewards[index]) if index < event_rewards.size() else ""
 		if not reward_item.is_empty():
 			bag[reward_item] = int(bag.get(reward_item, 0)) + 1
-			memories.append("珍藏了%s送来的%s" % [npc_key, reward_item])
+			var resident_name := str(NPC_CATALOG.character_for_id(npc_key).get("display_name", npc_key))
+			memories.append("珍藏了%s送来的%s" % [resident_name, reward_item])
 	return str(event_texts.back()) if not event_texts.is_empty() else ""
 
 func _npc_key(npc_name: String) -> String:
