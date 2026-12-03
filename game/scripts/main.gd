@@ -334,10 +334,10 @@ func _interact() -> void:
 		memories.append(event_name)
 
 func _buy_from_supply_coop() -> void:
-	if cash < 2.0:
+	if cash < 0.2:
 		_show_dialogue("供销社售货员", "同志，白菜两毛钱一斤，你身上的钱不够了。")
 		return
-	cash -= 2.0
+	cash -= 0.2
 	bag["白菜"] = int(bag.get("白菜", 0)) + 1
 	energy = mini(100, energy + 1)
 	if not first_shop_purchase_done:
