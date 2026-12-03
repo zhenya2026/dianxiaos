@@ -250,3 +250,16 @@ mail
 **静态一致性检查结果：**7 名居民、7 个唯一 ID；7 个 schedule_id 均与日程索引中的 ID/姓名匹配；出生点和初始目标均为有限二维坐标；素材文件名均属于当前迁移包已有素材；主场景已经使用 NPC_CATALOG 创建居民，旧的七次硬编码创建调用已移除。
 
 **运行测试状态：**最新 GitHub Actions run `47175842219` 仍在 runner 分配阶段失败（`steps=[]`、`runner_id=0`），并未启动 Godot。因此上述静态检查通过不等于 Godot 运行时测试通过；不能据此宣称 APK 已构建或游戏已运行验收。
+
+
+## 12. 生活模拟经济数据第三轮迁移（2026-12-04）
+
+依据 APK 中 Objects、Shops、CookingRecipes、NPCGiftTastes 等数据表所体现的数据驱动分层方式，清河项目开始迁移自己的生活模拟数据：
+
+- 新增 `game/data/economy/catalog.json`：食品恢复效果、供销社商品售价、集市出售价格、三种家常菜配方。
+- 新增 `game/scripts/game_catalog.gd`：统一加载并校验价格、食物效果、配方原料/产出/消耗和反馈文本。
+- `main.gd` 不再硬编码 FOOD_EFFECTS、DEPARTMENT_GOODS、MARKET_SELL_PRICES、COOKING_RECIPES 四张常量表；启动时从 JSON 目录加载。
+- NPC 最喜欢的礼物与个人反馈也已从主脚本常量迁入居民主表的 gift_profile。
+- 新增 `game/tests/test_game_catalog.gd` 并加入 CI。
+
+**静态一致性检查：**四个经济数据分区均存在；所有售价为正数；所有配方均有原料和正数产出；七名居民均具备完整礼物档案；主场景已移除四张经济硬编码表及两张礼物硬编码表。Godot 运行时结果仍等待 runner 正常启动。
