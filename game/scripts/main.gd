@@ -284,8 +284,10 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	sprite.name = "Sprite"
 	sprite.texture = load(texture_path)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2(width / sprite.texture.get_width(), height / sprite.texture.get_height())
-	sprite.position = Vector2(0, -height * 0.5)
+	var texture_size := sprite.texture.get_size()
+	var scale_factor := minf(width / texture_size.x, height / texture_size.y)
+	sprite.scale = Vector2.ONE * scale_factor
+	sprite.position = Vector2(0, -texture_size.y * scale_factor * 0.5)
 	body.add_child(sprite)
 	actors.add_child(body)
 	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true})
