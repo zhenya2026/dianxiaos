@@ -1,0 +1,75 @@
+extends RefCounted
+
+const DAY_MINUTES := 24 * 60
+
+const ROUTINES := {
+	"王大爷": [
+		{"from": 0, "to": 360, "at": Vector2(510, 465), "activity": "在家休息"},
+		{"from": 360, "to": 480, "at": Vector2(535, 465), "activity": "街口晨练"},
+		{"from": 480, "to": 660, "at": Vector2(565, 465), "activity": "街口下棋"},
+		{"from": 660, "to": 780, "at": Vector2(510, 465), "activity": "回家吃饭"},
+		{"from": 780, "to": 1020, "at": Vector2(565, 465), "activity": "街口下棋"},
+		{"from": 1020, "to": 1320, "at": Vector2(510, 465), "activity": "回院里休息"},
+		{"from": 1320, "to": 1440, "at": Vector2(510, 465), "activity": "在家休息"}
+	],
+	"方婶": [
+		{"from": 0, "to": 360, "at": Vector2(430, 500), "activity": "在家休息"},
+		{"from": 360, "to": 480, "at": Vector2(485, 500), "activity": "去街口买菜"},
+		{"from": 480, "to": 660, "at": Vector2(430, 500), "activity": "在家忙活"},
+		{"from": 660, "to": 780, "at": Vector2(485, 500), "activity": "准备午饭"},
+		{"from": 780, "to": 1020, "at": Vector2(520, 510), "activity": "街坊串门"},
+		{"from": 1020, "to": 1260, "at": Vector2(430, 500), "activity": "准备晚饭"},
+		{"from": 1260, "to": 1440, "at": Vector2(430, 500), "activity": "在家休息"}
+	],
+	"小明": [
+		{"from": 0, "to": 360, "at": Vector2(1020, 470), "activity": "睡觉"},
+		{"from": 360, "to": 450, "at": Vector2(980, 490), "activity": "准备上学"},
+		{"from": 450, "to": 720, "at": Vector2(1080, 470), "activity": "在学校上课"},
+		{"from": 720, "to": 780, "at": Vector2(1020, 470), "activity": "回家吃饭"},
+		{"from": 780, "to": 1020, "at": Vector2(1080, 470), "activity": "下午上课"},
+		{"from": 1020, "to": 1200, "at": Vector2(980, 490), "activity": "放学后玩耍"},
+		{"from": 1200, "to": 1440, "at": Vector2(1020, 470), "activity": "回家写作业"}
+	],
+	"刘大爷": [
+		{"from": 0, "to": 360, "at": Vector2(1450, 455), "activity": "在家休息"},
+		{"from": 360, "to": 480, "at": Vector2(1500, 455), "activity": "整理摊位"},
+		{"from": 480, "to": 1020, "at": Vector2(1450, 455), "activity": "集市摆摊"},
+		{"from": 1020, "to": 1140, "at": Vector2(1500, 455), "activity": "收摊回家"},
+		{"from": 1140, "to": 1440, "at": Vector2(1450, 455), "activity": "在家休息"}
+	],
+	"小女孩": [
+		{"from": 0, "to": 360, "at": Vector2(850, 480), "activity": "在家休息"},
+		{"from": 360, "to": 480, "at": Vector2(900, 500), "activity": "上学路上"},
+		{"from": 480, "to": 720, "at": Vector2(900, 500), "activity": "在学校上课"},
+		{"from": 720, "to": 840, "at": Vector2(850, 480), "activity": "回家吃饭"},
+		{"from": 840, "to": 1020, "at": Vector2(900, 500), "activity": "下午上课"},
+		{"from": 1020, "to": 1200, "at": Vector2(850, 480), "activity": "街口玩耍"},
+		{"from": 1200, "to": 1440, "at": Vector2(850, 480), "activity": "回家休息"}
+	],
+	"邮递员": [
+		{"from": 0, "to": 360, "at": Vector2(1220, 460), "activity": "休息"},
+		{"from": 360, "to": 480, "at": Vector2(1270, 460), "activity": "整理邮件"},
+		{"from": 480, "to": 720, "at": Vector2(1220, 460), "activity": "沿街送信"},
+		{"from": 720, "to": 840, "at": Vector2(1270, 460), "activity": "午间歇脚"},
+		{"from": 840, "to": 1020, "at": Vector2(1220, 460), "activity": "继续送信"},
+		{"from": 1020, "to": 1440, "at": Vector2(1220, 460), "activity": "回邮局整理"}
+	]
+}
+
+static func state_for(npc_name: String, minute_of_day: int) -> Dictionary:
+	var minute := posmod(minute_of_day, DAY_MINUTES)
+	var routine: Array = ROUTINES.get(npc_name, [])
+	for entry in routine:
+		if minute >= int(entry.from) and minute < int(entry.to):
+			return {"target": entry.at, "activity": str(entry.activity)}
+	return {"target": Vector2.ZERO, "activity": "在附近活动"}
+
+static func validate_routines() -> bool:
+	for npc_name in ROUTINES:
+		var routine: Array = ROUTINES[npc_name]
+		if routine.is_empty() or int(routine[0].from) != 0 or int(routine[routine.size() - 1].to) != DAY_MINUTES:
+			return false
+		for index in range(routine.size() - 1):
+			if int(routine[index].to) != int(routine[index + 1].from):
+				return false
+	return true
