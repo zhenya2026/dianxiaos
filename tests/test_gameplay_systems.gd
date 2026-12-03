@@ -3,6 +3,7 @@ extends SceneTree
 const RelationshipModelScript = preload("res://scripts/systems/relationship_model.gd")
 const MemoryBookScript = preload("res://scripts/systems/memory_book.gd")
 const NPCScheduleScript = preload("res://scripts/systems/npc_schedule.gd")
+const NPCActivityCatalogScript = preload("res://scripts/systems/npc_activity_catalog.gd")
 
 func _initialize() -> void:
 	_test_relationship_model()
@@ -11,6 +12,7 @@ func _initialize() -> void:
 	_test_npc_data()
 	_test_navigation_grid()
 	_test_navigation_no_route()
+	_test_npc_activity_catalog()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -102,3 +104,11 @@ func _test_navigation_no_route() -> void:
 		grid.set_point_solid(Vector2i(4, y), true)
 	var path: PackedVector2Array = grid.get_point_path(Vector2i(1, 3), Vector2i(6, 3))
 	assert(path.is_empty(), "An unreachable NPC destination must return no route, not a path through the wall.")
+
+func _test_npc_activity_catalog() -> void:
+	assert(NPCActivityCatalogScript.activity_label("play_chess") == "正在下棋", "Wang's chess routine should have a readable activity label.")
+	assert(NPCActivityCatalogScript.activity_label("repair_bicycle") == "修理自行车", "Xiaoming's bicycle routine should have a readable activity label.")
+	assert(NPCActivityCatalogScript.activity_label("machine_repair") == "维修机器", "Zhao's workshop routine should have a readable activity label.")
+	assert(NPCActivityCatalogScript.activity_label("unknown_activity").is_empty(), "Unknown activities should not display misleading labels.")
+	assert(NPCActivityCatalogScript.facing_animation("repair_bicycle") == "walk_left", "Bicycle repair should face the work area.")
+	assert(NPCActivityCatalogScript.facing_animation("unknown_activity") == "idle", "Unknown activities should use a neutral idle.")
