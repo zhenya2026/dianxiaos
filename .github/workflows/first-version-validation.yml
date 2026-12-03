@@ -60,6 +60,8 @@ jobs:
           grep -q 'npc_schedule_weekday = weekday' scripts/main.gd
           grep -q 'npc.visible = npc.name in \["王大爷", "方婶", "小明"\]' scripts/main.gd
           grep -q 'npc.visible = npc.name == "刘大爷"' scripts/main.gd
+          grep -q 'player.position = Vector2(420, 550)' scripts/main.gd
+          grep -q 'if current_zone == "market":' scripts/main.gd
           grep -q 'func _open_relationships' scripts/main.gd
           grep -q 'actions.offset_left = -520' scripts/main.gd
           grep -q 'var scroll := ScrollContainer.new()' scripts/main.gd
