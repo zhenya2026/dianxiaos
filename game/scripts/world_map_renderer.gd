@@ -157,10 +157,10 @@ func load_map(map_id: String) -> bool:
 			continue
 		var blocked: Dictionary = blocked_variant
 		_add_collision_to(collision_root, Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))) * TILE_SIZE, Vector2(float(blocked.get("w", 1)), float(blocked.get("h", 1))) * TILE_SIZE)
-	_build_navigation_grid(width, height, data.get("objects", []))
+	_build_navigation_grid(width, height, data.get("objects", []), rows)
 	return true
 
-func _build_navigation_grid(width: int, height: int, objects: Array) -> void:
+func _build_navigation_grid(width: int, height: int, objects: Array, ground_rows: Array) -> void:
 	navigation_grid = AStarGrid2D.new()
 	navigation_grid.region = Rect2i(0, 0, width, height)
 	navigation_grid.cell_size = Vector2(TILE_SIZE, TILE_SIZE)
@@ -177,6 +177,12 @@ func _build_navigation_grid(width: int, height: int, objects: Array) -> void:
 		var y1 := mini(height, y0 + int(blocked.get("h", 1)))
 		for y in range(y0, y1):
 			for x in range(x0, x1):
+				navigation_grid.set_point_solid(Vector2i(x, y), true)
+	for y in range(height):
+		var row := str(ground_rows[y])
+		for x in range(width):
+			var ground_tile := ALPHABET.find(row.substr(x, 1))
+			if ground_tile in [10, 11, 21, 23]:
 				navigation_grid.set_point_solid(Vector2i(x, y), true)
 	for object_variant in objects:
 		if not (object_variant is Dictionary):
