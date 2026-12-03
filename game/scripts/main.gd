@@ -11,14 +11,15 @@ const LOCATION_DATA := {
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
-const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头"}
+const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头", "zhao":"窝头"}
 const NPC_FAVORITE_GIFT_STORIES := {
 	"wang": {"memory":"王大爷提起了多年前的老棋友", "response":"王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"},
 	"fang": {"memory":"方婶说起了远方工作的孩子", "response":"方婶接过白菜，笑着说：我家孩子在外地工作，平时回不来。我做饭总习惯多做一口，今天有人惦记我，我心里也暖和。"},
 	"xiaoming": {"memory":"小明说想把学校的新画拿给我看", "response":"小明高兴地收下窝头：我今天画了一张画，等放学拿给你看！老师说我画得比上回好多了。"},
 	"laoliu": {"memory":"刘大爷讲起了老集市的热闹", "response":"刘大爷掂了掂玉米面：这东西实在。以前赶大集，天不亮摊位就摆满了，老熟人隔着半条街都能打招呼。"},
 	"girl": {"memory":"小女孩答应下次唱新学的歌", "response":"小女孩接过鸡蛋，眼睛亮了起来：谢谢叔叔！我在学校学了一首新歌，下次唱给你听。"},
-	"postman": {"memory":"邮递员说起了走街串巷的日子", "response":"邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"}
+	"postman": {"memory":"邮递员说起了走街串巷的日子", "response":"邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"},
+	"zhao": {"memory":"赵师傅提起了陪他多年的旧工具", "response":"赵师傅接过窝头，指了指墙边的旧工具箱：这套家伙什跟了我二十多年，修过的机器比你见过的还多。干活啊，手艺要紧，做人也得踏实。"}
 }
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
@@ -147,6 +148,7 @@ func _build_world() -> void:
 	_add_npc("刘大爷", "集市摊主", Vector2(1450, 455), Vector2(1500, 455), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
 	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
 	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
+	_add_static_npc("赵师傅", "机械厂师傅", Vector2(900, 520), "res://assets/migration/npc-laoren.png", 62, 108)
 
 func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	var body := StaticBody2D.new()
@@ -248,6 +250,45 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(sprite)
 	actors.add_child(body)
 	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, 2.0), "role":role, "activity": "在街上走走", "activity_label": activity_label})
+
+func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_path: String, width: float, height: float) -> void:
+	var body := CharacterBody2D.new()
+	body.name = npc_name
+	body.position = position
+	body.collision_layer = 2
+	body.collision_mask = 1
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 9
+	capsule.height = 28
+	var collider := CollisionShape2D.new()
+	collider.shape = capsule
+	collider.position = Vector2(0, -14)
+	body.add_child(collider)
+	var shadow := Polygon2D.new()
+	shadow.name = "FootShadow"
+	shadow.color = Color(0.10, 0.08, 0.06, 0.32)
+	shadow.polygon = _ellipse_points(14.0, 5.0, 18)
+	shadow.position = Vector2(0, -1)
+	body.add_child(shadow)
+	var activity_label := Label.new()
+	activity_label.name = "ActivityLabel"
+	activity_label.position = Vector2(-68, -height - 28)
+	activity_label.size = Vector2(136, 22)
+	activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	activity_label.add_theme_font_size_override("font_size", 12)
+	activity_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
+	activity_label.add_theme_color_override("font_outline_color", Color(0.10, 0.08, 0.06, 1.0))
+	activity_label.add_theme_constant_override("outline_size", 3)
+	body.add_child(activity_label)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load(texture_path)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2(width / sprite.texture.get_width(), height / sprite.texture.get_height())
+	sprite.position = Vector2(0, -height * 0.5)
+	body.add_child(sprite)
+	actors.add_child(body)
+	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true})
 
 func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
