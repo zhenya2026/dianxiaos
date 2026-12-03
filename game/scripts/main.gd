@@ -1632,8 +1632,10 @@ func _show_travel_menu() -> void:
 		{"key":"home","name":"居民大院","icon":"▣","pos":Vector2(135,235)},
 		{"key":"street","name":"清河老街","icon":"◎","pos":Vector2(425,235)},
 		{"key":"market","name":"清河集市","icon":"▧","pos":Vector2(715,235)},
-		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(425,90)},
-		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(425,380)}
+		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(135,90)},
+		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(715,90)},
+		{"key":"riverside","name":"清河河岸","icon":"≈","pos":Vector2(135,380)},
+		{"key":"station","name":"清河火车站","icon":"▤","pos":Vector2(715,380)}
 	]
 	for place in places:
 		var key := str(place.key)
@@ -2062,7 +2064,12 @@ func _load_game() -> void:
 	cash = float(cfg.get_value("player", "cash", cash))
 	health = int(cfg.get_value("player", "health", health))
 	energy = int(cfg.get_value("player", "energy", energy))
-	player.position = cfg.get_value("player", "position", player.position)
+	var saved_position: Variant = cfg.get_value("player", "position", player.position)
+	if saved_position is Vector2:
+		# One-time migration from the former 1672x694 prototype coordinate space.
+		if saved_position.x <= 1672.0 and saved_position.y <= 694.0:
+			saved_position *= 2.5
+		player.position = saved_position
 	bag = cfg.get_value("player", "bag", bag)
 	shop_stock = cfg.get_value("shop", "stock", shop_stock)
 	var saved_memories: Array = cfg.get_value("story", "memories", memories)
