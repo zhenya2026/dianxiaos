@@ -75,7 +75,7 @@ func harvest(plot: Dictionary) -> Dictionary:
 	var crop: Dictionary = crops.get(crop_id, {})
 	if crop.is_empty():
 		return _result(false, "找不到这株作物的资料。")
-	var yield_count := int(crop.get("yield_min", 1))
+	var yield_count := randi_range(int(crop.get("yield_min", 1)), int(crop.get("yield_max", 1)))
 	var reward := {
 		"item": str(crop.get("harvest_item", "")),
 		"count": yield_count,
