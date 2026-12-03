@@ -1446,6 +1446,7 @@ src = src.replace('["一","二","三","四","五","六","日"][weekday]', '["日
 src = src.replace('林建国  18岁', '林建国  24岁')
 src = src.replace('weekday = (weekday + 1) % 7', 'weekday = (weekday + 1) % 7\n\tnpc_schedule_weekday = weekday\n\tnpc_schedule_last_minute = -1')
 src = src.replace('"recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict()}', '"recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict(), "save_version": 2}')
+src = src.replace('if str(data.get("zone", "street")) == "factory":\n\t\t_enter_factory()', 'var saved_zone: String = str(data.get("zone", "street"))\n\tif saved_zone == "factory":\n\t\t_enter_factory()\n\telif saved_zone in ["courtyard", "market", "school"]:\n\t\t_switch_extra_zone(saved_zone)')
 src = src.replace('weekday = int(data.get("weekday",0))', 'weekday = int(data.get("weekday",1))\n\tif int(data.get("save_version", 1)) < 2:\n\t\tweekday = posmod(weekday + 1, 7)\n\tnpc_schedule_weekday = weekday\n\tnpc_schedule_last_minute = posmod(int(minutes), 1440)')
 
 main_path.write_text(src, encoding="utf-8")
