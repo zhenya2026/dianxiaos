@@ -1435,5 +1435,13 @@ src = src.replace('Vector2(116,36))', 'Vector2(88,48))')
 src = src.replace('dialogue_panel.offset_top = -115\n\tdialogue_panel.offset_bottom = -12', 'dialogue_panel.offset_top = -170\n\tdialogue_panel.offset_bottom = -70')
 src = src.replace('var picture := ColorRect.new()\n\tpicture.custom_minimum_size = Vector2(0, 150)\n\tpicture.color = Color("9a7958")', 'var picture := TextureRect.new()\n\tpicture.texture = HOME_TEX\n\tpicture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE\n\tpicture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED\n\tpicture.custom_minimum_size = Vector2(0, 150)')
 
+
+# Align protagonist age and weekday numbering with the 1982-03-01 Monday start.
+src = src.replace('var weekday := 0', 'var weekday := 1')
+src = src.replace('["一","二","三","四","五","六","日"][weekday]', '["日","一","二","三","四","五","六"][weekday]')
+src = src.replace('林建国  18岁', '林建国  24岁')
+src = src.replace('"recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict()}', '"recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict(), "save_version": 2}')
+src = src.replace('weekday = int(data.get("weekday",0))', 'weekday = int(data.get("weekday",1))\n\tif int(data.get("save_version", 1)) < 2:\n\t\tweekday = posmod(weekday + 1, 7)\n\tnpc_schedule_weekday = weekday\n\tnpc_schedule_last_minute = posmod(int(minutes), 1440)')
+
 main_path.write_text(src, encoding="utf-8")
 print("Overhaul applied: landscape, larger player, custom NPC atlas, collision margins, courtyard and market maps.")
