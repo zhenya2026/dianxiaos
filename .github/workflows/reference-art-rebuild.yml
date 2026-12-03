@@ -34,6 +34,7 @@ jobs:
       - name: Extract supplied character and scene art
         run: |
           set -euo pipefail
+          python3 -m pip install --quiet Pillow
           mkdir -p /tmp/migration game/assets/migration
           unzip -q "1982场景与人物素材迁移包.zip" -d /tmp/migration
           test -d /tmp/migration/migration_source/assets
