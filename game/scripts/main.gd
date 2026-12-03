@@ -314,7 +314,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	sprite.play("idle_down")
 	body.add_child(sprite)
 	actors.add_child(body)
-	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, 2.0), "role":role, "activity": "在街上走走", "activity_label": activity_label})
+	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, TAU), "role":role, "activity": "在街上走走", "activity_label": activity_label, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale})
 
 func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_path: String, width: float, height: float) -> void:
 	var body := CharacterBody2D.new()
@@ -355,7 +355,7 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	sprite.position = Vector2(0, -texture_size.y * scale_factor * 0.5)
 	body.add_child(sprite)
 	actors.add_child(body)
-	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true})
+	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale})
 
 func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -413,23 +413,33 @@ func _update_npc_walk(_delta: float) -> void:
 		var direction := target - body.position
 		var activity_label: Label = item.activity_label
 		activity_label.visible = player.position.distance_to(body.position) < 190.0
+		var sprite_node: Node2D = body.get_node("Sprite")
+		var base_position: Vector2 = item.sprite_base_position
+		var base_scale: Vector2 = item.sprite_base_scale
 		if direction.length() < 8.0:
-			var idle_sprite: Node = body.get_node("Sprite")
-			if idle_sprite is AnimatedSprite2D:
-				idle_sprite.play("idle_down")
+			if sprite_node is AnimatedSprite2D:
+				sprite_node.play("idle_down")
+			if body.name in ["方婶", "赵师傅", "刘大爷"]:
+				var breathe := (sin(world_animation_time * TAU / 2.8 + float(item.phase)) + 1.0) * 0.5
+				sprite_node.position = base_position + Vector2(0, 1.5 * breathe)
+				sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + 0.014 * breathe))
+			else:
+				sprite_node.position = base_position
+				sprite_node.scale = base_scale
 			body.velocity = Vector2.ZERO
 			continue
+		sprite_node.position = base_position
+		sprite_node.scale = base_scale
 		direction = direction.normalized()
 		body.velocity = direction * 24.0
 		body.move_and_slide()
-		var sprite: Node = body.get_node("Sprite")
-		if sprite is AnimatedSprite2D:
+		if sprite_node is AnimatedSprite2D:
 			var face := "right"
 			if absf(direction.y) > absf(direction.x):
 				face = "down" if direction.y > 0.0 else "up"
 			else:
 				face = "right" if direction.x > 0.0 else "left"
-			sprite.play("walk_" + face)
+			sprite_node.play("walk_" + face)
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
