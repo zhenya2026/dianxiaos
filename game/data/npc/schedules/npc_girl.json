@@ -11,8 +11,8 @@
       "to_minute": 360,
       "map_id": "home",
       "target_world_px": [
-        1050,
-        520
+        2625,
+        1300
       ],
       "activity_key": "npc.activity.home_rest",
       "pose": "idle",
@@ -23,8 +23,8 @@
       "to_minute": 480,
       "map_id": "street",
       "target_world_px": [
-        900,
-        500
+        2250,
+        1250
       ],
       "activity_key": "npc.activity.walk_to_school",
       "pose": "walking",
@@ -35,8 +35,8 @@
       "to_minute": 720,
       "map_id": "school",
       "target_world_px": [
-        930,
-        520
+        2325,
+        1300
       ],
       "activity_key": "npc.activity.class_morning",
       "pose": "studying",
@@ -47,8 +47,8 @@
       "to_minute": 840,
       "map_id": "home",
       "target_world_px": [
-        1050,
-        520
+        2625,
+        1300
       ],
       "activity_key": "npc.activity.home_meal",
       "pose": "eating",
@@ -59,8 +59,8 @@
       "to_minute": 1020,
       "map_id": "school",
       "target_world_px": [
-        930,
-        520
+        2325,
+        1300
       ],
       "activity_key": "npc.activity.class_afternoon",
       "pose": "studying",
@@ -71,8 +71,8 @@
       "to_minute": 1200,
       "map_id": "street",
       "target_world_px": [
-        850,
-        480
+        2125,
+        1200
       ],
       "activity_key": "npc.activity.play_at_street",
       "pose": "playing",
@@ -83,8 +83,8 @@
       "to_minute": 1440,
       "map_id": "home",
       "target_world_px": [
-        1050,
-        520
+        2625,
+        1300
       ],
       "activity_key": "npc.activity.return_home",
       "pose": "idle",
