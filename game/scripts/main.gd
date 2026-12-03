@@ -743,24 +743,36 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
 		var state_location := str(state.get("location", "street"))
 		var should_be_visible := state_location == current_location and bool(state.get("present", true))
+		var became_visible := body.visible != should_be_visible
 		var previous_target: Vector2 = item.get("target", state.target)
 		var target_changed := not previous_target.is_equal_approx(state.target)
 		var activity_changed := str(item.get("activity", "")) != str(state.activity)
 		var location_changed := str(item.get("location", "")) != state_location
-		if force or activity_changed or location_changed or target_changed or body.visible != should_be_visible:
-			if body.visible != should_be_visible:
-				body.visible = should_be_visible
+		if not (force or activity_changed or location_changed or target_changed or became_visible):
+			continue
+		if became_visible:
+			body.visible = should_be_visible
+			body.collision_layer = 2 if should_be_visible else 0
+			body.collision_mask = 1 if should_be_visible else 0
+			body.velocity = Vector2.ZERO
+			if should_be_visible:
 				body.position = state.target
-				body.collision_layer = 2 if should_be_visible else 0
-				body.collision_mask = 1 if should_be_visible else 0
-			npc_data[index]["target"] = state.target
-			npc_data[index]["activity"] = state.activity
-			npc_data[index]["location"] = state_location
-			var activity_label: Label = item.activity_label
-			activity_label.text = str(state.activity)
-			item.activity_label = activity_label
-			item.location = state_location
-			npc_data[index] = item
+			item["path"] = PackedVector2Array()
+			item["path_index"] = 0
+		elif not should_be_visible:
+			item["path"] = PackedVector2Array()
+			item["path_index"] = 0
+		elif force or target_changed or location_changed:
+			var route: PackedVector2Array = world_map_renderer.path_between(body.position, state.target) if world_map_renderer != null else PackedVector2Array()
+			item["path"] = route
+			item["path_index"] = 1 if route.size() > 1 else 0
+		item["target"] = state.target
+		item["activity"] = state.activity
+		item["location"] = state_location
+		var activity_label: Label = item.activity_label
+		activity_label.text = str(state.activity)
+		item.activity_label = activity_label
+		npc_data[index] = item
 
 func _update_npc_walk(_delta: float) -> void:
 	# Show only the closest resident's activity caption; stacked labels obscure faces and scenery.
@@ -769,14 +781,24 @@ func _update_npc_walk(_delta: float) -> void:
 	for index in range(npc_data.size()):
 		var candidate: CharacterBody2D = npc_data[index].node
 		var candidate_distance := player.position.distance_to(candidate.position)
-		if candidate_distance < nearest_label_distance:
+		if candidate.visible and candidate_distance < nearest_label_distance:
 			nearest_label_distance = candidate_distance
 			nearest_label_index = index
 	for index in range(npc_data.size()):
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var target: Vector2 = item.target
-		var direction := target - body.position
+		var route: PackedVector2Array = item.get("path", PackedVector2Array())
+		var route_index := int(item.get("path_index", 0))
+		var direction := Vector2.ZERO
+		if route_index < route.size():
+			var waypoint: Vector2 = route[route_index]
+			while route_index < route.size() - 1 and body.position.distance_to(waypoint) < 12.0:
+				route_index += 1
+				waypoint = route[route_index]
+			item["path_index"] = route_index
+			npc_data[index]["path_index"] = route_index
+			direction = waypoint - body.position
 		var activity_label: Label = item.activity_label
 		activity_label.visible = index == nearest_label_index
 		var sprite_node: Node2D = body.get_node("Sprite")
@@ -788,23 +810,20 @@ func _update_npc_walk(_delta: float) -> void:
 		var action_prop: Node2D = item.get("action_prop")
 		var activity := str(item.get("activity", ""))
 		if action_prop != null:
-			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or (body.name == "刘大爷" and activity.contains("摆摊")) )
+			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or (body.name == "刘大爷" and activity.contains("摆摊")))
 			if action_prop.name == "Newspaper" and action_prop.visible:
 				action_prop.rotation = sin(world_animation_time * 3.8) * 0.10
 			elif action_prop.name == "VendorCall" and action_prop.visible:
 				action_prop.scale = Vector2.ONE * (1.0 + 0.05 * absf(sin(world_animation_time * 5.0)))
 		if direction.length() < 8.0:
-			if sprite_node is AnimatedSprite2D:
-				sprite_node.play("idle_down")
 			var breathe := (sin(world_animation_time * TAU / 3.1 + float(item.phase)) + 1.0) * 0.5
 			var breath_strength := 0.010 if body.name == "赵师傅" else 0.014
 			sprite_node.position = base_position + Vector2(0, 1.2 * breathe)
 			sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + breath_strength * breathe))
 			body.velocity = Vector2.ZERO
 			if sprite_node is AnimatedSprite2D:
-				var idle_animation := "idle_down"
-				if sprite_node.animation != idle_animation:
-					sprite_node.animation = idle_animation
+				if sprite_node.animation != "idle_down":
+					sprite_node.animation = "idle_down"
 				sprite_node.frame = 0
 				sprite_node.stop()
 			npc_data[index]["stride_distance"] = 0.0
@@ -812,7 +831,7 @@ func _update_npc_walk(_delta: float) -> void:
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
 		direction = direction.normalized()
-		body.velocity = direction * 24.0
+		body.velocity = direction * 48.0
 		var position_before := body.position
 		body.move_and_slide()
 		if sprite_node is AnimatedSprite2D:
@@ -830,7 +849,6 @@ func _update_npc_walk(_delta: float) -> void:
 				npc_data[index]["stride_distance"] = stride_distance
 				sprite_node.frame = STRIDE_SYNC.frame_index(stride_distance, sprite_node.sprite_frames.get_frame_count(walk_animation))
 			sprite_node.pause()
-
 
 func _build_ambient_grass() -> void:
 	var placements := {
