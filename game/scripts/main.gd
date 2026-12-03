@@ -736,6 +736,12 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Use a bundled Simplified Chinese font so HUD and dialogue render on every platform.
+	var cjk_font_path := "res://assets/fonts/NotoSansSC-VF.ttf"
+	if ResourceLoader.exists(cjk_font_path):
+		var ui_theme := Theme.new()
+		ui_theme.default_font = load(cjk_font_path)
+		root.theme = ui_theme
 	hud.add_child(root)
 
 	var status := PanelContainer.new()
