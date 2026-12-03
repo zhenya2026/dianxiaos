@@ -51,6 +51,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["trust"]) == 5, "A favorite gift should build extra trust.")
 	assert(int(game.relationships["wang"]["respect"]) == 1, "A favorite gift should also build respect.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "A gift should create a shared memory.")
+	assert(game.memories.has("王大爷提起了多年前的老棋友"), "A favorite gift should unlock a personal resident story memory.")
 	print("Gift checks passed.")
 
 	game.dialogue_panel.visible = false
