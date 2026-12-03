@@ -46,7 +46,9 @@ func _run_runtime_checks() -> void:
 	assert(game.foreground_layers.get_child_count() == 4 and game.foreground_patches.size() == 3, "The old street should include two animated awnings, the hanging lantern, and falling leaves without duplicate background residents.")
 	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	assert(game.foreground_layers.get_node_or_null("HutongFallingLeaves") is CPUParticles2D, "The old street should show subtle falling leaf particles.")
-	assert(game.cycling_rigs.size() == 1, "The market should include one bicycle wheel animation aligned to the baked rider.")
+	assert(game.cycling_rigs.size() == 1, "The market should include one animated bicycle rig.")
+	assert(game.cycling_rigs[0].has("rider") and game.cycling_rigs[0].rider is AnimatedSprite2D, "The bicycle must have a visible animated rider, not an empty bicycle over a baked person.")
+	assert(game.cycling_rigs[0].rider.sprite_frames.has_animation("walk_right"), "The bicycle rider should animate while cycling.")
 	var saved_test_position: Vector2 = game.player.position
 	game._apply_location("school", false)
 	assert(game.background_sprite.material.get_shader_parameter("animate_school_flag"), "The baked school flag should animate in place without a duplicate overlay.")
