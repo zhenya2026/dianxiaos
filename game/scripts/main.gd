@@ -180,7 +180,10 @@ func _build_world() -> void:
 	camera.position = Vector2.ZERO
 	camera.make_current()
 
-	_add_collision(Vector2(0, 0), Vector2(1672, 205))
+	# Two northern gates connect the old street to school and factory.
+	_add_collision(Vector2(0, 0), Vector2(600, 205))
+	_add_collision(Vector2(800, 0), Vector2(100, 205))
+	_add_collision(Vector2(1100, 0), Vector2(572, 205))
 	_add_collision(Vector2(330, 190), Vector2(650, 190))
 	_add_collision(Vector2(1080, 185), Vector2(350, 205))
 	_add_collision(Vector2(0, 325), Vector2(300, 185))
@@ -691,6 +694,12 @@ func _update_map_transitions(delta: float) -> void:
 			elif x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
 				next_location = "market"
 				spawn = Vector2(835, 520)
+			elif y <= 28.0 and x >= 600.0 and x <= 800.0:
+				next_location = "school"
+				spawn = Vector2(835, 640)
+			elif y <= 28.0 and x >= 900.0 and x <= 1100.0:
+				next_location = "factory"
+				spawn = Vector2(835, 640)
 		"home":
 			if y <= 220.0 and x >= 600.0 and x <= 1100.0:
 				next_location = "street"
