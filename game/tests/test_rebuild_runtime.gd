@@ -200,6 +200,34 @@ func _run_runtime_checks() -> void:
 	assert(int(game.bag.get("窝头", 0)) == buns_before + 2, "Cooking should produce two steamed buns.")
 	assert(game.energy == cooking_energy_before - 5, "Cooking should consume a little energy.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Cooking should create a real memory.")
+	game.bag["玉米面"] = 1
+	game.bag["鸡蛋"] = 1
+	game.bag["白菜"] = 1
+	game.bag["土豆"] = 1
+	game._interact_location()
+	var egg_pancake_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("做鸡蛋饼"):
+			egg_pancake_button = action
+	assert(egg_pancake_button != null, "The home kitchen should offer an egg pancake when ingredients are available.")
+	egg_pancake_button.emit_signal("pressed")
+	assert(int(game.bag.get("鸡蛋饼", 0)) == 1, "The egg pancake recipe should produce one dish.")
+	assert(int(game.bag.get("玉米面", 0)) == 0 and int(game.bag.get("鸡蛋", 0)) == 0, "The egg pancake recipe should consume its ingredients.")
+	game._interact_location()
+	var stew_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("炖白菜土豆"):
+			stew_button = action
+	assert(stew_button != null, "The home kitchen should offer cabbage-potato stew when ingredients are available.")
+	stew_button.emit_signal("pressed")
+	assert(int(game.bag.get("白菜炖土豆", 0)) == 1, "The stew recipe should produce one dish.")
+	assert(int(game.bag.get("白菜", 0)) == 0 and int(game.bag.get("土豆", 0)) == 0, "The stew recipe should consume its ingredients.")
+	var eating_energy_before: int = game.energy
+	game.health = 90
+	game._eat_food("鸡蛋饼")
+	assert(game.energy == mini(100, eating_energy_before + 25), "Eating an egg pancake should restore its listed energy.")
+	assert(game.health == 93, "Eating an egg pancake should restore its listed health.")
+	assert(game.memories.has("吃了一张热乎鸡蛋饼"), "Eating cooked food should create a memory.")
 	game._travel_to_location("school")
 	assert(game.current_location == "school", "Travel should switch to the school.")
 	assert(_has_visible_npc(game, "小明") and _has_visible_npc(game, "小女孩"), "Schoolchildren should appear at school during class hours.")
@@ -291,6 +319,7 @@ func _run_runtime_checks() -> void:
 	assert(game.zhao_repair_learned, "Save/load should preserve the factory repair skill milestone.")
 	assert(game.current_location == "street", "Save/load should restore the saved location.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Save/load should preserve cooking memories.")
+	assert(game.memories.has("吃了一张热乎鸡蛋饼"), "Save/load should preserve cooked-food memories.")
 
 	game.set_process(false)
 	game.queue_free()
@@ -313,6 +342,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.met_npcs.has("zhao"), "A fresh game instance should restore the relationship with Zhao master.")
 	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
 	assert(resumed_game.memories.has("在家蒸了一笼窝头（第1天）"), "A fresh game instance should restore cooking memories.")
+	assert(resumed_game.memories.has("吃了一张热乎鸡蛋饼"), "A fresh game instance should restore cooked-food memories.")
 	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
 	print("Fresh-instance resume checks passed.")
 
