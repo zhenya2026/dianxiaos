@@ -1097,13 +1097,13 @@ _npc_defs_patch = '''var npc_defs := [
 	{"name":"小明", "job":"街坊家的孩子", "pos":Vector2(1090, 650), "tint":Color(0.55,0.68,0.82), "schedule":"xiaoming", "lines":["你来啦！我刚才在院子里转了一圈。"]},
 	{"name":"赵师傅", "job":"国营机械厂老工人", "pos":Vector2(1280, 470), "tint":Color(0.55,0.68,0.76), "schedule":"zhao", "lines":["做事别毛躁。先看清楚问题，再动手。"]},
 	{"name":"刘大爷", "job":"自由市场摊主", "pos":Vector2(690, 300), "tint":Color(0.76,0.63,0.46), "schedule":"laoliu", "lines":["看看有什么需要的？熟客我给你算实在价。"]}
- ]
+]
 '''
-src, _npc_defs_count = re.subn(r'(?ms)^var npc_defs := \\[.*?^\\]', lambda _m: _npc_defs_patch, src, count=1)
+src, _npc_defs_count = re.subn(r'(?ms)^var npc_defs := \[.*?^\]', lambda _m: _npc_defs_patch, src, count=1)
 if _npc_defs_count != 1:
     raise SystemExit('Could not replace prototype NPC cast with authored residents.')
-src = src.replace('var relationships: Dictionary = {"小芳": 0, "老周": 0, "王师傅": 0, "陈大爷": 0, "赵班长": 0}', 'var relationships: Dictionary = {"王大爷": 0, "方婶": 0, "小明": 0, "赵师傅": 0, "刘大爷": 0}\\nvar recorded_memories: Array[Dictionary] = []')
-src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")', 'const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")\\nconst NPC_INTERACTION_CATALOG = preload("res://scripts/systems/npc_interaction_catalog.gd")')
+src = src.replace('var relationships: Dictionary = {"小芳": 0, "老周": 0, "王师傅": 0, "陈大爷": 0, "赵班长": 0}', 'var relationships: Dictionary = {"王大爷": 0, "方婶": 0, "小明": 0, "赵师傅": 0, "刘大爷": 0}\nvar recorded_memories: Array[Dictionary] = []')
+src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")', 'const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")\nconst NPC_INTERACTION_CATALOG = preload("res://scripts/systems/npc_interaction_catalog.gd")')
 
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
 # Keep the first implementation of each function and retain all following unique methods.
