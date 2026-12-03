@@ -734,7 +734,7 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 
 func _update_map_transitions(delta: float) -> void:
 	transition_cooldown = maxf(0.0, transition_cooldown - delta)
-	if transition_cooldown > 0.0 or dialogue_panel.visible or player.velocity.length() < 8.0:
+	if transition_cooldown > 0.0 or dialogue_panel.visible or (player.velocity.length() < 8.0 and route_destination.is_empty()):
 		return
 	var next_location := ""
 	var spawn := Vector2.ZERO
