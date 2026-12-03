@@ -1248,7 +1248,10 @@ func _handle_map_interactable(target: Dictionary) -> void:
 		"storage":
 			_show_bag()
 		"fishing":
-			_show_dialogue(target_name, "河面映着天光，水草随着水流轻轻摆动。你把鱼竿拿在手里，准备找个安静的位置试试。")
+			if current_location == "riverside":
+				_show_fishing_menu(target_name)
+			else:
+				_show_dialogue(target_name, "这里暂时没有合适的水面可以下竿。")
 		"counter":
 			_show_dialogue(target_name, "售票员正在窗口后整理车票。")
 		"activity":
