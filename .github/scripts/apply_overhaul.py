@@ -1455,33 +1455,33 @@ _switch_extra_zone_runtime = r'''func _switch_extra_zone(zone_name: String) -> v
 			current_zone = "street"
 			world_sprite.texture = WORLD_TEX
 			player.position = Vector2(890, 512)
-			var positions := [Vector2(930,475), Vector2(510,465), Vector2(1090,650), Vector2(1280,470), Vector2(1370,540)]
-			for i in range(mini(npc_nodes.size(), positions.size())):
-				npc_nodes[i].position = positions[i]
+			var street_positions := [Vector2(930,475), Vector2(510,465), Vector2(1090,650), Vector2(1280,470), Vector2(1370,540)]
+			for i in range(mini(npc_nodes.size(), street_positions.size())):
+				npc_nodes[i].position = street_positions[i]
 		"courtyard":
 			current_zone = "courtyard"
 			world_sprite.texture = HOME_TEX
 			player.position = Vector2(420, 390)
-			var positions := [Vector2(650,390), Vector2(300,360), Vector2(600,390), Vector2(200,410), Vector2(470,300)]
-			for i in range(mini(npc_nodes.size(), positions.size())):
-				npc_nodes[i].position = positions[i]
+			var courtyard_positions := [Vector2(650,390), Vector2(300,360), Vector2(600,390), Vector2(200,410), Vector2(470,300)]
+			for i in range(mini(npc_nodes.size(), courtyard_positions.size())):
+				npc_nodes[i].position = courtyard_positions[i]
 				npc_nodes[i].visible = npc_nodes[i].name in ["王大爷", "方婶", "小明"]
 		"school":
 			current_zone = "school"
 			world_sprite.texture = SCHOOL_TEX
 			player.position = Vector2(835, 470)
-			for npc in npc_nodes:
-				npc.visible = npc.name == "小明"
-				if npc.name == "小明":
-					npc.position = Vector2(1010, 500)
+			for resident in npc_nodes:
+				resident.visible = resident.name == "小明"
+				if resident.name == "小明":
+					resident.position = Vector2(1010, 500)
 		"market":
 			current_zone = "market"
 			world_sprite.texture = MARKET_ART_TEX
 			player.position = Vector2(420, 550)
-			for npc in npc_nodes:
-				npc.visible = npc.name == "刘大爷"
-				if npc.name == "刘大爷":
-					npc.position = Vector2(480, 520)
+			for resident in npc_nodes:
+				resident.visible = resident.name == "刘大爷"
+				if resident.name == "刘大爷":
+					resident.position = Vector2(480, 520)
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(WORLD_SIZE.x)
