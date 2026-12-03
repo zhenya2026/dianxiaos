@@ -753,12 +753,22 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 			npc_data[index] = item
 
 func _update_npc_walk(_delta: float) -> void:
-	for item in npc_data:
+	# Show only the closest resident's activity caption; stacked labels obscure faces and scenery.
+	var nearest_label_index := -1
+	var nearest_label_distance := 142.0
+	for index in range(npc_data.size()):
+		var candidate: CharacterBody2D = npc_data[index].node
+		var candidate_distance := player.position.distance_to(candidate.position)
+		if candidate_distance < nearest_label_distance:
+			nearest_label_distance = candidate_distance
+			nearest_label_index = index
+	for index in range(npc_data.size()):
+		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var target: Vector2 = item.target
 		var direction := target - body.position
 		var activity_label: Label = item.activity_label
-		activity_label.visible = player.position.distance_to(body.position) < 190.0
+		activity_label.visible = index == nearest_label_index
 		var sprite_node: Node2D = body.get_node("Sprite")
 		var base_position: Vector2 = item.sprite_base_position
 		var base_scale: Vector2 = item.sprite_base_scale
