@@ -583,6 +583,7 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 		push_error("地图切换失败：" + location_key)
 		return
 	if world_map_renderer != null:
+		world_map_renderer.set_farm_plots(farm_plots if location_key == "home" else [])
 		var bounds: Rect2 = world_map_renderer.map_bounds()
 		camera.limit_left = int(bounds.position.x)
 		camera.limit_top = int(bounds.position.y)
@@ -1883,6 +1884,8 @@ func _show_garden_menu() -> void:
 			var percent := int(round(farming_system.progress(plot) * 100.0))
 			var state := "已成熟" if bool(plot.get("ready", false)) else "生长中 %d%%" % percent
 			lines.append("%s：%s（%s）" % [str(plot.plot_id), str(crop.get("name", crop_id)), state])
+	if world_map_renderer != null and current_location == "home":
+		world_map_renderer.set_farm_plots(farm_plots)
 	_show_dialogue("后院菜畦", "\n".join(lines))
 	for plot in farm_plots:
 		var plot_id := str(plot.plot_id)
@@ -1935,6 +1938,8 @@ func _garden_plant(plot_id: String, crop_id: String) -> void:
 		memories.append("在后院种下了%s" % str(crop.get("name", "种子")))
 		_save_game()
 		_update_hud()
+	if world_map_renderer != null and current_location == "home":
+		world_map_renderer.set_farm_plots(farm_plots)
 	_show_dialogue("后院菜畦", str(result.get("message", "")))
 	_show_garden_menu()
 
@@ -1966,6 +1971,8 @@ func _garden_harvest(plot_id: String) -> void:
 		memories.append("从后院收获了%s" % item_name)
 		_save_game()
 		_update_hud()
+	if world_map_renderer != null and current_location == "home":
+		world_map_renderer.set_farm_plots(farm_plots)
 	_show_dialogue("后院菜畦", str(result.get("message", "")))
 	_show_garden_menu()
 
