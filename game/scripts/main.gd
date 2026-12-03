@@ -1635,7 +1635,7 @@ func _show_travel_menu() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	canvas.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "选择目的地后，建国会沿着街巷步行前往；途中仍可用摇杆改变方向。"
+	subtitle.text = "选择区域可快速前往；也可以直接沿着地图出口步行进入相邻区域。"
 	subtitle.position = Vector2(28, 52)
 	subtitle.size = Vector2(850, 30)
 	subtitle.add_theme_font_size_override("font_size", 16)
