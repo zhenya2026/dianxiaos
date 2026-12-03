@@ -1,0 +1,43 @@
+extends SceneTree
+
+const MainScript = preload("res://scripts/main.gd")
+
+func _initialize() -> void:
+	call_deferred("_run_runtime_checks")
+
+func _run_runtime_checks() -> void:
+	var game = MainScript.new()
+	root.add_child(game)
+	await process_frame
+	assert(game.npc_data.size() == 6, "The rebuilt street should spawn six distinct residents.")
+
+	game.player.position = Vector2(490, 465)
+	game.player.set("facing", "right")
+	game._interact()
+	assert(game.met_npcs.has("wang"), "Talking to Wang should register the first meeting.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 8, "A first meeting should establish initial familiarity.")
+	assert(game.memories.has("初次认识：王大爷"), "A first meeting should create a real memory entry.")
+
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
+	game._interact()
+	assert(int(game.relationships["wang"]["familiarity"]) == 8, "Repeated same-day conversation must not farm familiarity.")
+
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
+	game.player.position = Vector2(660, 390)
+	game.player.set("facing", "down")
+	game._interact()
+	assert(game.dialogue_actions.get_child_count() == 4, "The supply coop should show four selectable goods.")
+	var cash_before: float = game.cash
+	var cabbage_before: int = int(game.bag.get("白菜", 0))
+	var cabbage_button: Button = game.dialogue_actions.get_child(0)
+	cabbage_button.emit_signal("pressed")
+	assert(is_equal_approx(game.cash, cash_before - 0.20), "Buying cabbage should deduct the listed price.")
+	assert(int(game.bag.get("白菜", 0)) == cabbage_before + 1, "Buying cabbage should add one item to the bag.")
+	assert(int(game.shop_stock["白菜"]) == 9, "Shop stock should decrease after a purchase.")
+	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
+
+	print("Rebuild runtime interaction tests passed.")
+	game.queue_free()
+	quit(0)
