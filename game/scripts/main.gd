@@ -67,6 +67,8 @@ var quest_label: Label
 var minimap: TextureRect
 var interaction_hint: Label
 var cjk_ui_font: Font
+var map_panel: Control
+var route_destination := ""
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -127,6 +129,7 @@ func _process(delta: float) -> void:
 		_update_hud()
 	_update_npc_walk(delta)
 	_update_map_transitions(delta)
+	_update_dialogue_action_icons()
 	_update_interaction_hint()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -746,8 +749,21 @@ func _change_location_at_edge(next_location: String, spawn: Vector2) -> void:
 	player.position = spawn
 	player.velocity = Vector2.ZERO
 	transition_cooldown = 0.9
-	var destination_name := str(LOCATION_DATA[next_location].name)
-	_show_dialogue("地点转换", "你沿着街巷走到了%s。" % destination_name)
+	_advance_time(5)
+	energy = maxi(0, energy - 1)
+	if next_location == route_destination:
+		var visit_memory := "第一次来到%s" % str(LOCATION_DATA[next_location].name)
+		if not memories.has(visit_memory):
+			memories.append(visit_memory)
+		route_destination = ""
+		player.cancel_route()
+		_show_dialogue(str(LOCATION_DATA[next_location].name), str(LOCATION_DATA[next_location].description))
+	elif next_location == "street" and not route_destination.is_empty():
+		var requested_destination := route_destination
+		route_destination = ""
+		_travel_to_location(requested_destination)
+	else:
+		_show_dialogue("地点转换", "你沿着街巷走到了%s。" % str(LOCATION_DATA[next_location].name))
 	_update_hud()
 
 func _build_hud() -> void:
@@ -828,19 +844,26 @@ func _build_hud() -> void:
 	joystick.vector_changed.connect(_on_joystick_changed)
 	root.add_child(joystick)
 
-	var interact_button := _make_button(root, "对话", Vector2(1135, 520), Vector2(112, 82))
+	var interact_button := _make_button(root, "✦", Vector2(1135, 520), Vector2(82, 82))
+	interact_button.tooltip_text = "对话 / 互动"
 	interact_button.pressed.connect(_interact)
-	var bag_button := _make_button(root, "背包", Vector2(1135, 615), Vector2(112, 82))
+	var bag_button := _make_button(root, "▣", Vector2(1135, 615), Vector2(82, 82))
+	bag_button.tooltip_text = "背包"
 	bag_button.pressed.connect(_show_bag)
-	var memory_button := _make_button(root, "记忆册", Vector2(1000, 615), Vector2(120, 82))
+	var memory_button := _make_button(root, "◈", Vector2(1038, 615), Vector2(82, 82))
+	memory_button.tooltip_text = "记忆册"
 	memory_button.pressed.connect(_show_memories)
-	var relation_button := _make_button(root, "街坊", Vector2(730, 615), Vector2(120, 82))
+	var relation_button := _make_button(root, "♡", Vector2(748, 615), Vector2(82, 82))
+	relation_button.tooltip_text = "街坊关系"
 	relation_button.pressed.connect(_show_relationships)
-	var map_button := _make_button(root, "地点", Vector2(290, 132), Vector2(120, 72))
+	var map_button := _make_button(root, "⌖", Vector2(290, 132), Vector2(82, 72))
+	map_button.tooltip_text = "清河大地图"
 	map_button.pressed.connect(_show_travel_menu)
-	var rest_button := _make_button(root, "歇一小时", Vector2(595, 615), Vector2(120, 82))
+	var rest_button := _make_button(root, "◷", Vector2(650, 615), Vector2(82, 82))
+	rest_button.tooltip_text = "歇一小时"
 	rest_button.pressed.connect(_rest_for_hour)
-	var save_button := _make_button(root, "保存", Vector2(865, 615), Vector2(120, 82))
+	var save_button := _make_button(root, "▤", Vector2(940, 615), Vector2(82, 82))
+	save_button.tooltip_text = "保存进度"
 	save_button.pressed.connect(_save_and_notify)
 	interaction_hint = Label.new()
 	interaction_hint.position = Vector2(390, 560)
@@ -877,8 +900,10 @@ func _build_hud() -> void:
 	dialogue_actions.add_theme_constant_override("separation", 8)
 	dialogue_content.add_child(dialogue_actions)
 	var close_dialogue := Button.new()
-	close_dialogue.text = "收起对话"
-	close_dialogue.custom_minimum_size = Vector2(120, 36)
+	close_dialogue.text = "×"
+	close_dialogue.tooltip_text = "收起对话"
+	close_dialogue.custom_minimum_size = Vector2(48, 42)
+	close_dialogue.add_theme_font_size_override("font_size", 30)
 	close_dialogue.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close_dialogue.pressed.connect(func() -> void: dialogue_panel.visible = false)
 	dialogue_content.add_child(close_dialogue)
@@ -902,7 +927,8 @@ func _make_button(parent: Control, caption: String, at: Vector2, dimensions: Vec
 	button.text = caption
 	button.position = at
 	button.size = dimensions
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 36)
+	button.tooltip_text = caption
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.20, 0.16, 0.12, 0.92)
 	style.border_color = Color(0.82, 0.69, 0.48, 1)
@@ -1331,29 +1357,160 @@ func _rest_for_hour() -> void:
 	_show_dialogue("歇脚", "你找了个背风的地方坐下，听着街坊的闲谈歇了一小时。体力恢复了一些。")
 
 func _show_travel_menu() -> void:
-	_show_dialogue("清河地图", "从街口出发，可以去附近几个熟悉的地方走走。每次出门会花十分钟，也会消耗一点体力。")
-	for key in ["street", "home", "school", "market", "factory"]:
-		if key == current_location:
-			continue
-		var location: Dictionary = LOCATION_DATA[key]
-		var travel_button := Button.new()
-		travel_button.text = str(location.name)
-		travel_button.custom_minimum_size = Vector2(112, 38)
-		travel_button.pressed.connect(_travel_to_location.bind(key))
-		dialogue_actions.add_child(travel_button)
+	if dialogue_panel.visible:
+		dialogue_panel.visible = false
+	if map_panel != null and is_instance_valid(map_panel):
+		map_panel.queue_free()
+	map_panel = Control.new()
+	map_panel.name = "QingheRouteMap"
+	map_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(map_panel)
+	var shade := ColorRect.new()
+	shade.color = Color(0.035, 0.03, 0.025, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_panel.add_child(shade)
+	var board := PanelContainer.new()
+	board.position = Vector2(150, 48)
+	board.size = Vector2(960, 590)
+	_style_panel(board)
+	map_panel.add_child(board)
+	var canvas := Control.new()
+	canvas.custom_minimum_size = Vector2(930, 560)
+	board.add_child(canvas)
+	var title := Label.new()
+	title.text = "清 河 · 街 巷 路 线 图"
+	title.position = Vector2(28, 12)
+	title.size = Vector2(650, 44)
+	title.add_theme_font_size_override("font_size", 28)
+	canvas.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "选择目的地后，建国会沿着街巷步行前往；途中仍可用摇杆改变方向。"
+	subtitle.position = Vector2(28, 52)
+	subtitle.size = Vector2(850, 30)
+	subtitle.add_theme_font_size_override("font_size", 16)
+	canvas.add_child(subtitle)
+	_add_map_road(canvas, Vector2(465, 280), Vector2(175, 280))
+	_add_map_road(canvas, Vector2(465, 280), Vector2(755, 280))
+	_add_map_road(canvas, Vector2(465, 280), Vector2(465, 135))
+	_add_map_road(canvas, Vector2(465, 280), Vector2(465, 425))
+	var places := [
+		{"key":"home","name":"居民大院","icon":"⌂","pos":Vector2(135,235)},
+		{"key":"street","name":"清河老街","icon":"⌖","pos":Vector2(425,235)},
+		{"key":"market","name":"清河集市","icon":"▧","pos":Vector2(715,235)},
+		{"key":"school","name":"清河小学","icon":"⚑","pos":Vector2(425,90)},
+		{"key":"factory","name":"红星机械厂","icon":"⚒","pos":Vector2(425,380)}
+	]
+	for place in places:
+		var key := str(place.key)
+		var marker := Button.new()
+		marker.text = str(place.icon)
+		marker.position = place.pos
+		marker.size = Vector2(82, 82)
+		marker.add_theme_font_size_override("font_size", 38)
+		marker.tooltip_text = str(place.name)
+		marker.disabled = key == current_location
+		marker.pressed.connect(_travel_to_location.bind(key))
+		canvas.add_child(marker)
+		var place_label := Label.new()
+		place_label.text = str(place.name) + ("（当前）" if key == current_location else "")
+		place_label.position = place.pos + Vector2(-28, 84)
+		place_label.size = Vector2(140, 28)
+		place_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		place_label.add_theme_font_size_override("font_size", 16)
+		canvas.add_child(place_label)
+	var close := Button.new()
+	close.text = "×"
+	close.tooltip_text = "关闭地图"
+	close.position = Vector2(850, 12)
+	close.size = Vector2(54, 48)
+	close.add_theme_font_size_override("font_size", 32)
+	close.pressed.connect(func() -> void:
+		map_panel.queue_free()
+		map_panel = null
+	)
+	canvas.add_child(close)
+
+func _add_map_road(parent: Control, start: Vector2, finish: Vector2) -> void:
+	var road := ColorRect.new()
+	var delta := finish - start
+	road.color = Color("#9a896d")
+	road.size = Vector2(delta.length(), 12)
+	road.position = start + Vector2(41, 41)
+	road.rotation = delta.angle()
+	road.pivot_offset = Vector2(0, 6)
+	parent.add_child(road)
 
 func _travel_to_location(location_key: String) -> void:
 	if not LOCATION_DATA.has(location_key) or location_key == current_location:
 		return
-	_advance_time(10)
-	energy = maxi(0, energy - 2)
-	_apply_location(location_key, true)
-	var location: Dictionary = LOCATION_DATA[location_key]
-	var visit_memory := "第一次来到%s" % str(location.name)
-	if not memories.has(visit_memory):
-		memories.append(visit_memory)
+	if map_panel != null and is_instance_valid(map_panel):
+		map_panel.queue_free()
+		map_panel = null
+	route_destination = location_key
+	var route: Array[Vector2] = []
+	if current_location == "street":
+		match location_key:
+			"home":
+				route = [Vector2(130, 500), Vector2(24, 500)]
+			"market":
+				route = [Vector2(1540, 500), Vector2(1648, 500)]
+			"school":
+				route = [Vector2(700, 360), Vector2(700, 130), Vector2(700, 24)]
+			"factory":
+				route = [Vector2(1000, 360), Vector2(1000, 130), Vector2(1000, 24)]
+	else:
+		match current_location:
+			"home":
+				route = [Vector2(835, 300), Vector2(835, 225)]
+			"school":
+				route = [Vector2(835, 330), Vector2(835, 240)]
+			"market":
+				route = [Vector2(560, 500), Vector2(438, 500)]
+			"factory":
+				route = [Vector2(835, 390), Vector2(835, 300)]
+	if route.is_empty():
+		return
+	player.follow_route(route)
+	_show_dialogue("沿路前往", "你选好了路线。建国正沿着街巷往目的地走，摇杆仍可随时接管方向。")
 	_update_hud()
-	_show_dialogue(str(location.name), str(location.description))
+
+func _update_dialogue_action_icons() -> void:
+	if dialogue_actions == null or not dialogue_panel.visible:
+		return
+	for child in dialogue_actions.get_children():
+		if not child is Button or child.has_meta("iconized"):
+			continue
+		var button := child as Button
+		var original := button.text
+		button.tooltip_text = original
+		button.text = _action_icon_for_text(original)
+		button.add_theme_font_size_override("font_size", 26)
+		button.custom_minimum_size = Vector2(54, 48)
+		button.set_meta("iconized", true)
+
+func _action_icon_for_text(caption: String) -> String:
+	if caption.contains("买") or caption.contains("购买"):
+		return "▤"
+	if caption.contains("吃"):
+		return "♨"
+	if caption.contains("送"):
+		return "♡"
+	if caption.contains("卖"):
+		return "⇧"
+	if caption.contains("休息") or caption.contains("歇"):
+		return "◷"
+	if caption.contains("套圈") or caption.contains("投掷"):
+		return "◎"
+	if caption.contains("修") or caption.contains("工具"):
+		return "⚒"
+	if caption.contains("做") or caption.contains("蒸") or caption.contains("炖"):
+		return "♨"
+	if caption.contains("回") or caption.contains("关闭"):
+		return "×"
+	if caption.contains("搬货") or caption.contains("工作"):
+		return "⚒"
+	return "✦"
 
 func _interact_location() -> void:
 	match current_location:
