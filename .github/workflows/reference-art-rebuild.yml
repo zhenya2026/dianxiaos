@@ -228,6 +228,12 @@ jobs:
           godot --headless --path game --script res://tests/test_game_catalog.gd 2>&1 | tee build/audit/game-catalog-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/game-catalog-tests.log
           grep -q "Data-driven gameplay catalog tests passed." build/audit/game-catalog-tests.log
+          godot --headless --path game --script res://tests/test_farming_system.gd 2>&1 | tee build/audit/farming-system-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/farming-system-tests.log
+          grep -q "Qinghe farming system tests passed." build/audit/farming-system-tests.log
+          test -s game/data/farming/crops.json
+          grep -q 'func advance_day' game/scripts/farming_system.gd
+          grep -q 'func harvest' game/scripts/farming_system.gd
           godot --headless --path game --script res://tests/test_world_maps.gd 2>&1 | tee build/audit/world-map-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/world-map-tests.log
           grep -q "Qinghe large-map data and renderer tests passed." build/audit/world-map-tests.log
