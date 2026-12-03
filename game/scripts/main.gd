@@ -595,13 +595,10 @@ func _update_npc_walk(_delta: float) -> void:
 		if direction.length() < 8.0:
 			if sprite_node is AnimatedSprite2D:
 				sprite_node.play("idle_down")
-			if body.name in ["方婶", "赵师傅", "刘大爷"]:
-				var breathe := (sin(world_animation_time * TAU / 2.8 + float(item.phase)) + 1.0) * 0.5
-				sprite_node.position = base_position + Vector2(0, 1.5 * breathe)
-				sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + 0.014 * breathe))
-			else:
-				sprite_node.position = base_position
-				sprite_node.scale = base_scale
+			var breathe := (sin(world_animation_time * TAU / 3.1 + float(item.phase)) + 1.0) * 0.5
+			var breath_strength := 0.010 if body.name == "赵师傅" else 0.014
+			sprite_node.position = base_position + Vector2(0, 1.2 * breathe)
+			sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + breath_strength * breathe))
 			body.velocity = Vector2.ZERO
 			continue
 		sprite_node.position = base_position
@@ -694,15 +691,15 @@ func _update_map_transitions(delta: float) -> void:
 		"school":
 			if y <= 235.0 and x >= 620.0 and x <= 1050.0:
 				next_location = "street"
-				spawn = Vector2(835, 250)
+				spawn = Vector2(1000, 450)
 		"market":
 			if x <= 430.0 and y >= 350.0 and y <= 650.0:
 				next_location = "street"
-				spawn = Vector2(1635, 500)
+				spawn = Vector2(1000, 450)
 		"factory":
 			if y <= 295.0 and x >= 400.0 and x <= 1300.0:
 				next_location = "street"
-				spawn = Vector2(835, 600)
+				spawn = Vector2(1000, 450)
 	if not next_location.is_empty():
 		_change_location_at_edge(next_location, spawn)
 
