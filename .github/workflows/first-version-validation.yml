@@ -54,6 +54,9 @@ jobs:
           grep -q 'RELATIONSHIP_MODEL_SCRIPT' scripts/main.gd
           grep -q 'relationship_model.apply_interaction' scripts/main.gd
           grep -q 'relationship_model.to_dict' scripts/main.gd
+          grep -q 'idle_down' scripts/main.gd
+          grep -q 'idle_left' scripts/systems/npc_activity_catalog.gd
+          grep -q 'npc_schedule_weekday = weekday' scripts/main.gd
           grep -q 'func _open_relationships' scripts/main.gd
           grep -q 'actions.offset_left = -540' scripts/main.gd
           grep -q 'var scroll := ScrollContainer.new()' scripts/main.gd
