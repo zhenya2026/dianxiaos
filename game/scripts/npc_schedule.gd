@@ -61,8 +61,24 @@ static func state_for(npc_name: String, minute_of_day: int) -> Dictionary:
 	var routine: Array = ROUTINES.get(npc_name, [])
 	for entry in routine:
 		if minute >= int(entry.from) and minute < int(entry.to):
-			return {"target": entry.at, "activity": str(entry.activity)}
+			return {"target": entry.at, "activity": str(entry.activity), "present": _is_on_street(npc_name, str(entry.activity))}
 	return {"target": Vector2.ZERO, "activity": "在附近活动"}
+
+static func _is_on_street(npc_name: String, activity: String) -> bool:
+	match npc_name:
+		"王大爷":
+			return activity in ["街口晨练", "街口下棋"]
+		"方婶":
+			return activity in ["去街口买菜", "街坊串门"]
+		"小明":
+			return activity == "放学后玩耍"
+		"刘大爷":
+			return activity in ["整理摊位", "集市摆摊", "收摊回家"]
+		"小女孩":
+			return activity in ["上学路上", "街口玩耍"]
+		"邮递员":
+			return activity in ["沿街送信", "继续送信"]
+	return false
 
 static func validate_routines() -> bool:
 	for npc_name in ROUTINES:
