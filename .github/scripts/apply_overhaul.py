@@ -1395,11 +1395,11 @@ for _name, _body in [
 ]:
     src = _replace_generated_function(src, _name, _body)
 
-if "func _open_relationships() -> void:" not in src:
-    src = src.replace("func _open_memory_book() -> void:", _relationships_runtime + "\nfunc _open_memory_book() -> void:", 1)
-
 if "func _open_memory_book() -> void:" not in src:
     src = src.replace("func _open_quest_log() -> void:", _memory_book_runtime + "\nfunc _open_quest_log() -> void:", 1)
+
+if "func _open_relationships() -> void:" not in src:
+    src = src.replace("func _open_memory_book() -> void:", _relationships_runtime + "\nfunc _open_memory_book() -> void:", 1)
 
 src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\n\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
 src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict()}')
