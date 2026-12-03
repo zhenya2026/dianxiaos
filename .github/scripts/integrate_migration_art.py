@@ -102,6 +102,14 @@ func _make_npc_frames(sheet: Texture2D, cell: Vector2i) -> SpriteFrames:
 			atlas.atlas = sheet
 			atlas.region = Rect2(Vector2i((col - 1) * cell.x, row_index * cell.y), cell)
 			frames.add_frame(animation_name, atlas)
+	for row_index in range(4):
+		var idle_name: String = "idle_" + directions[row_index]
+		frames.add_animation(idle_name)
+		frames.set_animation_loop(idle_name, true)
+		var idle_frame := AtlasTexture.new()
+		idle_frame.atlas = sheet
+		idle_frame.region = Rect2(Vector2i(0, row_index * cell.y), cell)
+		frames.add_frame(idle_name, idle_frame)
 	frames.add_animation("idle")
 	frames.set_animation_speed("idle", 1.0)
 	frames.set_animation_loop("idle", true)
