@@ -203,7 +203,7 @@ jobs:
           test -s build/screenshots/02-world.png
 
       - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('build/screenshots/*.png') != ''
+        if: always()
         with:
           name: Hutong1982-Real-Game-Screenshots
           path: build/screenshots/*.png
