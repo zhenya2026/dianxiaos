@@ -54,7 +54,7 @@ jobs:
           grep -q 'RELATIONSHIP_MODEL_SCRIPT' scripts/main.gd
           grep -q 'relationship_model.apply_interaction' scripts/main.gd
           grep -q 'relationship_model.to_dict' scripts/main.gd
-          grep -q 'idle_down' scripts/main.gd
+          grep -q 'idle_name: String = "idle_"' scripts/main.gd
           grep -q 'idle_left' scripts/systems/npc_activity_catalog.gd
           grep -q 'npc_schedule_weekday = weekday' scripts/main.gd
           grep -q 'npc.visible = npc.name in \["王大爷", "方婶", "小明"\]' scripts/main.gd
