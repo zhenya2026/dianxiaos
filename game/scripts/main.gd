@@ -71,6 +71,7 @@ var map_panel: Control
 var route_destination := ""
 var school_flag: Polygon2D
 var school_flag_base_points := PackedVector2Array()
+var cycling_rigs: Array[Dictionary] = []
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -213,6 +214,7 @@ func _build_world() -> void:
 	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
 	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
 	_add_static_npc("赵师傅", "机械厂师傅", Vector2(900, 520), "res://assets/migration/npc-laoren.png", 62, 108)
+	_build_bicycle_rigs()
 
 func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	var body := StaticBody2D.new()
@@ -277,6 +279,58 @@ func _build_street_foreground() -> void:
 	leaf_particles.color = Color(1.0, 0.92, 0.76, 0.82)
 	leaf_particles.emitting = true
 	foreground_layers.add_child(leaf_particles)
+
+func _build_bicycle_rigs() -> void:
+	var bicycle_positions := [Vector2(1230, 275), Vector2(1600, 570)]
+	for index in range(bicycle_positions.size()):
+		var rig := Node2D.new()
+		rig.name = "CyclingResident_%d" % index
+		rig.position = bicycle_positions[index]
+		rig.z_index = 4
+		var wheels: Array[Node2D] = []
+		for wheel_x in [-30.0, 30.0]:
+			var wheel := Node2D.new()
+			wheel.position = Vector2(wheel_x, 0)
+			var rim := Line2D.new()
+			rim.width = 2.0
+			rim.default_color = Color("#3b3028")
+			var circle := PackedVector2Array()
+			for point_index in range(25):
+				var angle := TAU * float(point_index) / 24.0
+				circle.append(Vector2(cos(angle), sin(angle)) * 22.0)
+			rim.points = circle
+			wheel.add_child(rim)
+			var spokes := Line2D.new()
+			spokes.width = 1.5
+			spokes.default_color = Color("#5a4635")
+			spokes.points = PackedVector2Array([Vector2.ZERO, Vector2(22, 0), Vector2.ZERO, Vector2(-22, 0), Vector2.ZERO, Vector2(0, 22), Vector2.ZERO, Vector2(0, -22)])
+			wheel.add_child(spokes)
+			rig.add_child(wheel)
+			wheels.append(wheel)
+		var frame := Line2D.new()
+		frame.width = 3.0
+		frame.default_color = Color("#59402e")
+		frame.points = PackedVector2Array([Vector2(-30, 0), Vector2(-8, 0), Vector2(30, 0), Vector2(-30, 0), Vector2(-10, -22), Vector2(30, 0), Vector2(-10, -22), Vector2(8, -22), Vector2(30, 0)])
+		rig.add_child(frame)
+		var handlebar := Line2D.new()
+		handlebar.width = 3.0
+		handlebar.default_color = Color("#59402e")
+		handlebar.points = PackedVector2Array([Vector2(30, 0), Vector2(26, -24), Vector2(39, -24)])
+		rig.add_child(handlebar)
+		var seat := Line2D.new()
+		seat.width = 3.0
+		seat.default_color = Color("#30251f")
+		seat.points = PackedVector2Array([Vector2(-15, -25), Vector2(-4, -25)])
+		rig.add_child(seat)
+		var rider := AnimatedSprite2D.new()
+		rider.name = "CyclingRider"
+		rider.sprite_frames = _make_npc_frames(load("res://assets/migration/walk-man.png"), Vector2i(369, 402))
+		rider.scale = Vector2.ONE * 0.48
+		rider.position = Vector2(0, -45)
+		rider.play("walk_right")
+		rig.add_child(rider)
+		actors.add_child(rig)
+		cycling_rigs.append({"node":rig, "wheels":wheels, "rider":rider, "phase":float(index) * 1.7, "base_position":rig.position})
 
 func _build_school_flag() -> void:
 	var flag_layer := Node2D.new()
@@ -363,6 +417,17 @@ func _update_foreground_animation(delta: float) -> void:
 		var blade: Node2D = item.node
 		var phase := float(item.phase)
 		blade.rotation = sin(world_animation_time * 2.2 + phase) * deg_to_rad(18.0)
+	for item in cycling_rigs:
+		var rig: Node2D = item.node
+		rig.visible = current_location == "street"
+		if not rig.visible:
+			continue
+		var phase := float(item.phase)
+		rig.position = item.base_position + Vector2(sin(world_animation_time * 0.7 + phase) * 3.0, sin(world_animation_time * 5.0 + phase) * 1.2)
+		for wheel in item.wheels:
+			wheel.rotation += delta * 3.6
+		var rider: AnimatedSprite2D = item.rider
+		rider.position.y = -45.0 + sin(world_animation_time * 7.2 + phase) * 1.8
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
