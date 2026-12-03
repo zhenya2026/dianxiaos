@@ -234,6 +234,11 @@ jobs:
             await create_timer(0.6).timeout
             image = root.get_texture().get_image()
             image.save_png("res://screenshots/04-school-flag.png")
+            instance._apply_location("market", true)
+            await process_frame
+            await create_timer(0.6).timeout
+            image = root.get_texture().get_image()
+            image.save_png("res://screenshots/05-market-cyclists.png")
             quit()
           GDSCRIPT
           xvfb-run -a godot --path game --script res://tests/capture_screenshot.gd
