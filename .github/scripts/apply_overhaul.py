@@ -1403,9 +1403,7 @@ if "func _open_memory_book() -> void:" not in src:
 
 src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\n\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
 src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict()}')
-src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\n\trecorded_memories.clear()\n\tfor memory in data.get("recorded_memories", []):\n\t\tif memory is Dictionary:\n\t\t\trecorded_memories.append(memory.duplicate(true))
-	if data.get("relationship_model", {}) is Dictionary:
-		relationship_model.from_dict(data.get("relationship_model", {}))')
+src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\n\trecorded_memories.clear()\n\tfor memory in data.get("recorded_memories", []):\n\t\tif memory is Dictionary:\n\t\t\trecorded_memories.append(memory.duplicate(true))\n\tif data.get("relationship_model", {}) is Dictionary:\n\t\trelationship_model.from_dict(data.get("relationship_model", {}))')
 src = src.replace('player.position.distance_to(Vector2(835,850)) < 180', 'player.position.distance_to(Vector2(950,620)) < 145')
 
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
