@@ -284,7 +284,7 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
-		var should_be_visible := current_location == "street" and bool(state.get("present", true))
+		var should_be_visible := str(state.get("location", "street")) == current_location and bool(state.get("present", true))
 		if force or str(item.get("activity", "")) != str(state.activity) or body.visible != should_be_visible:
 			if body.visible != should_be_visible:
 				body.visible = should_be_visible
@@ -484,12 +484,19 @@ func _on_joystick_changed(value: Vector2) -> void:
 func _interact() -> void:
 	if interaction_cooldown > 0.0 or dialogue_panel.visible:
 		return
+	if current_location == "street" and player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
+		_buy_from_supply_coop()
+		return
+	var nearest := _find_nearest_visible_npc()
+	if not nearest.is_empty():
+		_talk_to_npc(nearest)
+		return
 	if current_location != "street":
 		_interact_location()
 		return
-	if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
-		_buy_from_supply_coop()
-		return
+	_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
+
+func _find_nearest_visible_npc() -> Dictionary:
 	var nearest: Dictionary = {}
 	var best := 105.0
 	for item in npc_data:
@@ -500,9 +507,9 @@ func _interact() -> void:
 		if distance < best and _is_facing_target(body.position) and _has_clear_line_of_sight(body.position):
 			best = distance
 			nearest = item
-	if nearest.is_empty():
-		_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
-		return
+	return nearest
+
+func _talk_to_npc(nearest: Dictionary) -> void:
 	var body: CharacterBody2D = nearest.node
 	var npc_key := _npc_key(body.name)
 	var first_meeting := not met_npcs.has(npc_key)
@@ -742,7 +749,22 @@ func _update_interaction_hint() -> void:
 		interaction_hint.text = ""
 		return
 	if current_location != "street":
-		interaction_hint.text = "已到达%s，点击「对话」进行地点互动，或打开「地点」返回老街" % str(LOCATION_DATA[current_location].name)
+		var nearby_name := ""
+		var nearby_activity := ""
+		var nearby_distance := 105.0
+		for item in npc_data:
+			var body: CharacterBody2D = item.node
+			if not body.visible:
+				continue
+			var distance := player.position.distance_to(body.position)
+			if distance < nearby_distance:
+				nearby_distance = distance
+				nearby_name = body.name
+				nearby_activity = str(item.get("activity", ""))
+		if not nearby_name.is_empty():
+			interaction_hint.text = "靠近 %s · %s · 点击「对话」" % [nearby_name, nearby_activity]
+		else:
+			interaction_hint.text = "已到达%s，点击「对话」进行地点互动，或打开「地点」返回老街" % str(LOCATION_DATA[current_location].name)
 		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0:
 		interaction_hint.text = "转向供销社再购买" if not _is_facing_target(Vector2(660, 390)) else "靠近供销社  ·  点击「对话」购买日用品"
