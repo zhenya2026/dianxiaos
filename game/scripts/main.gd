@@ -4,19 +4,25 @@ const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
 const CALENDAR_RULES = preload("res://scripts/calendar_rules.gd")
 const WORLD_CLOCK = preload("res://scripts/world_clock.gd")
 
-const WORLD_SIZE := Vector2(1672.0, 694.0)
+const WORLD_SIZE := Vector2(4096.0, 1792.0)
 const LOCATION_DATA := {
-	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(835, 478), "description":"熟悉的街口、供销社和街坊都在这里。"},
-	"home": {"name":"居民大院", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(835, 520), "description":"院子里晒着衣裳，屋檐下传来锅碗轻响。这里是回家歇脚的地方。"},
-	"school": {"name":"清河小学", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(835, 520), "description":"下课铃刚响过，操场上还留着孩子们的脚印。"},
-	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(835, 520), "description":"摊位挨着摊位，吆喝声和讨价还价声混在一起。"},
-	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(835, 520), "description":"厂门口停着货车，车间里传来机器运转的声音。"}
+	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 1024), "description":"街道两侧连着供销社、邮电所和街坊小院，往北通向学校与机械厂，往南是清河河岸。"},
+	"home": {"name":"居民大院", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(2048, 1450), "description":"院门、天井、厨房和后院连成一片。邻里常在石桌旁歇脚，家常日子就在这里慢慢展开。"},
+	"school": {"name":"清河小学", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(2048, 1450), "description":"校舍、操场、公告栏和教室组成了完整校园，放学后还有孩子在操场上玩耍。"},
+	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(128, 1024), "description":"集市分成蔬菜、粮食、修理和杂货几个摊区，赶集日会更加热闹。"},
+	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(2048, 1450), "description":"厂区有维修车间、仓库、工人通道和露天装卸区，机器声从车间深处传来。"},
+	"riverside": {"name":"清河河岸与郊外", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 128), "description":"河堤、石桥、浅滩和树林连成一片，天气晴朗时可以沿河散步或试着钓鱼。"},
+	"station": {"name":"清河火车站", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 1500), "description":"站前广场、售票窗口和候车站台见证着小城与外面世界的来往。"},
+	"interior_home": {"name":"主角家室内", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(2048, 1500), "description":"屋里有床铺、煤炉、饭桌和旧木箱，是一天忙碌之后安顿下来的地方。"},
+	"interior_factory": {"name":"机械厂维修车间", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(2048, 1500), "description":"工具台、零件箱和待检修设备摆在车间里，赵师傅常在这里带徒弟。"},
+	"interior_school": {"name":"清河小学教室", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(2048, 1500), "description":"课桌、黑板和讲台保留着孩子们一天学习生活的痕迹。"}
 }
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
 const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
+const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
@@ -28,6 +34,7 @@ var COOKING_RECIPES: Dictionary = {}
 
 var player: CharacterBody2D
 var background_sprite: Sprite2D
+var world_map_renderer: Node2D
 var foreground_layers: Node2D
 var ambient_layers: Node2D
 var foreground_patches: Array[Dictionary] = []
@@ -144,7 +151,14 @@ func _build_world() -> void:
 	var seam_material := ShaderMaterial.new()
 	seam_material.shader = seam_shader
 	background_sprite.material = seam_material
+	background_sprite.visible = false
 	add_child(background_sprite)
+	world_map_renderer = WORLD_MAP_RENDERER.new()
+	world_map_renderer.name = "LargeWorldMap"
+	world_map_renderer.z_index = -1
+	add_child(world_map_renderer)
+	if not world_map_renderer.load_map("street"):
+		push_error("清河老街地图加载失败。")
 
 	world_modulate = CanvasModulate.new()
 	world_modulate.name = "WorldLighting"
@@ -163,14 +177,11 @@ func _build_world() -> void:
 	foreground_layers.name = "StreetForeground"
 	foreground_layers.z_index = 40
 	add_child(foreground_layers)
-	_build_street_foreground()
-	_build_market_lanterns()
 	_build_weather_layer()
-	_build_ambient_grass()
 
 	player = PLAYER_SCRIPT.new()
 	player.name = "林建国"
-	player.position = Vector2(835, 478)
+	player.position = Vector2(2048, 1024)
 	actors.add_child(player)
 
 	camera = Camera2D.new()
@@ -184,24 +195,6 @@ func _build_world() -> void:
 	camera.position = Vector2.ZERO
 	camera.make_current()
 
-	# Two northern gates connect the old street to school and factory.
-	_add_collision(Vector2(0, 0), Vector2(600, 205))
-	_add_collision(Vector2(800, 0), Vector2(100, 205))
-	_add_collision(Vector2(1100, 0), Vector2(572, 205))
-	_add_collision(Vector2(330, 190), Vector2(650, 190))
-	_add_collision(Vector2(1080, 185), Vector2(350, 205))
-	_add_collision(Vector2(0, 325), Vector2(300, 185))
-	_add_collision(Vector2(1110, 485), Vector2(520, 170))
-	_add_collision(Vector2(620, 570), Vector2(390, 124))
-	_add_collision(Vector2(0, 620), Vector2(580, 74))
-	# Leave clear passages in both side walls for the home and market exits.
-	_add_collision(Vector2(0, 205), Vector2(18, 145))
-	_add_collision(Vector2(0, 650), Vector2(18, 44))
-	_add_collision(Vector2(1654, 205), Vector2(18, 145))
-	_add_collision(Vector2(1654, 650), Vector2(18, 44))
-	_add_collision(Vector2(0, 680), Vector2(1672, 14))
-	_build_location_collision_groups()
-	_set_active_location_collisions("street")
 
 	if not NPC_CATALOG.validate():
 		push_error("NPC 主表加载失败：" + NPC_CATALOG.load_error())
@@ -459,11 +452,11 @@ func _build_weather_layer() -> void:
 		rain_image.set_pixel(0, y, Color(0.55, 0.72, 0.92, 0.9))
 	rain_particles = CPUParticles2D.new()
 	rain_particles.name = "SpringRain"
-	rain_particles.position = Vector2(836, -8)
+	rain_particles.position = Vector2(2048, -8)
 	rain_particles.texture = ImageTexture.create_from_image(rain_image)
 	rain_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	rain_particles.emission_rect_extents = Vector2(835, 18)
+	rain_particles.emission_rect_extents = Vector2(2048, 18)
 	rain_particles.amount = 48
 	rain_particles.lifetime = 2.4
 	rain_particles.direction = Vector2(0, 1)
@@ -483,11 +476,11 @@ func _build_weather_layer() -> void:
 		snow_image.set_pixel(point.x, point.y, Color(0.95, 0.97, 1.0, 1.0))
 	snow_particles = CPUParticles2D.new()
 	snow_particles.name = "WinterSnow"
-	snow_particles.position = Vector2(836, -8)
+	snow_particles.position = Vector2(2048, -8)
 	snow_particles.texture = ImageTexture.create_from_image(snow_image)
 	snow_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	snow_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow_particles.emission_rect_extents = Vector2(835, 18)
+	snow_particles.emission_rect_extents = Vector2(2048, 18)
 	snow_particles.amount = 24
 	snow_particles.lifetime = 5.0
 	snow_particles.direction = Vector2(0, 1)
@@ -577,25 +570,29 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	if not LOCATION_DATA.has(location_key):
 		return
 	current_location = location_key
+	var location: Dictionary = LOCATION_DATA[location_key]
+	if world_map_renderer != null and not world_map_renderer.load_map(location_key):
+		push_error("地图切换失败：" + location_key)
+		return
+	if world_map_renderer != null:
+		var bounds: Rect2 = world_map_renderer.map_bounds()
+		camera.limit_left = int(bounds.position.x)
+		camera.limit_top = int(bounds.position.y)
+		camera.limit_right = int(bounds.end.x)
+		camera.limit_bottom = int(bounds.end.y)
+	if background_sprite != null:
+		background_sprite.visible = false
+	if foreground_layers != null:
+		foreground_layers.visible = false
+	if market_lantern_layer != null:
+		market_lantern_layer.visible = false
 	if weather_layer != null:
 		weather_layer.visible = true
-	if foreground_layers != null:
-		foreground_layers.visible = location_key == "street"
-	if market_lantern_layer != null:
-		market_lantern_layer.visible = location_key == "market"
 	for grass_item in grass_patches:
-		grass_item.node.visible = str(grass_item.location) == location_key
-	var location: Dictionary = LOCATION_DATA[location_key]
-	background_sprite.texture = load(str(location.texture))
-	if background_sprite.material is ShaderMaterial:
-		background_sprite.material.set_shader_parameter("soften_street_patch", location_key == "street")
-		background_sprite.material.set_shader_parameter("animate_school_flag", location_key == "school")
-	foreground_layers.visible = location_key == "street"
-	if minimap != null:
-		minimap.texture = background_sprite.texture
+		grass_item.node.visible = false
 	if set_spawn:
 		player.position = location.spawn
-	_set_active_location_collisions(location_key)
+		player.velocity = Vector2.ZERO
 	_refresh_npc_schedules(true)
 
 func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, sheet_path: String, cell: Vector2i, width: float, height: float) -> void:
@@ -888,44 +885,17 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 
 func _update_map_transitions(delta: float) -> void:
 	transition_cooldown = maxf(0.0, transition_cooldown - delta)
-	if transition_cooldown > 0.0 or dialogue_panel.visible or (player.velocity.length() < 8.0 and route_destination.is_empty()):
+	if transition_cooldown > 0.0 or dialogue_panel.visible or world_map_renderer == null:
 		return
-	var next_location := ""
-	var spawn := Vector2.ZERO
-	var x := player.position.x
-	var y := player.position.y
-	match current_location:
-		"street":
-			if x <= 28.0 and y >= 350.0 and y <= 650.0:
-				next_location = "home"
-				spawn = Vector2(835, 640)
-			elif x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
-				next_location = "market"
-				spawn = Vector2(835, 520)
-			elif y <= 28.0 and x >= 600.0 and x <= 800.0:
-				next_location = "school"
-				spawn = Vector2(835, 640)
-			elif y <= 28.0 and x >= 900.0 and x <= 1100.0:
-				next_location = "factory"
-				spawn = Vector2(835, 640)
-		"home":
-			if y <= 220.0 and x >= 600.0 and x <= 1100.0:
-				next_location = "street"
-				spawn = Vector2(80, 500)
-		"school":
-			if y <= 235.0 and x >= 620.0 and x <= 1050.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-		"market":
-			if x <= 430.0 and y >= 350.0 and y <= 650.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-		"factory":
-			if y <= 295.0 and x >= 400.0 and x <= 1300.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-	if not next_location.is_empty():
-		_change_location_at_edge(next_location, spawn)
+	var exit_data: Dictionary = world_map_renderer.exit_at(player.position)
+	if exit_data.is_empty():
+		return
+	var target_location := str(exit_data.get("target", ""))
+	var spawn_data: Array = exit_data.get("spawn", [])
+	if not LOCATION_DATA.has(target_location) or spawn_data.size() != 2:
+		return
+	var spawn := Vector2(float(spawn_data[0]), float(spawn_data[1]))
+	_change_location_at_edge(target_location, spawn)
 
 func _change_location_at_edge(next_location: String, spawn: Vector2) -> void:
 	if not LOCATION_DATA.has(next_location):
@@ -1134,25 +1104,56 @@ func _on_joystick_changed(value: Vector2) -> void:
 func _interact() -> void:
 	if interaction_cooldown > 0.0 or dialogue_panel.visible or (map_panel != null and is_instance_valid(map_panel)):
 		return
-	if current_location == "street":
-		if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
-			_buy_from_supply_coop()
-			return
-		if player.position.distance_to(Vector2(1180, 390)) < 125.0 and _is_facing_target(Vector2(1180, 390)):
-			_enter_department_store()
-			return
-		var building_target := _building_entry_near_player()
-		if not building_target.is_empty():
-			_travel_to_location(building_target)
+	if world_map_renderer != null:
+		var map_target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+		if not map_target.is_empty():
+			_handle_map_interactable(map_target)
 			return
 	var nearest := _find_nearest_visible_npc()
 	if not nearest.is_empty():
 		_talk_to_npc(nearest)
 		return
-	if current_location != "street":
-		_interact_location()
-		return
-	_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
+	_interact_location()
+
+func _handle_map_interactable(target: Dictionary) -> void:
+	var kind := str(target.get("kind", ""))
+	var target_id := str(target.get("id", ""))
+	var target_name := str(target.get("name", "附近"))
+	match kind:
+		"shop":
+			if target_id == "coop":
+				_buy_from_supply_coop()
+			else:
+				_enter_department_store()
+		"stall":
+			if target_id == "vegetable" or target_id == "grain":
+				_buy_from_supply_coop()
+			else:
+				_show_dialogue(target_name, "摊主正在整理货物。你可以先看看摊上的东西，和摊主聊聊今天的行情。")
+		"door":
+			_travel_to_location(str(target.get("target", "")))
+		"board":
+			_show_dialogue(target_name, "公告栏上贴着街道通知、招工消息和邻里互助的小纸条。你停下脚步，仔细看了看。")
+		"work":
+			if current_location == "factory" or current_location == "interior_factory":
+				if not zhao_repair_learned:
+					_start_repair_puzzle()
+				else:
+					_do_factory_work()
+			else:
+				_show_dialogue(target_name, "这里暂时没有安排新的工作。")
+		"bed":
+			_rest_for_hour()
+		"stove":
+			_cook_wotou()
+		"storage":
+			_show_bag()
+		"fishing":
+			_show_dialogue(target_name, "河面映着天光，水草随着水流轻轻摆动。你把鱼竿拿在手里，准备找个安静的位置试试。")
+		"counter":
+			_show_dialogue(target_name, "售票员正在窗口后整理车票。")
+		_:
+			_show_dialogue(target_name, "%s就在眼前。你停下来看看周围，记住了这个地方。" % target_name)
 
 func _enter_department_store() -> void:
 	_show_dialogue("百货商店", "你推开玻璃门走进百货商店。柜台里摆着肥皂、火柴、搪瓷缸和暖水瓶，售货员招呼你慢慢挑。")
@@ -1451,6 +1452,11 @@ func _update_interaction_hint() -> void:
 	if dialogue_panel != null and dialogue_panel.visible:
 		interaction_hint.text = ""
 		return
+	if world_map_renderer != null:
+		var map_target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+		if not map_target.is_empty():
+			interaction_hint.text = "靠近%s · 点击互动" % str(map_target.get("name", "目标"))
+			return
 	if current_location != "street":
 		var nearby_name := ""
 		var nearby_activity := ""
@@ -1676,33 +1682,8 @@ func _travel_to_location(location_key: String) -> void:
 		map_panel.queue_free()
 		map_panel = null
 	route_destination = location_key
-	var route: Array[Vector2] = []
-	if current_location == "street":
-		match location_key:
-			"home":
-				route = [Vector2(1030, 450), Vector2(350, 450), Vector2(315, 550), Vector2(10, 550)]
-			"market":
-				route = [Vector2(1030, 450), Vector2(1435, 450), Vector2(1662, 450)]
-			"school":
-				route = [Vector2(1030, 450), Vector2(315, 450), Vector2(315, 170), Vector2(700, 170), Vector2(700, 10)]
-			"factory":
-				route = [Vector2(1030, 450), Vector2(1030, 170), Vector2(1000, 10)]
-	else:
-		match current_location:
-			"home":
-				route = [Vector2(835, 300), Vector2(835, 210)]
-			"school":
-				route = [Vector2(835, 330), Vector2(835, 220)]
-			"market":
-				route = [Vector2(560, 500), Vector2(420, 500)]
-			"factory":
-				route = [Vector2(835, 390), Vector2(835, 280)]
-	if route.is_empty():
-		return
-	player.follow_route(route)
-	dialogue_panel.visible = false
-	interaction_hint.text = "沿街巷步行前往%s · 摇杆可随时接管" % str(LOCATION_DATA[location_key].name)
-	_update_hud()
+	var destination: Dictionary = LOCATION_DATA[location_key]
+	_change_location_at_edge(location_key, destination.spawn)
 
 func _update_dialogue_action_icons() -> void:
 	if dialogue_actions == null or not dialogue_panel.visible:
