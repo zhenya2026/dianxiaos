@@ -25,6 +25,7 @@ var npc_data: Array[Dictionary] = []
 var elapsed := 0.0
 var interaction_cooldown := 0.0
 var current_dialogue := ""
+var first_shop_purchase_done := false
 
 func _ready() -> void:
 	_build_world()
@@ -82,15 +83,17 @@ func _build_world() -> void:
 	camera.make_current()
 
 	_add_collision(Vector2(0, 0), Vector2(1672, 205))
-	_add_collision(Vector2(0, 0), Vector2(310, 340))
-	_add_collision(Vector2(1360, 0), Vector2(312, 330))
+	_add_collision(Vector2(330, 190), Vector2(650, 190))
+	_add_collision(Vector2(1080, 185), Vector2(350, 205))
+	_add_collision(Vector2(0, 325), Vector2(300, 185))
+	_add_collision(Vector2(1110, 485), Vector2(520, 170))
+	_add_collision(Vector2(620, 570), Vector2(390, 124))
 	_add_collision(Vector2(0, 620), Vector2(580, 74))
-	_add_collision(Vector2(1180, 625), Vector2(492, 69))
 
-	_add_npc("王大爷", "王大爷", Vector2(510, 470), Vector2(520, 470), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
-	_add_npc("方婶", "方婶", Vector2(300, 500), Vector2(360, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
-	_add_npc("小明", "小明", Vector2(1090, 500), Vector2(980, 500), "res://assets/migration/walk-xiaoming.png", Vector2i(282, 339), 55, 106)
-	_add_npc("刘大爷", "集市摊主", Vector2(1430, 500), Vector2(1380, 500), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
+	_add_npc("王大爷", "王大爷", Vector2(510, 465), Vector2(565, 465), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
+	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
+	_add_npc("小明", "小明", Vector2(1020, 470), Vector2(1080, 470), "res://assets/migration/walk-xiaoming.png", Vector2i(282, 339), 55, 106)
+	_add_npc("刘大爷", "集市摊主", Vector2(1450, 455), Vector2(1500, 455), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
 
 func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	var body := StaticBody2D.new()
@@ -107,7 +110,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.name = npc_name
 	body.position = start
 	body.collision_layer = 2
-	body.collision_mask = 0
+	body.collision_mask = 1
 	var capsule := CapsuleShape2D.new()
 	capsule.radius = 9
 	capsule.height = 28
@@ -156,7 +159,8 @@ func _update_npc_walk(delta: float) -> void:
 			item.target = item.origin if target != item.origin else item.origin + Vector2(95, 0)
 			continue
 		direction = direction.normalized()
-		body.position += direction * 24.0 * delta
+		body.velocity = direction * 24.0
+		body.move_and_slide()
 		var sprite: AnimatedSprite2D = body.get_node("Sprite")
 		var face := "right" if direction.x >= 0 else "left"
 		sprite.play("walk_" + face)
@@ -211,6 +215,8 @@ func _build_hud() -> void:
 	bag_button.pressed.connect(_show_bag)
 	var memory_button := _make_button(root, "记忆册", Vector2(1000, 615), Vector2(120, 82))
 	memory_button.pressed.connect(_show_memories)
+	var save_button := _make_button(root, "保存", Vector2(865, 615), Vector2(120, 82))
+	save_button.pressed.connect(_save_and_notify)
 
 	dialogue_panel = PanelContainer.new()
 	dialogue_panel.anchor_left = 0.5
@@ -251,6 +257,9 @@ func _on_joystick_changed(value: Vector2) -> void:
 func _interact() -> void:
 	if interaction_cooldown > 0.0:
 		return
+	if player.position.distance_to(Vector2(660, 390)) < 125.0:
+		_buy_from_supply_coop()
+		return
 	var nearest: Dictionary = {}
 	var best := 105.0
 	for item in npc_data:
@@ -277,6 +286,24 @@ func _interact() -> void:
 	var event_name := "初次认识：" + body.name
 	if not memories.has(event_name):
 		memories.append(event_name)
+
+func _buy_from_supply_coop() -> void:
+	if cash < 2.0:
+		_show_dialogue("供销社售货员", "同志，白菜两毛钱一斤，你身上的钱不够了。")
+		return
+	cash -= 2.0
+	bag["白菜"] = int(bag.get("白菜", 0)) + 1
+	energy = mini(100, energy + 1)
+	if not first_shop_purchase_done:
+		first_shop_purchase_done = true
+		quest_label.text = "主线任务已完成\n买到了今天要用的白菜"
+		memories.append("第一次到供销社买菜")
+	_show_dialogue("供销社售货员", "白菜给你装好了，一共两毛钱。慢走啊！")
+	_update_hud()
+
+func _save_and_notify() -> void:
+	_save_game()
+	_show_dialogue("记事本", "今天的生活已经记下了。下次回来，可以从这里继续。")
 
 func _show_dialogue(speaker: String, text: String) -> void:
 	dialogue_text.text = speaker + "\n" + text
@@ -309,6 +336,7 @@ func _save_game() -> void:
 	cfg.set_value("player", "position", player.position)
 	cfg.set_value("player", "bag", bag)
 	cfg.set_value("story", "memories", memories)
+	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.save(SAVE_PATH)
 
 func _load_game() -> void:
@@ -323,3 +351,4 @@ func _load_game() -> void:
 	player.position = cfg.get_value("player", "position", player.position)
 	bag = cfg.get_value("player", "bag", bag)
 	memories = cfg.get_value("story", "memories", memories)
+	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
