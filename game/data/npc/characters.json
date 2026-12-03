@@ -27,7 +27,12 @@
         372
       ],
       "display_width_px": 70,
-      "display_height_px": 110
+      "display_height_px": 110,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "王大爷提起了多年前的老棋友",
+        "response": "王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"
+      }
     },
     {
       "id": "fang",
@@ -49,7 +54,12 @@
         384
       ],
       "display_width_px": 50,
-      "display_height_px": 104
+      "display_height_px": 104,
+      "gift_profile": {
+        "favorite_item": "白菜",
+        "memory": "方婶说起了远方工作的孩子",
+        "response": "方婶接过白菜，笑着说：我家孩子在外地工作，平时回不来。我做饭总习惯多做一口，今天有人惦记我，我心里也暖和。"
+      }
     },
     {
       "id": "xiaoming",
@@ -71,7 +81,12 @@
         339
       ],
       "display_width_px": 55,
-      "display_height_px": 106
+      "display_height_px": 106,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "小明说想把学校的新画拿给我看",
+        "response": "小明高兴地收下窝头：我今天画了一张画，等放学拿给你看！老师说我画得比上回好多了。"
+      }
     },
     {
       "id": "laoliu",
@@ -93,7 +108,12 @@
         402
       ],
       "display_width_px": 64,
-      "display_height_px": 112
+      "display_height_px": 112,
+      "gift_profile": {
+        "favorite_item": "玉米面",
+        "memory": "刘大爷讲起了老集市的热闹",
+        "response": "刘大爷掂了掂玉米面：这东西实在。以前赶大集，天不亮摊位就摆满了，老熟人隔着半条街都能打招呼。"
+      }
     },
     {
       "id": "girl",
@@ -115,7 +135,12 @@
         384
       ],
       "display_width_px": 50,
-      "display_height_px": 104
+      "display_height_px": 104,
+      "gift_profile": {
+        "favorite_item": "鸡蛋",
+        "memory": "小女孩答应下次唱新学的歌",
+        "response": "小女孩接过鸡蛋，眼睛亮了起来：谢谢叔叔！我在学校学了一首新歌，下次唱给你听。"
+      }
     },
     {
       "id": "postman",
@@ -137,7 +162,12 @@
         270
       ],
       "display_width_px": 69,
-      "display_height_px": 92
+      "display_height_px": 92,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "邮递员说起了走街串巷的日子",
+        "response": "邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"
+      }
     },
     {
       "id": "zhao",
@@ -155,7 +185,12 @@
       ],
       "sprite_path": "res://assets/migration/npc-laoren.png",
       "display_width_px": 62,
-      "display_height_px": 108
+      "display_height_px": 108,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "赵师傅提起了陪他多年的旧工具",
+        "response": "赵师傅接过窝头，指了指墙边的旧工具箱：这套家伙什跟了我二十多年，修过的机器比你见过的还多。干活啊，手艺要紧，做人也得踏实。"
+      }
     }
   ]
 }
