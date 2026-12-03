@@ -16,6 +16,12 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector2(0, -15)
 	add_child(shape)
+	var shadow := Polygon2D.new()
+	shadow.name = "FootShadow"
+	shadow.color = Color(0.10, 0.08, 0.06, 0.34)
+	shadow.polygon = _ellipse_points(18.0, 6.5, 20)
+	shadow.position = Vector2(0, -1)
+	add_child(shadow)
 	sprite = AnimatedSprite2D.new()
 	sprite.name = "Character"
 	sprite.position = Vector2(0, -55)
@@ -63,3 +69,10 @@ func _make_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 		idle_frame.region = Rect2(Vector2i(0, row * cell.y), cell)
 		result.add_frame(idle_name, idle_frame)
 	return result
+
+func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(segments):
+		var angle := TAU * float(index) / float(segments)
+		points.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+	return points
