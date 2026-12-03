@@ -5,6 +5,14 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头"}
+const NPC_FAVORITE_GIFT_STORIES := {
+	"wang": {"memory":"王大爷提起了多年前的老棋友", "response":"王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"},
+	"fang": {"memory":"方婶说起了远方工作的孩子", "response":"方婶接过白菜，笑着说：我家孩子在外地工作，平时回不来。我做饭总习惯多做一口，今天有人惦记我，我心里也暖和。"},
+	"xiaoming": {"memory":"小明说想把学校的新画拿给我看", "response":"小明高兴地收下窝头：我今天画了一张画，等放学拿给你看！老师说我画得比上回好多了。"},
+	"laoliu": {"memory":"刘大爷讲起了老集市的热闹", "response":"刘大爷掂了掂玉米面：这东西实在。以前赶大集，天不亮摊位就摆满了，老熟人隔着半条街都能打招呼。"},
+	"girl": {"memory":"小女孩答应下次唱新学的歌", "response":"小女孩接过鸡蛋，眼睛亮了起来：谢谢叔叔！我在学校学了一首新歌，下次唱给你听。"},
+	"postman": {"memory":"邮递员说起了走街串巷的日子", "response":"邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"}
+}
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
@@ -580,7 +588,13 @@ func _give_item_to_neighbor(npc_key: String, npc_name: String, item_name: String
 		memories.append(memory_text)
 	var response := "你把%s递过去，对方接在手里，笑着说：这份心意我记下了。" % item_name
 	if is_favorite:
-		response = "你送的正合对方心意。%s高兴地收下了%s，还特意向你道了谢。" % [npc_name, item_name]
+		var personal_story: Dictionary = NPC_FAVORITE_GIFT_STORIES.get(npc_key, {})
+		var story_memory := str(personal_story.get("memory", ""))
+		if not story_memory.is_empty() and not memories.has(story_memory):
+			memories.append(story_memory)
+			response = str(personal_story.get("response", "你送的正合对方心意。"))
+		else:
+			response = "你送的正合对方心意。%s高兴地收下了%s，还特意向你道了谢。" % [npc_name, item_name]
 	_show_dialogue(npc_name, response)
 	_update_hud()
 
