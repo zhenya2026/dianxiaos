@@ -51,6 +51,10 @@ jobs:
           grep -q 'NPC_INTERACTION_CATALOG.get_interaction' scripts/main.gd
           grep -q 'func _open_memory_book' scripts/main.gd
           grep -q 'recorded_memories' scripts/main.gd
+          grep -q 'RELATIONSHIP_MODEL_SCRIPT' scripts/main.gd
+          grep -q 'relationship_model.apply_interaction' scripts/main.gd
+          grep -q 'relationship_model.to_dict' scripts/main.gd
+          grep -q 'func _open_relationships' scripts/main.gd
           grep -q 'var npc_defs := \[' scripts/main.gd
           grep -q '王大爷' scripts/main.gd
           grep -q '赵师傅' scripts/main.gd
