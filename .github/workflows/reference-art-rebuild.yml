@@ -190,26 +190,40 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
           grep -q "Rebuild runtime interaction and save tests passed." build/audit/rebuild-runtime-tests.log
 
-      - name: Install screenshot encoder
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-
       - name: Capture real game screenshots
         continue-on-error: true
         run: |
           set -euo pipefail
-          mkdir -p build/screenshots
-          xvfb-run -a godot --path game --write-movie build/screenshots/gameplay.avi --fixed-fps 30 --quit-after 180
-          ffmpeg -y -ss 0.5 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/01-start.png
-          ffmpeg -y -ss 2.0 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/02-world.png
-          ffmpeg -y -ss 4.0 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/03-world-later.png
-          test -s build/screenshots/01-start.png
-          test -s build/screenshots/02-world.png
+          mkdir -p game/screenshots game/tests
+          cat > game/tests/capture_screenshot.gd <<'GDSCRIPT'
+          extends SceneTree
+
+          func _initialize() -> void:
+            call_deferred("_capture")
+
+          func _capture() -> void:
+            var packed: PackedScene = load("res://scenes/main.tscn")
+            var instance := packed.instantiate()
+            root.add_child(instance)
+            await process_frame
+            await process_frame
+            await create_timer(1.0).timeout
+            var image: Image = root.get_texture().get_image()
+            image.save_png("res://screenshots/01-start.png")
+            await create_timer(2.0).timeout
+            image = root.get_texture().get_image()
+            image.save_png("res://screenshots/02-world.png")
+            quit()
+          GDSCRIPT
+          xvfb-run -a godot --path game --script res://tests/capture_screenshot.gd
+          test -s game/screenshots/01-start.png
+          test -s game/screenshots/02-world.png
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Hutong1982-Real-Game-Screenshots
-          path: build/screenshots/*.png
+          path: game/screenshots/*.png
           if-no-files-found: ignore
 
       - uses: actions/cache@v4
