@@ -46,7 +46,7 @@ func _run_runtime_checks() -> void:
 	assert(game.foreground_layers.get_child_count() >= 7 and game.foreground_patches.size() == 6, "The old street should include animated awnings, the hanging lantern, and three soft-masked breathing residents.")
 	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	assert(game.foreground_layers.get_node_or_null("HutongFallingLeaves") is CPUParticles2D, "The old street should show subtle falling leaf particles.")
-	assert(game.cycling_rigs.size() == 2, "The old street should include two animated bicycle residents.")
+	assert(game.cycling_rigs.size() == 1, "The market should include one bicycle wheel animation aligned to the baked rider.")
 	assert(game.school_flag != null, "The school scene should include a separate animated flag.")
 	var saved_test_position: Vector2 = game.player.position
 	game._apply_location("school", false)
@@ -307,7 +307,7 @@ func _run_runtime_checks() -> void:
 	game._update_foreground_animation(0.1)
 	assert(game.current_location == "market", "Travel should switch to the market scene.")
 	assert(game.market_lanterns.size() == 4 and game.market_lantern_layer.visible, "Market red lanterns should sway in the market scene.")
-	assert(game.cycling_rigs[0].node.visible and game.cycling_rigs[1].node.visible, "Cyclists should animate in the market scene.")
+	assert(game.cycling_rigs[0].node.visible, "The market bicycle should animate in the market scene.")
 	assert(game.market_crowd.size() == 2 and game.market_crowd[0].node.visible and game.market_crowd[1].node.visible, "The market crowd should have breathing idle animations.")
 	assert(_has_visible_npc(game, "刘大爷"), "Liu should be present at his market stall during market hours.")
 	game._interact_location()
