@@ -121,7 +121,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(grep -c '_add_npc(' game/scripts/main.gd)" -ge 7
+          grep -q 'NPC_CATALOG' game/scripts/main.gd
+          grep -q 'func _add_npc' game/scripts/main.gd
+          grep -q 'func _add_static_npc' game/scripts/main.gd
+          test -s game/scripts/npc_catalog.gd
+          test -s game/data/npc/characters.json
+          grep -q '"id": "zhao"' game/data/npc/characters.json
           grep -q 'func _update_interaction_hint' game/scripts/main.gd
           grep -q 'func _show_relationships' game/scripts/main.gd
           grep -q 'cfg.set_value("story", "relationships", relationships)' game/scripts/main.gd
@@ -159,7 +164,6 @@ jobs:
           grep -q 'func _build_street_foreground' game/scripts/main.gd
           grep -q 'func _update_foreground_animation' game/scripts/main.gd
           grep -q 'HutongFallingLeaves' game/scripts/main.gd
-          grep -q '赵师傅' game/scripts/main.gd
           grep -q 'INDEX_PATH' game/scripts/npc_schedule.gd
           test -s game/data/npc/schedules/index.json
           test "$(find game/data/npc/schedules -maxdepth 1 -name 'npc_*.json' | wc -l)" -eq 7
@@ -202,6 +206,9 @@ jobs:
           godot --headless --path game --script res://tests/test_npc_schedule_data.gd 2>&1 | tee build/audit/npc-schedule-data-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/npc-schedule-data-tests.log
           grep -q "Data-driven NPC schedule tests passed." build/audit/npc-schedule-data-tests.log
+          godot --headless --path game --script res://tests/test_npc_catalog.gd 2>&1 | tee build/audit/npc-catalog-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-catalog-tests.log
+          grep -q "Data-driven NPC catalog tests passed." build/audit/npc-catalog-tests.log
 
       - name: Capture real game screenshots
         continue-on-error: true
