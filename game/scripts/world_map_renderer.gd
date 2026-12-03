@@ -18,6 +18,7 @@ var exits: Array = []
 var blocked_rects: Array = []
 var map_name := ""
 var minimap_texture: Texture2D
+var navigation_grid: AStarGrid2D
 var _tile_cache: Dictionary = {}
 var _animated_objects: Array[Dictionary] = []
 var _elapsed := 0.0
@@ -156,7 +157,67 @@ func load_map(map_id: String) -> bool:
 			continue
 		var blocked: Dictionary = blocked_variant
 		_add_collision_to(collision_root, Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))) * TILE_SIZE, Vector2(float(blocked.get("w", 1)), float(blocked.get("h", 1))) * TILE_SIZE)
+	_build_navigation_grid(width, height, data.get("objects", []))
 	return true
+
+func _build_navigation_grid(width: int, height: int, objects: Array) -> void:
+	navigation_grid = AStarGrid2D.new()
+	navigation_grid.region = Rect2i(0, 0, width, height)
+	navigation_grid.cell_size = Vector2(TILE_SIZE, TILE_SIZE)
+	navigation_grid.offset = Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5)
+	navigation_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	navigation_grid.update()
+	for blocked_variant in blocked_rects:
+		if not (blocked_variant is Dictionary):
+			continue
+		var blocked: Dictionary = blocked_variant
+		var x0 := maxi(0, int(blocked.get("x", 0)))
+		var y0 := maxi(0, int(blocked.get("y", 0)))
+		var x1 := mini(width, x0 + int(blocked.get("w", 1)))
+		var y1 := mini(height, y0 + int(blocked.get("h", 1)))
+		for y in range(y0, y1):
+			for x in range(x0, x1):
+				navigation_grid.set_point_solid(Vector2i(x, y), true)
+	for object_variant in objects:
+		if not (object_variant is Dictionary):
+			continue
+		var item: Dictionary = object_variant
+		if int(item.get("tile", -1)) in WORLD_OBJECT_BLOCKERS:
+			var cell := Vector2i(int(item.get("x", 0)), int(item.get("y", 0)))
+			if cell.x >= 0 and cell.x < width and cell.y >= 0 and cell.y < height:
+				navigation_grid.set_point_solid(cell, true)
+
+func path_between(start_world: Vector2, target_world: Vector2) -> PackedVector2Array:
+	if navigation_grid == null:
+		return PackedVector2Array()
+	var start_cell := _nearest_walkable_cell(Vector2i(int(floor(start_world.x / TILE_SIZE)), int(floor(start_world.y / TILE_SIZE))))
+	var target_cell := _nearest_walkable_cell(Vector2i(int(floor(target_world.x / TILE_SIZE)), int(floor(target_world.y / TILE_SIZE))))
+	if navigation_grid.is_point_solid(start_cell) or navigation_grid.is_point_solid(target_cell):
+		return PackedVector2Array()
+	var path := navigation_grid.get_point_path(start_cell, target_cell)
+	if path.is_empty():
+		return path
+	if not navigation_grid.is_point_solid(Vector2i(int(floor(target_world.x / TILE_SIZE)), int(floor(target_world.y / TILE_SIZE)))):
+		if path[path.size() - 1].distance_to(target_world) <= TILE_SIZE * 1.5:
+			path.append(target_world)
+	return path
+
+func _nearest_walkable_cell(cell: Vector2i) -> Vector2i:
+	var region := navigation_grid.region
+	var clamped := Vector2i(clampi(cell.x, region.position.x, region.position.x + region.size.x - 1), clampi(cell.y, region.position.y, region.position.y + region.size.y - 1))
+	if not navigation_grid.is_point_solid(clamped):
+		return clamped
+	for radius in range(1, 7):
+		for y in range(clamped.y - radius, clamped.y + radius + 1):
+			for x in range(clamped.x - radius, clamped.x + radius + 1):
+				if abs(x - clamped.x) != radius and abs(y - clamped.y) != radius:
+					continue
+				var candidate := Vector2i(x, y)
+				if x < region.position.x or x >= region.position.x + region.size.x or y < region.position.y or y >= region.position.y + region.size.y:
+					continue
+				if not navigation_grid.is_point_solid(candidate):
+					return candidate
+	return clamped
 
 func _add_chimney_smoke(parent: Node2D, smoke_position: Vector2) -> void:
 	var smoke_image := Image.create(5, 5, false, Image.FORMAT_RGBA8)
