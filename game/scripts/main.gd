@@ -602,6 +602,7 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 
 func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, sheet_path: String, cell: Vector2i, width: float, height: float) -> void:
 	var body := CharacterBody2D.new()
+	body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	body.name = npc_name
 	body.position = start
 	body.collision_layer = 2
@@ -648,6 +649,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 
 func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_path: String, width: float, height: float) -> void:
 	var body := CharacterBody2D.new()
+	body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	body.name = npc_name
 	body.position = position
 	body.collision_layer = 2
