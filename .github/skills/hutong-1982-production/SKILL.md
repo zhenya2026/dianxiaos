@@ -1,12 +1,13 @@
 ---
 name: hutong-1982-production
-description: Project-specific production rules for the Godot 4.3 top-down 1982 Chinese small-town life simulation.
+description: Project-specific production rules for the Godot 4.7.2 top-down 1982 Chinese small-town life simulation.
 ---
 
 # Hutong 1982 Production Skill
 
 ## Project contract
-- Engine: Godot 4.3, GDScript, 2D top-down, Android landscape, GL Compatibility. Never silently upgrade the engine or copy 4.7-only APIs.
+- Current migration target: Godot 4.7.2 stable. Do not use Godot 4.8 release candidates in production.
+- Engine: Godot 4.7.2, GDScript, 2D top-down, Android landscape, GL Compatibility. Never silently upgrade the engine or copy 4.7-only APIs.
 - Preserve the 1982 northern-China setting and the user's supplied hand-painted pixel-art reference as the single visual authority.
 - Core experience: everyday life, work, relationships, growth, and cherishing people. Do not turn it into a checklist-heavy quest game.
 - Existing working systems and user-authored assets are production value. Trace dependencies before rewriting or deleting.
@@ -15,7 +16,7 @@ description: Project-specific production rules for the Godot 4.3 top-down 1982 C
 ## Mandatory workflow
 1. Read project.godot, the active scene, owning scripts, relevant tests, and project docs before editing.
 2. Identify the player-visible behavior and its owning system. Make the smallest complete vertical change; do not add a parallel implementation.
-3. Confirm exact Godot 4.3 API compatibility. Later-version skills are principles, not permission to upgrade.
+3. Confirm exact Godot 4.7.2 API compatibility. Later-version skills are principles, not permission to upgrade.
 4. Preserve resource paths, input actions, save compatibility, mobile controls, and art direction.
 5. Add or update focused regression tests for changed gameplay rules.
 6. Run import/parse checks, project tests, runtime smoke tests, and screenshot capture where available. Report each separately.
