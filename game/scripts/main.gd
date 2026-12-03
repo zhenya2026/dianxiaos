@@ -2293,6 +2293,8 @@ func _save_game() -> void:
 	cfg.set_value("player", "position", player.position)
 	cfg.set_value("player", "bag", bag)
 	cfg.set_value("farming", "plots", farming_system.serialize_plots(farm_plots))
+	cfg.set_value("player", "fishing_skill", fishing_skill)
+	cfg.set_value("player", "fish_caught_total", fish_caught_total)
 	cfg.set_value("shop", "stock", shop_stock)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
@@ -2326,6 +2328,8 @@ func _load_game() -> void:
 			saved_position *= 2.5
 		player.position = saved_position
 	bag = cfg.get_value("player", "bag", bag)
+	fishing_skill = clampi(int(cfg.get_value("player", "fishing_skill", fishing_skill)), 0, 3)
+	fish_caught_total = maxi(0, int(cfg.get_value("player", "fish_caught_total", fish_caught_total)))
 	var saved_plots: Array = cfg.get_value("farming", "plots", [])
 	if not saved_plots.is_empty():
 		var restored_plots: Array = farming_system.restore_plots(saved_plots)
