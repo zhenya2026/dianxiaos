@@ -916,7 +916,7 @@ func _build_hud() -> void:
 	var relation_button := _make_button(root, "♡", Vector2(748, 615), Vector2(82, 82))
 	relation_button.tooltip_text = "街坊关系"
 	relation_button.pressed.connect(_show_relationships)
-	var map_button := _make_button(root, "⌖", Vector2(290, 132), Vector2(82, 72))
+	var map_button := _make_button(root, "◎", Vector2(290, 132), Vector2(82, 72))
 	map_button.tooltip_text = "清河大地图"
 	map_button.pressed.connect(_show_travel_menu)
 	var rest_button := _make_button(root, "◷", Vector2(650, 615), Vector2(82, 82))
@@ -1475,11 +1475,11 @@ func _show_travel_menu() -> void:
 	_add_map_road(canvas, Vector2(465, 280), Vector2(465, 135))
 	_add_map_road(canvas, Vector2(465, 280), Vector2(465, 425))
 	var places := [
-		{"key":"home","name":"居民大院","icon":"⌂","pos":Vector2(135,235)},
+		{"key":"home","name":"居民大院","icon":"▣","pos":Vector2(135,235)},
 		{"key":"street","name":"清河老街","icon":"⌖","pos":Vector2(425,235)},
 		{"key":"market","name":"清河集市","icon":"▧","pos":Vector2(715,235)},
-		{"key":"school","name":"清河小学","icon":"⚑","pos":Vector2(425,90)},
-		{"key":"factory","name":"红星机械厂","icon":"⚒","pos":Vector2(425,380)}
+		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(425,90)},
+		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(425,380)}
 	]
 	for place in places:
 		var key := str(place.key)
