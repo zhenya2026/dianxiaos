@@ -393,7 +393,7 @@ src = src.replace('func _add_button(parent: Control, text_value: String, callbac
 	button.text = glyph
 	button.tooltip_text = hint
 	button.custom_minimum_size = Vector2(58, 58)
-	button.add_theme_font_size_override("font_size", 25)
+	button.add_theme_font_size_override("font_size", 22)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
@@ -1481,11 +1481,11 @@ if _func_matches:
 
 # Keep the mobile action dock compact and on the lower-right, clear of the movement joystick.
 src = src.replace('actions.anchor_left = 0.5\n\tactions.anchor_right = 0.5', 'actions.anchor_left = 1.0\n\tactions.anchor_right = 1.0')
-src = src.replace('actions.offset_left = -250\n\tactions.offset_right = 250\n\tactions.offset_top = -76\n\tactions.offset_bottom = -8', 'actions.offset_left = -540\n\tactions.offset_right = -10\n\tactions.offset_top = -58\n\tactions.offset_bottom = -8')
+src = src.replace('actions.offset_left = -250\n\tactions.offset_right = 250\n\tactions.offset_top = -76\n\tactions.offset_bottom = -8', 'actions.offset_left = -520\n\tactions.offset_right = -10\n\tactions.offset_top = -56\n\tactions.offset_bottom = -8')
 src = src.replace('actions.offset_left = -132\n\tactions.offset_right = -10\n\tactions.offset_top = -350\n\tactions.offset_bottom = -10', 'actions.offset_left = -540\n\tactions.offset_right = -10\n\tactions.offset_top = -58\n\tactions.offset_bottom = -8')
-src = src.replace('button.custom_minimum_size = Vector2(58, 58)', 'button.custom_minimum_size = Vector2(48, 48)')
+src = src.replace('button.custom_minimum_size = Vector2(58, 58)', 'button.custom_minimum_size = Vector2(46, 46)')
 src = src.replace('var content := VBoxContainer.new()\n\tcontent.name = "ModalContent"\n\tcontent.size_flags_vertical = Control.SIZE_EXPAND_FILL\n\tv.add_child(content)\n\tmodal_layer.set_meta("content", content)', 'var scroll := ScrollContainer.new()\n\tscroll.size_flags_vertical = Control.SIZE_EXPAND_FILL\n\tscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED\n\tv.add_child(scroll)\n\tvar content := VBoxContainer.new()\n\tcontent.name = "ModalContent"\n\tcontent.size_flags_horizontal = Control.SIZE_EXPAND_FILL\n\tscroll.add_child(content)\n\tmodal_layer.set_meta("content", content)')
-src = src.replace('Vector2(116,36))', 'Vector2(88,48))')
+src = src.replace('Vector2(116,36))', 'Vector2(82,46))')
 src = src.replace('dialogue_panel.offset_top = -115\n\tdialogue_panel.offset_bottom = -12', 'dialogue_panel.offset_top = -170\n\tdialogue_panel.offset_bottom = -70')
 src = src.replace('var picture := ColorRect.new()\n\tpicture.custom_minimum_size = Vector2(0, 150)\n\tpicture.color = Color("9a7958")', 'var picture := TextureRect.new()\n\tpicture.texture = HOME_TEX\n\tpicture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE\n\tpicture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED\n\tpicture.custom_minimum_size = Vector2(0, 150)')
 
