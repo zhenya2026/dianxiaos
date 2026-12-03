@@ -14,6 +14,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
+	print("Prologue checks passed.")
 
 	game.player.position = Vector2(490, 465)
 	game.player.set("facing", "right")
@@ -28,12 +29,14 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["closeness"]) == 3, "A thoughtful gift should build closeness.")
 	assert(int(game.relationships["wang"]["trust"]) == 4, "A thoughtful gift should build trust.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "A gift should create a shared memory.")
+	print("Gift checks passed.")
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
 	game._interact()
 	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Repeated same-day conversation must not farm familiarity.")
 	assert(game.dialogue_actions.get_child_count() == 0, "A neighbor should not accept repeated gifts on the same day.")
+	print("Daily interaction limit checks passed.")
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
@@ -52,6 +55,7 @@ func _run_runtime_checks() -> void:
 	wotou_button.emit_signal("pressed")
 	assert(int(game.bag.get("窝头", 0)) == 1, "Buying staple food should add it to the bag.")
 	assert(int(game.shop_stock["窝头"]) == 19, "Staple food stock should decrease after purchase.")
+	print("Shop purchase checks passed.")
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
 	assert(game.quest_label.text.contains("买到生活用品"), "The opening quest text should reflect the actual purchase objective.")
 
@@ -65,6 +69,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.bag.get("窝头", 0)) == wotou_before - 1, "Eating should consume one staple food item.")
 	assert(game.energy == mini(100, energy_before + 18), "Eating should restore energy.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Eating should create a real memory.")
+	print("Food use checks passed.")
 
 	var saved_cash: float = game.cash
 	var saved_position: Vector2 = game.player.position
@@ -89,6 +94,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
+	print("Direct save/load checks passed.")
 
 	game.set_process(false)
 	game.queue_free()
@@ -100,6 +106,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 3, "A fresh game instance should restore relationship dimensions.")
+	print("Fresh-instance resume checks passed.")
 
 	print("Rebuild runtime interaction and save tests passed.")
 	resumed_game.queue_free()
