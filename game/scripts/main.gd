@@ -378,7 +378,7 @@ func _interact() -> void:
 	var body: CharacterBody2D = nearest.node
 	var npc_key := _npc_key(body.name)
 	var first_meeting := not met_npcs.has(npc_key)
-	var relation: Dictionary = relationships.get(npc_key, {"familiarity":0,"trust":0,"closeness":0,"respect":0,"last_talk_day":0})
+	var relation: Dictionary = relationships.get(npc_key, {"familiarity":0,"trust":0,"closeness":0,"respect":0,"last_talk_day":0,"last_gift_day":0})
 	if first_meeting:
 		met_npcs.append(npc_key)
 		relation["familiarity"] = mini(100, int(relation.familiarity) + 8)
@@ -393,6 +393,35 @@ func _interact() -> void:
 	relationships[npc_key] = relation
 	var text := _npc_dialogue(body.name, first_meeting)
 	_show_dialogue(body.name, text)
+	_add_neighbor_gift_action(npc_key, body.name)
+	_update_hud()
+
+func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
+	var relation: Dictionary = relationships.get(npc_key, {})
+	if int(bag.get("窝头", 0)) <= 0 or int(relation.get("last_gift_day", 0)) == day:
+		return
+	var gift_button := Button.new()
+	gift_button.text = "送一个窝头"
+	gift_button.custom_minimum_size = Vector2(140, 38)
+	gift_button.pressed.connect(func() -> void: _give_wotou_to_neighbor(npc_key, npc_name))
+	dialogue_actions.add_child(gift_button)
+
+func _give_wotou_to_neighbor(npc_key: String, npc_name: String) -> void:
+	if int(bag.get("窝头", 0)) <= 0:
+		return
+	var relation: Dictionary = relationships.get(npc_key, {"familiarity":0,"trust":0,"closeness":0,"respect":0,"last_talk_day":day,"last_gift_day":0})
+	if int(relation.get("last_gift_day", 0)) == day:
+		return
+	bag["窝头"] = int(bag["窝头"]) - 1
+	relation["familiarity"] = mini(100, int(relation.get("familiarity", 0)) + 2)
+	relation["trust"] = mini(100, int(relation.get("trust", 0)) + 2)
+	relation["closeness"] = mini(100, int(relation.get("closeness", 0)) + 3)
+	relation["last_gift_day"] = day
+	relationships[npc_key] = relation
+	var memory_text := "给%s送了一个窝头" % npc_name
+	if not memories.has(memory_text):
+		memories.append(memory_text)
+	_show_dialogue(npc_name, "你把窝头递过去，对方接在手里，笑着说：这份心意我记下了。")
 	_update_hud()
 
 func _npc_key(npc_name: String) -> String:
