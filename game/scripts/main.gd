@@ -241,9 +241,6 @@ func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 func _build_street_foreground() -> void:
 	_add_scene_fringe_patch(Rect2(770, 146, 120, 34), 0.0)
 	_add_scene_fringe_patch(Rect2(1132, 232, 280, 36), -1.6)
-	_add_soft_actor_patch("res://assets/migration/patch-fang.png", Rect2(733, 203, 124, 114), 0.0)
-	_add_soft_actor_patch("res://assets/migration/patch-zhao.png", Rect2(1326, 580, 108, 108), -1.4)
-	_add_soft_actor_patch("res://assets/migration/patch-laoliu.png", Rect2(1516, 336, 84, 124), -0.7)
 	var lantern_texture: Texture2D = load("res://assets/migration/prop-lantern.png")
 	var lantern_pivot := Node2D.new()
 	lantern_pivot.name = "HangingRedLantern"
@@ -379,25 +376,6 @@ func _build_bicycle_rigs() -> void:
 	actors.add_child(rig)
 	cycling_rigs.append({"node":rig, "wheels":wheels, "phase":0.0, "base_position":rig.position})
 
-func _add_soft_actor_patch(texture_path: String, region: Rect2, phase: float) -> void:
-	if not ResourceLoader.exists(texture_path):
-		return
-	var patch := Sprite2D.new()
-	patch.name = "BreathingSceneNPC"
-	patch.texture = load(texture_path)
-	patch.centered = false
-	patch.position = region.position
-	patch.scale = Vector2(region.size.x / patch.texture.get_width(), region.size.y / patch.texture.get_height())
-	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	patch.z_index = 40
-	var mask_shader := Shader.new()
-	mask_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 source = texture(TEXTURE, UV);\n vec2 ellipse_uv = (UV - vec2(0.5, 0.46)) / vec2(0.52, 0.52);\n float radius = length(ellipse_uv);\n float mask = 1.0 - smoothstep(0.58, 0.76, radius);\n COLOR = vec4(source.rgb, source.a * mask);\n}"
-	var mask_material := ShaderMaterial.new()
-	mask_material.shader = mask_shader
-	patch.material = mask_material
-	foreground_layers.add_child(patch)
-	foreground_patches.append({"node":patch, "base_position":patch.position, "base_scale":patch.scale, "phase":phase, "kind":"breathe_patch"})
-
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = background_sprite.texture
@@ -424,10 +402,6 @@ func _update_foreground_animation(delta: float) -> void:
 			var phase := float(item.phase)
 			if str(item.kind) == "sway":
 				node.rotation = sin(world_animation_time * 1.745 + phase) * deg_to_rad(3.4)
-			elif str(item.kind) == "breathe_patch":
-				var breathe := (sin(world_animation_time * TAU / 3.1 + phase) + 1.0) * 0.5
-				node.position = item.base_position + Vector2(0, 1.5 * breathe)
-				node.scale = Vector2(item.base_scale.x, item.base_scale.y * (1.0 + 0.014 * breathe))
 			else:
 				node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 				node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
