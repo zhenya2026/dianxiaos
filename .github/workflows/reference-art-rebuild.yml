@@ -1,4 +1,5 @@
 name: Reference Art Rebuild - Validate and Build Android
+# Re-run the validation after moving resident definitions into JSON data.
 
 on:
   push:
