@@ -142,16 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_world() -> void:
 	background_sprite = Sprite2D.new()
-	background_sprite.name = "LocationBackground"
-	background_sprite.texture = load(str(LOCATION_DATA["street"]["texture"]))
-	background_sprite.centered = false
-	background_sprite.position = Vector2.ZERO
-	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var seam_shader := Shader.new()
-	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nuniform bool animate_school_flag = false;\nvoid fragment() {\n vec2 sample_uv = UV;\n if (animate_school_flag && UV.x > 0.505 && UV.x < 0.56 && UV.y > 0.17 && UV.y < 0.31) {\n  float local_x = (UV.x - 0.505) / 0.055;\n  sample_uv.y += sin(TIME * 4.0 - local_x * 5.0) * 0.004 * local_x;\n }\n vec4 base = texture(TEXTURE, sample_uv);\n float seam = 1.0 - smoothstep(0.0, 0.022, abs(UV.x - 0.637));\n float vertical = smoothstep(0.34, 0.42, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, sample_uv - vec2(0.015, 0.0));\n vec4 right_sample = texture(TEXTURE, sample_uv + vec2(0.015, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.68;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
-	var seam_material := ShaderMaterial.new()
-	seam_material.shader = seam_shader
-	background_sprite.material = seam_material
+	background_sprite.name = "LegacyBackgroundDisabled"
 	background_sprite.visible = false
 	add_child(background_sprite)
 	world_map_renderer = WORLD_MAP_RENDERER.new()
