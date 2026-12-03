@@ -218,7 +218,14 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 	print("Direct save/load checks passed.")
 
-	game._travel_to_location("home")
+	game._show_travel_menu()
+	assert(game.map_panel != null, "The map button should open a full route map.")
+	var home_map_marker: Button
+	for marker in game.map_panel.find_children("*", "Button", true, false):
+		if marker.tooltip_text == "居民大院":
+			home_map_marker = marker
+	assert(home_map_marker != null, "The full map should expose a selectable home marker.")
+	home_map_marker.emit_signal("pressed")
 	assert(game.current_location == "street", "Choosing a destination on the map must not teleport the player.")
 	assert(not game.player.auto_route.is_empty(), "Choosing a destination should create a physical walking route.")
 	game.player.cancel_route()
