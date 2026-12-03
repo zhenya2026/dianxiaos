@@ -746,7 +746,8 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
 		var state_location := str(state.get("location", "street"))
 		var should_be_visible := state_location == current_location and bool(state.get("present", true))
-		var target_changed: bool = not item.get("target", state.target).is_equal_approx(state.target)
+		var previous_target: Vector2 = item.get("target", state.target)
+		var target_changed := not previous_target.is_equal_approx(state.target)
 		var activity_changed := str(item.get("activity", "")) != str(state.activity)
 		var location_changed := str(item.get("location", "")) != state_location
 		if force or activity_changed or location_changed or target_changed or body.visible != should_be_visible:
