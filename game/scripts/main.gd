@@ -118,6 +118,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_foreground_animation(delta)
+	_update_weather_origin()
 	elapsed += delta
 	interaction_cooldown = maxf(0.0, interaction_cooldown - delta)
 	if elapsed >= 5.0:
@@ -281,8 +282,8 @@ func _build_street_foreground() -> void:
 
 func _add_market_crowd() -> void:
 	var residents := [
-		{"name":"集市顾客·小伙","position":Vector2(60, 500),"sheet":"res://assets/migration/walk-boy.png","cell":Vector2i(207, 270),"height":96.0},
-		{"name":"集市顾客·师傅","position":Vector2(165, 500),"sheet":"res://assets/migration/walk-man.png","cell":Vector2i(369, 402),"height":110.0}
+		{"name":"集市顾客·小伙","position":Vector2(1600, 960),"sheet":"res://assets/migration/walk-boy.png","cell":Vector2i(207, 270),"height":96.0},
+		{"name":"集市顾客·师傅","position":Vector2(1800, 960),"sheet":"res://assets/migration/walk-man.png","cell":Vector2i(369, 402),"height":110.0}
 	]
 	for resident in residents:
 		var body := Node2D.new()
@@ -330,7 +331,7 @@ func _build_bicycle_rigs() -> void:
 	var rig := Node2D.new()
 	rig.name = "CyclingResident_Market"
 	# Keep the animated bicycle in the open lower lane, away from the cyclist already painted into the market backdrop.
-	rig.position = Vector2(1450, 485)
+	rig.position = Vector2(2400, 960)
 	rig.z_index = 4
 	var wheels: Array[Node2D] = []
 	for wheel_x in [-45.0, 45.0]:
@@ -441,6 +442,16 @@ func _update_foreground_animation(delta: float) -> void:
 			sprite.position = item.base_position + Vector2(0, 1.3 * breathe)
 			sprite.scale = Vector2(item.base_scale.x, item.base_scale.y * (1.0 + 0.014 * breathe))
 
+func _update_weather_origin() -> void:
+	if player == null:
+		return
+	if rain_particles != null:
+		rain_particles.position = player.position + Vector2(0, -380)
+		rain_particles.emission_rect_extents = Vector2(650, 18)
+	if snow_particles != null:
+		snow_particles.position = player.position + Vector2(0, -350)
+		snow_particles.emission_rect_extents = Vector2(650, 18)
+
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
 	weather_layer.name = "WeatherLayer"
@@ -457,8 +468,8 @@ func _build_weather_layer() -> void:
 	rain_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	rain_particles.emission_rect_extents = Vector2(2048, 18)
-	rain_particles.amount = 48
-	rain_particles.lifetime = 2.4
+	rain_particles.amount = 88
+	rain_particles.lifetime = 2.8
 	rain_particles.direction = Vector2(0, 1)
 	rain_particles.spread = 5.0
 	rain_particles.gravity = Vector2(0, 0)
@@ -481,13 +492,13 @@ func _build_weather_layer() -> void:
 	snow_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	snow_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	snow_particles.emission_rect_extents = Vector2(2048, 18)
-	snow_particles.amount = 24
-	snow_particles.lifetime = 5.0
+	snow_particles.amount = 54
+	snow_particles.lifetime = 16.0
 	snow_particles.direction = Vector2(0, 1)
 	snow_particles.spread = 18.0
 	snow_particles.gravity = Vector2(0, 10)
-	snow_particles.initial_velocity_min = 14.0
-	snow_particles.initial_velocity_max = 25.0
+	snow_particles.initial_velocity_min = 20.0
+	snow_particles.initial_velocity_max = 32.0
 	snow_particles.angular_velocity_min = -24.0
 	snow_particles.angular_velocity_max = 24.0
 	snow_particles.scale_amount_min = 0.8
@@ -587,7 +598,7 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	if market_lantern_layer != null:
 		market_lantern_layer.visible = false
 	if weather_layer != null:
-		weather_layer.visible = true
+		weather_layer.visible = not location_key.begins_with("interior_")
 	for grass_item in grass_patches:
 		grass_item.node.visible = false
 	if minimap != null and world_map_renderer != null:
