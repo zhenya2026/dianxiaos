@@ -17,6 +17,14 @@ func _run_checks() -> void:
 		assert(renderer.get_node_or_null("MapCollision") != null, "Missing collision layer: " + map_id)
 		assert(renderer.interactables.size() > 0, "Map has no interaction points: " + map_id)
 		assert(renderer.exits.size() > 0, "Map has no exits: " + map_id)
+		assert(renderer.minimap_texture != null, "Map minimap texture missing: " + map_id)
+		var first_exit: Dictionary = renderer.exits[0]
+		var exit_data: Array = first_exit.get("rect", [])
+		var exit_center := (Vector2(float(exit_data[0]) + float(exit_data[2]) * 0.5, float(exit_data[1]) + float(exit_data[3]) * 0.5) * 32.0)
+		assert(not renderer.exit_at(exit_center).is_empty(), "Map exit query failed: " + map_id)
+		var first_interactable: Dictionary = renderer.interactables[0]
+		var interact_position := (Vector2(float(first_interactable.get("x", 0)) + 0.5, float(first_interactable.get("y", 0)) + 0.5) * 32.0)
+		assert(not renderer.interactable_near(interact_position).is_empty(), "Map interaction query failed: " + map_id)
 		for exit_item in renderer.exits:
 			var exit_rect_data: Array = exit_item.get("rect", [])
 			assert(exit_rect_data.size() == 4, "Exit rectangle malformed: " + map_id)
