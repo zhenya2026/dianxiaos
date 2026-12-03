@@ -53,12 +53,10 @@ func _process(delta: float) -> void:
 	interaction_cooldown = maxf(0.0, interaction_cooldown - delta)
 	if elapsed >= 5.0:
 		elapsed -= 5.0
-		minutes += 1
-		if minutes >= 24 * 60:
-			minutes = 6 * 60
-			day += 1
-			energy = 100
-			health = mini(100, health + 5)
+		_advance_time(1)
+		if player.velocity.length() > 5.0 and minutes % 2 == 0:
+			energy = maxi(0, energy - 1)
+		player.speed = 178.0 if energy > 10 else 110.0
 		_refresh_npc_schedules()
 		_update_hud()
 	_update_npc_walk(delta)
@@ -317,6 +315,8 @@ func _build_hud() -> void:
 	memory_button.pressed.connect(_show_memories)
 	var relation_button := _make_button(root, "街坊", Vector2(730, 615), Vector2(120, 82))
 	relation_button.pressed.connect(_show_relationships)
+	var rest_button := _make_button(root, "歇一小时", Vector2(595, 615), Vector2(120, 82))
+	rest_button.pressed.connect(_rest_for_hour)
 	var save_button := _make_button(root, "保存", Vector2(865, 615), Vector2(120, 82))
 	save_button.pressed.connect(_save_and_notify)
 	interaction_hint = Label.new()
@@ -632,6 +632,25 @@ func _show_shop(message: String) -> void:
 	_add_shop_action("鸡蛋", 0.50)
 	_add_shop_action("土豆", 0.15)
 	_add_shop_action("窝头", 0.10)
+
+func _advance_time(minutes_to_add: int) -> void:
+	minutes += minutes_to_add
+	while minutes >= 24 * 60:
+		minutes = 6 * 60 + (minutes - 24 * 60)
+		day += 1
+		energy = 100
+		health = mini(100, health + 5)
+
+func _rest_for_hour() -> void:
+	_advance_time(60)
+	energy = mini(100, energy + 30)
+	health = mini(100, health + 2)
+	var rest_memory := "在街边歇了一会儿（第%d天）" % day
+	if not memories.has(rest_memory):
+		memories.append(rest_memory)
+	_refresh_npc_schedules()
+	_update_hud()
+	_show_dialogue("歇脚", "你找了个背风的地方坐下，听着街坊的闲谈歇了一小时。体力恢复了一些。")
 
 func _save_and_notify() -> void:
 	_save_game()
