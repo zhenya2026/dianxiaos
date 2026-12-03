@@ -1,0 +1,97 @@
+name: Reference Art Rebuild - Validate and Build Android
+
+on:
+  push:
+    branches: [reference-art-rebuild]
+    paths:
+      - "game/**"
+      - ".github/workflows/reference-art-rebuild.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install Godot 4.3 and Android export templates
+        run: |
+          set -euo pipefail
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          godot --version
+
+      - name: Extract supplied character and scene art
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/migration game/assets/migration
+          unzip -q "1982场景与人物素材迁移包.zip" -d /tmp/migration
+          test -d /tmp/migration/migration_source/assets
+          cp -a /tmp/migration/migration_source/assets/. game/assets/migration/
+          for asset in reference-scene-live.jpg walk-player.png walk-wang.png walk-xiaoming.png walk-girl.png walk-man.png; do
+            test -s "game/assets/migration/$asset"
+          done
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          root = Path("game/assets/migration")
+          for name in ("reference-scene-live.jpg","walk-player.png","walk-wang.png","walk-xiaoming.png","walk-girl.png","walk-man.png"):
+              with Image.open(root/name) as image:
+                  print(name, image.size, image.mode)
+          PY
+
+      - name: Import project and parse all scripts
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path game --quit
+          godot --headless --path game --quit-after 3
+
+      - name: Prepare Android signing and SDK
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Export Android arm64 APK
+        run: |
+          set -euo pipefail
+          mkdir -p build/android
+          godot --headless --path game --export-debug "Android" build/android/Hutong1982-Rebuild.apk
+          test -s build/android/Hutong1982-Rebuild.apk
+          ls -lh build/android/Hutong1982-Rebuild.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Reference-Art-Rebuild-APK
+          path: build/android/Hutong1982-Rebuild.apk
+          if-no-files-found: error
