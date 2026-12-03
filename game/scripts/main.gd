@@ -27,6 +27,9 @@ const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var player: CharacterBody2D
 var background_sprite: Sprite2D
+var foreground_layers: Node2D
+var foreground_patches: Array[Dictionary] = []
+var world_animation_time := 0.0
 var current_location := "street"
 var collision_bodies_by_location: Dictionary = {}
 var actors: Node2D
@@ -81,6 +84,7 @@ func _ready() -> void:
 		_show_dialogue("1982年·清河", "三月的风还带着凉意。你叫林建国，十八岁，离开家乡几年后，终于回到了清河县。街口的自行车铃声、供销社门前的吆喝声，都和记忆里一样。今天先去买些日用品，再慢慢认认街坊。")
 
 func _process(delta: float) -> void:
+	_update_foreground_animation(delta)
 	elapsed += delta
 	interaction_cooldown = maxf(0.0, interaction_cooldown - delta)
 	if elapsed >= 5.0:
@@ -117,6 +121,11 @@ func _build_world() -> void:
 	actors.name = "ActorsYSort"
 	actors.y_sort_enabled = true
 	add_child(actors)
+	foreground_layers = Node2D.new()
+	foreground_layers.name = "StreetForeground"
+	foreground_layers.z_index = 40
+	add_child(foreground_layers)
+	_build_street_foreground()
 
 	player = PLAYER_SCRIPT.new()
 	player.name = "林建国"
@@ -168,6 +177,56 @@ func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	group.append(body)
 	collision_bodies_by_location[current_location] = group
 
+func _build_street_foreground() -> void:
+	_add_scene_fringe_patch(Rect2(770, 146, 120, 34), 0.0)
+	_add_scene_fringe_patch(Rect2(1132, 232, 280, 36), -1.6)
+	var lantern_texture: Texture2D = load("res://assets/migration/prop-lantern.png")
+	var lantern_pivot := Node2D.new()
+	lantern_pivot.name = "HangingRedLantern"
+	lantern_pivot.position = Vector2(170 + 26, 262)
+	lantern_pivot.z_index = 20
+	var lantern := Sprite2D.new()
+	lantern.name = "LanternSprite"
+	lantern.texture = lantern_texture
+	lantern.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var lantern_scale := 98.0 / lantern_texture.get_height()
+	lantern.scale = Vector2.ONE * lantern_scale
+	lantern.position = Vector2(0, 49)
+	lantern_pivot.add_child(lantern)
+	foreground_layers.add_child(lantern_pivot)
+	foreground_patches.append({"node":lantern_pivot, "phase":0.0, "kind":"sway"})
+
+func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = background_sprite.texture
+	atlas.region = region
+	var patch := Sprite2D.new()
+	patch.name = "AwningFringe"
+	patch.texture = atlas
+	patch.centered = true
+	patch.position = region.position + region.size * 0.5
+	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var fade_shader := Shader.new()
+	fade_shader.code = "shader_type canvas_item;\\nvoid fragment() {\\n vec4 sample_color = texture(TEXTURE, UV);\\n float fade = 1.0 - smoothstep(0.52, 0.96, UV.y);\\n COLOR = vec4(sample_color.rgb, sample_color.a * fade);\\n}"
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = fade_shader
+	patch.material = shader_material
+	foreground_layers.add_child(patch)
+	foreground_patches.append({"node":patch, "base_position":patch.position, "phase":phase, "kind":"fringe"})
+
+func _update_foreground_animation(delta: float) -> void:
+	world_animation_time += delta
+	if foreground_layers == null or not foreground_layers.visible:
+		return
+	for item in foreground_patches:
+		var node: Node2D = item.node
+		var phase := float(item.phase)
+		if str(item.kind) == "sway":
+			node.rotation = sin(world_animation_time * 0.9 + phase) * deg_to_rad(3.4)
+		else:
+			node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
+			node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
+
 func _build_location_collision_groups() -> void:
 	var original_location := current_location
 	current_location = "home"
@@ -210,6 +269,7 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	current_location = location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
 	background_sprite.texture = load(str(location.texture))
+	foreground_layers.visible = location_key == "street"
 	if minimap != null:
 		minimap.texture = background_sprite.texture
 	if set_spawn:
