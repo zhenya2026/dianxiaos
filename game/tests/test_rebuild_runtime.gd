@@ -273,7 +273,20 @@ func _run_runtime_checks() -> void:
 	assert(game.current_location == "market", "Travel should switch to the market scene.")
 	assert(_has_visible_npc(game, "刘大爷"), "Liu should be present at his market stall during market hours.")
 	game._interact_location()
-	assert(game.dialogue_actions.get_child_count() == 5, "The market scene should provide access to the supply shop.")
+	assert(game.dialogue_actions.get_child_count() == 7, "The market should provide five supply-shop actions and two sell actions for carried food.")
+	var sell_wotou_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("卖出一份窝头"):
+			sell_wotou_button = action
+	assert(sell_wotou_button != null, "The market should offer a price for carried home-cooked food.")
+	var sale_cash_before: float = game.cash
+	var sale_wotou_before: int = int(game.bag.get("窝头", 0))
+	var sale_time_before: int = game.minutes
+	sell_wotou_button.emit_signal("pressed")
+	assert(is_equal_approx(game.cash, sale_cash_before + 0.15), "Selling a wotou should pay the displayed market price.")
+	assert(int(game.bag.get("窝头", 0)) == sale_wotou_before - 1, "Selling food should remove one item from the bag.")
+	assert(game.minutes == sale_time_before + 5, "Selling at the market should take five in-game minutes.")
+	assert(game.memories.has("在集市卖出了一份窝头"), "Selling goods should create a memory.")
 	game.dialogue_panel.visible = false
 	game._travel_to_location("factory")
 	assert(game.current_location == "factory", "Travel should switch to the machinery factory.")
