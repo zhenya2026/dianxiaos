@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "npc_id": "laoliu",
+  "display_name": "刘大爷",
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "variant_id": "default",
+  "segments": [
+    {
+      "from_minute": 0,
+      "to_minute": 360,
+      "map_id": "home",
+      "target_world_px": [
+        2075,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 360,
+      "to_minute": 480,
+      "map_id": "market",
+      "target_world_px": [
+        2750,
+        1300
+      ],
+      "activity_key": "npc.activity.organize_stall",
+      "pose": "working",
+      "facing": "down"
+    },
+    {
+      "from_minute": 480,
+      "to_minute": 540,
+      "map_id": "street",
+      "target_world_px": [
+        3625,
+        1137.5
+      ],
+      "activity_key": "npc.activity.market_stall",
+      "pose": "selling",
+      "facing": "down"
+    },
+    {
+      "from_minute": 540,
+      "to_minute": 1020,
+      "map_id": "market",
+      "target_world_px": [
+        2750,
+        1300
+      ],
+      "activity_key": "npc.activity.market_stall",
+      "pose": "selling",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1020,
+      "to_minute": 1140,
+      "map_id": "home",
+      "target_world_px": [
+        2075,
+        1300
+      ],
+      "activity_key": "npc.activity.close_stall",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1140,
+      "to_minute": 1440,
+      "map_id": "home",
+      "target_world_px": [
+        2075,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    }
+  ]
+}

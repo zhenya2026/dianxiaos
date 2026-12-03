@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "npc_id": "wang",
+  "display_name": "王大爷",
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "variant_id": "default",
+  "segments": [
+    {
+      "from_minute": 0,
+      "to_minute": 360,
+      "map_id": "home",
+      "target_world_px": [
+        2800,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 360,
+      "to_minute": 480,
+      "map_id": "street",
+      "target_world_px": [
+        1337.5,
+        1162.5
+      ],
+      "activity_key": "npc.activity.morning_exercise",
+      "pose": "exercise",
+      "facing": "down"
+    },
+    {
+      "from_minute": 480,
+      "to_minute": 660,
+      "map_id": "street",
+      "target_world_px": [
+        1412.5,
+        1162.5
+      ],
+      "activity_key": "npc.activity.chess",
+      "pose": "chess",
+      "facing": "down"
+    },
+    {
+      "from_minute": 660,
+      "to_minute": 780,
+      "map_id": "home",
+      "target_world_px": [
+        2800,
+        1300
+      ],
+      "activity_key": "npc.activity.home_meal",
+      "pose": "cooking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 780,
+      "to_minute": 900,
+      "map_id": "street",
+      "target_world_px": [
+        1412.5,
+        1162.5
+      ],
+      "activity_key": "npc.activity.chess",
+      "pose": "chess",
+      "facing": "down"
+    },
+    {
+      "from_minute": 900,
+      "to_minute": 1020,
+      "map_id": "riverside",
+      "target_world_px": [
+        1408,
+        1312
+      ],
+      "activity_key": "npc.activity.reading",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1020,
+      "to_minute": 1320,
+      "map_id": "home",
+      "target_world_px": [
+        2800,
+        1300
+      ],
+      "activity_key": "npc.activity.courtyard_rest",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1320,
+      "to_minute": 1440,
+      "map_id": "home",
+      "target_world_px": [
+        2800,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "npc_id": "fang",
+  "display_name": "方婶",
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "variant_id": "default",
+  "segments": [
+    {
+      "from_minute": 0,
+      "to_minute": 360,
+      "map_id": "home",
+      "target_world_px": [
+        1750,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 360,
+      "to_minute": 480,
+      "map_id": "street",
+      "target_world_px": [
+        1212.5,
+        1250
+      ],
+      "activity_key": "npc.activity.buy_vegetables",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 480,
+      "to_minute": 660,
+      "map_id": "home",
+      "target_world_px": [
+        1750,
+        1300
+      ],
+      "activity_key": "npc.activity.busy_at_home",
+      "pose": "housework",
+      "facing": "down"
+    },
+    {
+      "from_minute": 660,
+      "to_minute": 780,
+      "map_id": "home",
+      "target_world_px": [
+        1750,
+        1300
+      ],
+      "activity_key": "npc.activity.prepare_lunch",
+      "pose": "cooking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 780,
+      "to_minute": 1020,
+      "map_id": "street",
+      "target_world_px": [
+        1300,
+        1275
+      ],
+      "activity_key": "npc.activity.visit_neighbors",
+      "pose": "talking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1020,
+      "to_minute": 1260,
+      "map_id": "home",
+      "target_world_px": [
+        1750,
+        1300
+      ],
+      "activity_key": "npc.activity.prepare_dinner",
+      "pose": "cooking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1260,
+      "to_minute": 1440,
+      "map_id": "home",
+      "target_world_px": [
+        1750,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    }
+  ]
+}

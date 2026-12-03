@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "coordinate_space": "world_px",
+  "notes": [
+    "本项目自定义角色主表；只保存清河居民资料，不复用目标游戏角色或剧情。",
+    "schedule_id 对应 game/data/npc/schedules/index.json 中的居民 ID。",
+    "spawn_world_px 与 initial_target_world_px 沿用当前场景像素坐标，后续地图瓦片化时统一迁移。"
+  ],
+  "characters": [
+    {
+      "id": "wang",
+      "display_name": "王大爷",
+      "role": "王大爷",
+      "schedule_id": "wang",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        1275,
+        1162.5
+      ],
+      "initial_target_world_px": [
+        1412.5,
+        1162.5
+      ],
+      "sprite_path": "res://assets/characters/wang.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "王大爷提起了多年前的老棋友",
+        "response": "王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"
+      }
+    },
+    {
+      "id": "fang",
+      "display_name": "方婶",
+      "role": "方婶",
+      "schedule_id": "fang",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        1075,
+        1250
+      ],
+      "initial_target_world_px": [
+        1212.5,
+        1250
+      ],
+      "sprite_path": "res://assets/characters/fang.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "白菜",
+        "memory": "方婶说起了远方工作的孩子",
+        "response": "方婶接过白菜，笑着说：我家孩子在外地工作，平时回不来。我做饭总习惯多做一口，今天有人惦记我，我心里也暖和。"
+      }
+    },
+    {
+      "id": "xiaoming",
+      "display_name": "小明",
+      "role": "小明",
+      "schedule_id": "xiaoming",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        2550,
+        1175
+      ],
+      "initial_target_world_px": [
+        2700,
+        1175
+      ],
+      "sprite_path": "res://assets/characters/xiaoming.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "小明说想把学校的新画拿给我看",
+        "response": "小明高兴地收下窝头：我今天画了一张画，等放学拿给你看！老师说我画得比上回好多了。"
+      }
+    },
+    {
+      "id": "laoliu",
+      "display_name": "刘大爷",
+      "role": "集市摊主",
+      "schedule_id": "laoliu",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        3625,
+        1137.5
+      ],
+      "initial_target_world_px": [
+        3750,
+        1137.5
+      ],
+      "sprite_path": "res://assets/characters/laoliu.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "玉米面",
+        "memory": "刘大爷讲起了老集市的热闹",
+        "response": "刘大爷掂了掂玉米面：这东西实在。以前赶大集，天不亮摊位就摆满了，老熟人隔着半条街都能打招呼。"
+      }
+    },
+    {
+      "id": "girl",
+      "display_name": "小女孩",
+      "role": "街坊孩子",
+      "schedule_id": "girl",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        2125,
+        1200
+      ],
+      "initial_target_world_px": [
+        2250,
+        1200
+      ],
+      "sprite_path": "res://assets/characters/girl.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "鸡蛋",
+        "memory": "小女孩答应下次唱新学的歌",
+        "response": "小女孩接过鸡蛋，眼睛亮了起来：谢谢叔叔！我在学校学了一首新歌，下次唱给你听。"
+      }
+    },
+    {
+      "id": "postman",
+      "display_name": "邮递员",
+      "role": "邮递员",
+      "schedule_id": "postman",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        3050,
+        1150
+      ],
+      "initial_target_world_px": [
+        3175,
+        1150
+      ],
+      "sprite_path": "res://assets/characters/postman.svg",
+      "cell_px": [
+        64,
+        96
+      ],
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "邮递员说起了走街串巷的日子",
+        "response": "邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"
+      }
+    },
+    {
+      "id": "zhao",
+      "display_name": "赵师傅",
+      "role": "机械厂师傅",
+      "schedule_id": "zhao",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        2250,
+        1300
+      ],
+      "initial_target_world_px": [
+        2250,
+        1300
+      ],
+      "sprite_path": "res://assets/characters/zhao.svg",
+      "display_width_px": 52,
+      "display_height_px": 96,
+      "gift_profile": {
+        "favorite_item": "窝头",
+        "memory": "赵师傅提起了陪他多年的旧工具",
+        "response": "赵师傅接过窝头，指了指墙边的旧工具箱：这套家伙什跟了我二十多年，修过的机器比你见过的还多。干活啊，手艺要紧，做人也得踏实。"
+      },
+      "cell_px": [
+        64,
+        96
+      ]
+    }
+  ]
+}

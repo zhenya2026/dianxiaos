@@ -2,54 +2,39 @@ extends Node2D
 
 const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
 const CALENDAR_RULES = preload("res://scripts/calendar_rules.gd")
+const WORLD_CLOCK = preload("res://scripts/world_clock.gd")
 
-const WORLD_SIZE := Vector2(1672.0, 694.0)
+const WORLD_SIZE := Vector2(4096.0, 1792.0)
 const LOCATION_DATA := {
-	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(835, 478), "description":"熟悉的街口、供销社和街坊都在这里。"},
-	"home": {"name":"居民大院", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(835, 520), "description":"院子里晒着衣裳，屋檐下传来锅碗轻响。这里是回家歇脚的地方。"},
-	"school": {"name":"清河小学", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(835, 520), "description":"下课铃刚响过，操场上还留着孩子们的脚印。"},
-	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(835, 520), "description":"摊位挨着摊位，吆喝声和讨价还价声混在一起。"},
-	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(835, 520), "description":"厂门口停着货车，车间里传来机器运转的声音。"}
-}
-const FOOD_EFFECTS := {
-	"窝头": {"energy":18, "health":2, "memory":"在街边吃了一个热乎窝头"},
-	"鸡蛋饼": {"energy":25, "health":3, "memory":"吃了一张热乎鸡蛋饼"},
-	"白菜炖土豆": {"energy":32, "health":5, "memory":"吃了一碗白菜炖土豆"}
-}
-const DEPARTMENT_GOODS := {"肥皂":0.25, "火柴":0.05, "搪瓷缸":1.20, "暖水瓶":3.50}
-const MARKET_SELL_PRICES := {
-	"白菜":0.12,
-	"玉米面":0.18,
-	"鸡蛋":0.25,
-	"土豆":0.10,
-	"窝头":0.15,
-	"鸡蛋饼":0.35,
-	"白菜炖土豆":0.45
-}
-const COOKING_RECIPES := {
-	"wotou": {"ingredients":{"玉米面":1}, "output":"窝头", "count":2, "energy_cost":5, "memory":"在家蒸了一笼窝头（第%d天）", "result":"玉米面揉好上锅，蒸出两只热乎窝头。屋里渐渐有了粮食的香气。"},
-	"egg_pancake": {"ingredients":{"玉米面":1, "鸡蛋":1}, "output":"鸡蛋饼", "count":1, "energy_cost":6, "memory":"在家做了一张鸡蛋饼（第%d天）", "result":"鸡蛋和玉米面搅匀，摊出一张金黄的鸡蛋饼。"},
-	"cabbage_stew": {"ingredients":{"白菜":1, "土豆":1}, "output":"白菜炖土豆", "count":1, "energy_cost":7, "memory":"在家炖了一锅白菜土豆（第%d天）", "result":"白菜和土豆在锅里慢慢炖软，热气里带着家常饭菜的香味。"}
+	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 1024), "description":"街道两侧连着供销社、邮电所和街坊小院，往北通向学校与机械厂，往南是清河河岸。"},
+	"home": {"name":"居民大院", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(2048, 1450), "description":"院门、天井、厨房和后院连成一片。邻里常在石桌旁歇脚，家常日子就在这里慢慢展开。"},
+	"school": {"name":"清河小学", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(2048, 1450), "description":"校舍、操场、公告栏和教室组成了完整校园，放学后还有孩子在操场上玩耍。"},
+	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(128, 1024), "description":"集市分成蔬菜、粮食、修理和杂货几个摊区，赶集日会更加热闹。"},
+	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(2048, 1450), "description":"厂区有维修车间、仓库、工人通道和露天装卸区，机器声从车间深处传来。"},
+	"riverside": {"name":"清河河岸与郊外", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 128), "description":"河堤、石桥、浅滩和树林连成一片，天气晴朗时可以沿河散步或试着钓鱼。"},
+	"station": {"name":"清河火车站", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(2048, 1500), "description":"站前广场、售票窗口和候车站台见证着小城与外面世界的来往。"},
+	"interior_home": {"name":"主角家室内", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(2048, 1500), "description":"屋里有床铺、煤炉、饭桌和旧木箱，是一天忙碌之后安顿下来的地方。"},
+	"interior_factory": {"name":"机械厂维修车间", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(2048, 1500), "description":"工具台、零件箱和待检修设备摆在车间里，赵师傅常在这里带徒弟。"},
+	"interior_school": {"name":"清河小学教室", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(2048, 1500), "description":"课桌、黑板和讲台保留着孩子们一天学习生活的痕迹。"}
 }
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
-const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头", "zhao":"窝头"}
-const NPC_FAVORITE_GIFT_STORIES := {
-	"wang": {"memory":"王大爷提起了多年前的老棋友", "response":"王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"},
-	"fang": {"memory":"方婶说起了远方工作的孩子", "response":"方婶接过白菜，笑着说：我家孩子在外地工作，平时回不来。我做饭总习惯多做一口，今天有人惦记我，我心里也暖和。"},
-	"xiaoming": {"memory":"小明说想把学校的新画拿给我看", "response":"小明高兴地收下窝头：我今天画了一张画，等放学拿给你看！老师说我画得比上回好多了。"},
-	"laoliu": {"memory":"刘大爷讲起了老集市的热闹", "response":"刘大爷掂了掂玉米面：这东西实在。以前赶大集，天不亮摊位就摆满了，老熟人隔着半条街都能打招呼。"},
-	"girl": {"memory":"小女孩答应下次唱新学的歌", "response":"小女孩接过鸡蛋，眼睛亮了起来：谢谢叔叔！我在学校学了一首新歌，下次唱给你听。"},
-	"postman": {"memory":"邮递员说起了走街串巷的日子", "response":"邮递员把窝头收好：跑一天街巷，最盼的就是一口热乎饭。送信这些年，街坊的名字我都快背下来了。"},
-	"zhao": {"memory":"赵师傅提起了陪他多年的旧工具", "response":"赵师傅接过窝头，指了指墙边的旧工具箱：这套家伙什跟了我二十多年，修过的机器比你见过的还多。干活啊，手艺要紧，做人也得踏实。"}
-}
+const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
+const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
+const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
+var FOOD_EFFECTS: Dictionary = {}
+var DEPARTMENT_GOODS: Dictionary = {}
+var MARKET_SELL_PRICES: Dictionary = {}
+var COOKING_RECIPES: Dictionary = {}
+
 var player: CharacterBody2D
 var background_sprite: Sprite2D
+var world_map_renderer: Node2D
 var foreground_layers: Node2D
 var ambient_layers: Node2D
 var foreground_patches: Array[Dictionary] = []
@@ -114,6 +99,13 @@ var met_npcs: Array = []
 
 func _ready() -> void:
 	var has_save := FileAccess.file_exists(SAVE_PATH)
+	if not GAME_CATALOG.validate():
+		push_error("生活模拟数据加载失败：" + GAME_CATALOG.load_error())
+	else:
+		FOOD_EFFECTS = GAME_CATALOG.food_effects()
+		DEPARTMENT_GOODS = GAME_CATALOG.department_goods()
+		MARKET_SELL_PRICES = GAME_CATALOG.market_sell_prices()
+		COOKING_RECIPES = GAME_CATALOG.cooking_recipes()
 	_build_world()
 	_build_hud()
 	_load_game()
@@ -126,6 +118,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_foreground_animation(delta)
+	_update_weather_origin()
 	elapsed += delta
 	interaction_cooldown = maxf(0.0, interaction_cooldown - delta)
 	if elapsed >= 5.0:
@@ -149,17 +142,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_world() -> void:
 	background_sprite = Sprite2D.new()
-	background_sprite.name = "LocationBackground"
-	background_sprite.texture = load(str(LOCATION_DATA["street"]["texture"]))
-	background_sprite.centered = false
-	background_sprite.position = Vector2.ZERO
-	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var seam_shader := Shader.new()
-	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nuniform bool animate_school_flag = false;\nvoid fragment() {\n vec2 sample_uv = UV;\n if (animate_school_flag && UV.x > 0.505 && UV.x < 0.56 && UV.y > 0.17 && UV.y < 0.31) {\n  float local_x = (UV.x - 0.505) / 0.055;\n  sample_uv.y += sin(TIME * 4.0 - local_x * 5.0) * 0.004 * local_x;\n }\n vec4 base = texture(TEXTURE, sample_uv);\n float seam = 1.0 - smoothstep(0.0, 0.022, abs(UV.x - 0.637));\n float vertical = smoothstep(0.34, 0.42, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, sample_uv - vec2(0.015, 0.0));\n vec4 right_sample = texture(TEXTURE, sample_uv + vec2(0.015, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.68;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
-	var seam_material := ShaderMaterial.new()
-	seam_material.shader = seam_shader
-	background_sprite.material = seam_material
+	background_sprite.name = "LegacyBackgroundDisabled"
+	background_sprite.visible = false
 	add_child(background_sprite)
+	world_map_renderer = WORLD_MAP_RENDERER.new()
+	world_map_renderer.name = "LargeWorldMap"
+	world_map_renderer.z_index = -1
+	add_child(world_map_renderer)
+	if not world_map_renderer.load_map("street"):
+		push_error("清河老街地图加载失败。")
 
 	world_modulate = CanvasModulate.new()
 	world_modulate.name = "WorldLighting"
@@ -178,14 +169,11 @@ func _build_world() -> void:
 	foreground_layers.name = "StreetForeground"
 	foreground_layers.z_index = 40
 	add_child(foreground_layers)
-	_build_street_foreground()
-	_build_market_lanterns()
 	_build_weather_layer()
-	_build_ambient_grass()
 
 	player = PLAYER_SCRIPT.new()
 	player.name = "林建国"
-	player.position = Vector2(835, 478)
+	player.position = Vector2(2048, 1024)
 	actors.add_child(player)
 
 	camera = Camera2D.new()
@@ -199,32 +187,26 @@ func _build_world() -> void:
 	camera.position = Vector2.ZERO
 	camera.make_current()
 
-	# Two northern gates connect the old street to school and factory.
-	_add_collision(Vector2(0, 0), Vector2(600, 205))
-	_add_collision(Vector2(800, 0), Vector2(100, 205))
-	_add_collision(Vector2(1100, 0), Vector2(572, 205))
-	_add_collision(Vector2(330, 190), Vector2(650, 190))
-	_add_collision(Vector2(1080, 185), Vector2(350, 205))
-	_add_collision(Vector2(0, 325), Vector2(300, 185))
-	_add_collision(Vector2(1110, 485), Vector2(520, 170))
-	_add_collision(Vector2(620, 570), Vector2(390, 124))
-	_add_collision(Vector2(0, 620), Vector2(580, 74))
-	# Leave clear passages in both side walls for the home and market exits.
-	_add_collision(Vector2(0, 205), Vector2(18, 145))
-	_add_collision(Vector2(0, 650), Vector2(18, 44))
-	_add_collision(Vector2(1654, 205), Vector2(18, 145))
-	_add_collision(Vector2(1654, 650), Vector2(18, 44))
-	_add_collision(Vector2(0, 680), Vector2(1672, 14))
-	_build_location_collision_groups()
-	_set_active_location_collisions("street")
 
-	_add_npc("王大爷", "王大爷", Vector2(510, 465), Vector2(565, 465), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
-	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
-	_add_npc("小明", "小明", Vector2(1020, 470), Vector2(1080, 470), "res://assets/migration/walk-xiaoming.png", Vector2i(282, 339), 55, 106)
-	_add_npc("刘大爷", "集市摊主", Vector2(1450, 455), Vector2(1500, 455), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
-	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
-	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
-	_add_static_npc("赵师傅", "机械厂师傅", Vector2(900, 520), "res://assets/migration/npc-laoren.png", 62, 108)
+	if not NPC_CATALOG.validate():
+		push_error("NPC 主表加载失败：" + NPC_CATALOG.load_error())
+	else:
+		for resident in NPC_CATALOG.characters():
+			var resident_name := str(resident.get("display_name", ""))
+			var role := str(resident.get("role", ""))
+			var spawn_data: Array = resident.get("spawn_world_px", [0, 0])
+			var target_data: Array = resident.get("initial_target_world_px", spawn_data)
+			var spawn := Vector2(float(spawn_data[0]), float(spawn_data[1]))
+			var target := Vector2(float(target_data[0]), float(target_data[1]))
+			var sprite_path := str(resident.get("sprite_path", ""))
+			var display_width := float(resident.get("display_width_px", 0))
+			var display_height := float(resident.get("display_height_px", 0))
+			if str(resident.get("movement", "")) == "static":
+				_add_static_npc(resident_name, role, spawn, sprite_path, display_width, display_height)
+			else:
+				var cell_data: Array = resident.get("cell_px", [0, 0])
+				var cell := Vector2i(int(cell_data[0]), int(cell_data[1]))
+				_add_npc(resident_name, role, spawn, target, sprite_path, cell, display_width, display_height)
 	_add_market_crowd()
 	_build_bicycle_rigs()
 
@@ -291,8 +273,8 @@ func _build_street_foreground() -> void:
 
 func _add_market_crowd() -> void:
 	var residents := [
-		{"name":"集市顾客·小伙","position":Vector2(60, 500),"sheet":"res://assets/migration/walk-boy.png","cell":Vector2i(207, 270),"height":96.0},
-		{"name":"集市顾客·师傅","position":Vector2(165, 500),"sheet":"res://assets/migration/walk-man.png","cell":Vector2i(369, 402),"height":110.0}
+		{"name":"集市顾客·小伙","position":Vector2(1600, 960),"sheet":"res://assets/migration/walk-boy.png","cell":Vector2i(207, 270),"height":96.0},
+		{"name":"集市顾客·师傅","position":Vector2(1800, 960),"sheet":"res://assets/migration/walk-man.png","cell":Vector2i(369, 402),"height":110.0}
 	]
 	for resident in residents:
 		var body := Node2D.new()
@@ -340,7 +322,7 @@ func _build_bicycle_rigs() -> void:
 	var rig := Node2D.new()
 	rig.name = "CyclingResident_Market"
 	# Keep the animated bicycle in the open lower lane, away from the cyclist already painted into the market backdrop.
-	rig.position = Vector2(1450, 485)
+	rig.position = Vector2(2400, 960)
 	rig.z_index = 4
 	var wheels: Array[Node2D] = []
 	for wheel_x in [-45.0, 45.0]:
@@ -451,6 +433,16 @@ func _update_foreground_animation(delta: float) -> void:
 			sprite.position = item.base_position + Vector2(0, 1.3 * breathe)
 			sprite.scale = Vector2(item.base_scale.x, item.base_scale.y * (1.0 + 0.014 * breathe))
 
+func _update_weather_origin() -> void:
+	if player == null:
+		return
+	if rain_particles != null:
+		rain_particles.position = player.position + Vector2(0, -380)
+		rain_particles.emission_rect_extents = Vector2(650, 18)
+	if snow_particles != null:
+		snow_particles.position = player.position + Vector2(0, -350)
+		snow_particles.emission_rect_extents = Vector2(650, 18)
+
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
 	weather_layer.name = "WeatherLayer"
@@ -462,13 +454,13 @@ func _build_weather_layer() -> void:
 		rain_image.set_pixel(0, y, Color(0.55, 0.72, 0.92, 0.9))
 	rain_particles = CPUParticles2D.new()
 	rain_particles.name = "SpringRain"
-	rain_particles.position = Vector2(836, -8)
+	rain_particles.position = Vector2(2048, -8)
 	rain_particles.texture = ImageTexture.create_from_image(rain_image)
 	rain_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	rain_particles.emission_rect_extents = Vector2(835, 18)
-	rain_particles.amount = 48
-	rain_particles.lifetime = 2.4
+	rain_particles.emission_rect_extents = Vector2(2048, 18)
+	rain_particles.amount = 88
+	rain_particles.lifetime = 2.8
 	rain_particles.direction = Vector2(0, 1)
 	rain_particles.spread = 5.0
 	rain_particles.gravity = Vector2(0, 0)
@@ -486,18 +478,18 @@ func _build_weather_layer() -> void:
 		snow_image.set_pixel(point.x, point.y, Color(0.95, 0.97, 1.0, 1.0))
 	snow_particles = CPUParticles2D.new()
 	snow_particles.name = "WinterSnow"
-	snow_particles.position = Vector2(836, -8)
+	snow_particles.position = Vector2(2048, -8)
 	snow_particles.texture = ImageTexture.create_from_image(snow_image)
 	snow_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	snow_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow_particles.emission_rect_extents = Vector2(835, 18)
-	snow_particles.amount = 24
-	snow_particles.lifetime = 5.0
+	snow_particles.emission_rect_extents = Vector2(2048, 18)
+	snow_particles.amount = 54
+	snow_particles.lifetime = 16.0
 	snow_particles.direction = Vector2(0, 1)
 	snow_particles.spread = 18.0
 	snow_particles.gravity = Vector2(0, 10)
-	snow_particles.initial_velocity_min = 14.0
-	snow_particles.initial_velocity_max = 25.0
+	snow_particles.initial_velocity_min = 20.0
+	snow_particles.initial_velocity_max = 32.0
 	snow_particles.angular_velocity_min = -24.0
 	snow_particles.angular_velocity_max = 24.0
 	snow_particles.scale_amount_min = 0.8
@@ -580,25 +572,31 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	if not LOCATION_DATA.has(location_key):
 		return
 	current_location = location_key
-	if weather_layer != null:
-		weather_layer.visible = true
-	if foreground_layers != null:
-		foreground_layers.visible = location_key == "street"
-	if market_lantern_layer != null:
-		market_lantern_layer.visible = location_key == "market"
-	for grass_item in grass_patches:
-		grass_item.node.visible = str(grass_item.location) == location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
-	background_sprite.texture = load(str(location.texture))
-	if background_sprite.material is ShaderMaterial:
-		background_sprite.material.set_shader_parameter("soften_street_patch", location_key == "street")
-		background_sprite.material.set_shader_parameter("animate_school_flag", location_key == "school")
-	foreground_layers.visible = location_key == "street"
-	if minimap != null:
-		minimap.texture = background_sprite.texture
+	if world_map_renderer != null and not world_map_renderer.load_map(location_key):
+		push_error("地图切换失败：" + location_key)
+		return
+	if world_map_renderer != null:
+		var bounds: Rect2 = world_map_renderer.map_bounds()
+		camera.limit_left = int(bounds.position.x)
+		camera.limit_top = int(bounds.position.y)
+		camera.limit_right = int(bounds.end.x)
+		camera.limit_bottom = int(bounds.end.y)
+	if background_sprite != null:
+		background_sprite.visible = false
+	if foreground_layers != null:
+		foreground_layers.visible = false
+	if market_lantern_layer != null:
+		market_lantern_layer.visible = false
+	if weather_layer != null:
+		weather_layer.visible = not location_key.begins_with("interior_")
+	for grass_item in grass_patches:
+		grass_item.node.visible = false
+	if minimap != null and world_map_renderer != null:
+		minimap.texture = world_map_renderer.minimap_texture
 	if set_spawn:
 		player.position = location.spawn
-	_set_active_location_collisions(location_key)
+		player.velocity = Vector2.ZERO
 	_refresh_npc_schedules(true)
 
 func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, sheet_path: String, cell: Vector2i, width: float, height: float) -> void:
@@ -743,19 +741,39 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
-		var should_be_visible := str(state.get("location", "street")) == current_location and bool(state.get("present", true))
-		if force or str(item.get("activity", "")) != str(state.activity) or body.visible != should_be_visible:
-			if body.visible != should_be_visible:
-				body.visible = should_be_visible
+		var state_location := str(state.get("location", "street"))
+		var should_be_visible := state_location == current_location and bool(state.get("present", true))
+		var became_visible := body.visible != should_be_visible
+		var previous_target: Vector2 = item.get("target", state.target)
+		var target_changed := not previous_target.is_equal_approx(state.target)
+		var activity_changed := str(item.get("activity", "")) != str(state.activity)
+		var location_changed := str(item.get("location", "")) != state_location
+		if not (force or activity_changed or location_changed or target_changed or became_visible):
+			continue
+		if became_visible:
+			body.visible = should_be_visible
+			body.collision_layer = 2 if should_be_visible else 0
+			body.collision_mask = 1 if should_be_visible else 0
+			body.velocity = Vector2.ZERO
+			if should_be_visible:
 				body.position = state.target
-				body.collision_layer = 2 if should_be_visible else 0
-				body.collision_mask = 1 if should_be_visible else 0
-			npc_data[index]["target"] = state.target
-			npc_data[index]["activity"] = state.activity
-			var activity_label: Label = item.activity_label
-			activity_label.text = str(state.activity)
-			item.activity_label = activity_label
-			npc_data[index] = item
+			item["path"] = PackedVector2Array()
+			item["path_index"] = 0
+		elif not should_be_visible:
+			item["path"] = PackedVector2Array()
+			item["path_index"] = 0
+		elif force or target_changed or location_changed:
+			var route: PackedVector2Array = world_map_renderer.path_between(body.position, state.target) if world_map_renderer != null else PackedVector2Array()
+			item["path"] = route
+			item["path_index"] = 1 if route.size() > 1 else 0
+		item["target"] = state.target
+		item["activity"] = state.activity
+		item["pose"] = str(state.get("pose", "idle"))
+		item["location"] = state_location
+		var activity_label: Label = item.activity_label
+		activity_label.text = str(state.activity)
+		item.activity_label = activity_label
+		npc_data[index] = item
 
 func _update_npc_walk(_delta: float) -> void:
 	# Show only the closest resident's activity caption; stacked labels obscure faces and scenery.
@@ -764,14 +782,24 @@ func _update_npc_walk(_delta: float) -> void:
 	for index in range(npc_data.size()):
 		var candidate: CharacterBody2D = npc_data[index].node
 		var candidate_distance := player.position.distance_to(candidate.position)
-		if candidate_distance < nearest_label_distance:
+		if candidate.visible and candidate_distance < nearest_label_distance:
 			nearest_label_distance = candidate_distance
 			nearest_label_index = index
 	for index in range(npc_data.size()):
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var target: Vector2 = item.target
-		var direction := target - body.position
+		var route: PackedVector2Array = item.get("path", PackedVector2Array())
+		var route_index := int(item.get("path_index", 0))
+		var direction := Vector2.ZERO
+		if route_index < route.size():
+			var waypoint: Vector2 = route[route_index]
+			while route_index < route.size() - 1 and body.position.distance_to(waypoint) < 12.0:
+				route_index += 1
+				waypoint = route[route_index]
+			item["path_index"] = route_index
+			npc_data[index]["path_index"] = route_index
+			direction = waypoint - body.position
 		var activity_label: Label = item.activity_label
 		activity_label.visible = index == nearest_label_index
 		var sprite_node: Node2D = body.get_node("Sprite")
@@ -782,32 +810,50 @@ func _update_npc_walk(_delta: float) -> void:
 		base_scale *= school_child_scale
 		var action_prop: Node2D = item.get("action_prop")
 		var activity := str(item.get("activity", ""))
+		var pose := str(item.get("pose", "idle"))
 		if action_prop != null:
-			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or (body.name == "刘大爷" and activity.contains("摆摊")) )
+			var stationary := direction.length() < 8.0
+			match action_prop.name:
+				"Newspaper":
+					action_prop.visible = stationary and (activity.contains("看报") or pose == "reading")
+				"VendorCall":
+					action_prop.visible = stationary and (activity.contains("摆摊") or pose == "selling")
+				"ToolPose":
+					action_prop.visible = stationary and pose in ["working", "repairing", "teaching"]
+				"HouseworkPose":
+					action_prop.visible = stationary and pose in ["housework", "cooking"]
+				"SchoolBook":
+					action_prop.visible = stationary and pose in ["studying", "reading"]
 			if action_prop.name == "Newspaper" and action_prop.visible:
 				action_prop.rotation = sin(world_animation_time * 3.8) * 0.10
 			elif action_prop.name == "VendorCall" and action_prop.visible:
 				action_prop.scale = Vector2.ONE * (1.0 + 0.05 * absf(sin(world_animation_time * 5.0)))
 		if direction.length() < 8.0:
-			if sprite_node is AnimatedSprite2D:
-				sprite_node.play("idle_down")
+			var posture_rotation := 0.0
+			if pose in ["working", "repairing", "teaching"]:
+				posture_rotation = sin(world_animation_time * 2.8 + float(item.phase)) * 0.045 - 0.035
+			elif pose == "cooking" or pose == "housework":
+				posture_rotation = sin(world_animation_time * 3.6 + float(item.phase)) * 0.035
+			elif pose == "eating":
+				posture_rotation = sin(world_animation_time * 2.0 + float(item.phase)) * 0.02
+			sprite_node.rotation = posture_rotation
 			var breathe := (sin(world_animation_time * TAU / 3.1 + float(item.phase)) + 1.0) * 0.5
 			var breath_strength := 0.010 if body.name == "赵师傅" else 0.014
 			sprite_node.position = base_position + Vector2(0, 1.2 * breathe)
 			sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + breath_strength * breathe))
 			body.velocity = Vector2.ZERO
 			if sprite_node is AnimatedSprite2D:
-				var idle_animation := "idle_down"
-				if sprite_node.animation != idle_animation:
-					sprite_node.animation = idle_animation
+				if sprite_node.animation != "idle_down":
+					sprite_node.animation = "idle_down"
 				sprite_node.frame = 0
 				sprite_node.stop()
 			npc_data[index]["stride_distance"] = 0.0
 			continue
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
+		sprite_node.rotation = 0.0
 		direction = direction.normalized()
-		body.velocity = direction * 24.0
+		body.velocity = direction * 48.0
 		var position_before := body.position
 		body.move_and_slide()
 		if sprite_node is AnimatedSprite2D:
@@ -825,7 +871,6 @@ func _update_npc_walk(_delta: float) -> void:
 				npc_data[index]["stride_distance"] = stride_distance
 				sprite_node.frame = STRIDE_SYNC.frame_index(stride_distance, sprite_node.sprite_frames.get_frame_count(walk_animation))
 			sprite_node.pause()
-
 
 func _build_ambient_grass() -> void:
 	var placements := {
@@ -880,48 +925,63 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 		callout.add_child(words)
 		callout.visible = false
 		return callout
+	if npc_name == "赵师傅":
+		var tool := Node2D.new()
+		tool.name = "ToolPose"
+		tool.position = Vector2(18, -48)
+		var handle := Polygon2D.new()
+		handle.color = Color("#8c6746")
+		handle.polygon = PackedVector2Array([Vector2(-2, 8), Vector2(2, 8), Vector2(8, -18), Vector2(4, -20)])
+		tool.add_child(handle)
+		var head := Polygon2D.new()
+		head.color = Color("#8d9897")
+		head.polygon = PackedVector2Array([Vector2(0, -21), Vector2(14, -21), Vector2(14, -16), Vector2(0, -16)])
+		tool.add_child(head)
+		tool.visible = false
+		return tool
+	if npc_name == "方婶":
+		var broom := Node2D.new()
+		broom.name = "HouseworkPose"
+		broom.position = Vector2(18, -44)
+		var shaft := Polygon2D.new()
+		shaft.color = Color("#79583d")
+		shaft.polygon = PackedVector2Array([Vector2(-2, 10), Vector2(2, 10), Vector2(9, -24), Vector2(5, -24)])
+		broom.add_child(shaft)
+		var bristles := Polygon2D.new()
+		bristles.color = Color("#c2a36c")
+		bristles.polygon = PackedVector2Array([Vector2(4, -27), Vector2(16, -25), Vector2(12, -17), Vector2(2, -18)])
+		broom.add_child(bristles)
+		broom.visible = false
+		return broom
+	if npc_name == "小明":
+		var book := Node2D.new()
+		book.name = "SchoolBook"
+		book.position = Vector2(15, -42)
+		var cover := Polygon2D.new()
+		cover.color = Color("#8d4b3e")
+		cover.polygon = PackedVector2Array([Vector2(-9, -8), Vector2(5, -8), Vector2(5, 9), Vector2(-9, 9)])
+		book.add_child(cover)
+		var pages := Polygon2D.new()
+		pages.color = Color("#e6d9bd")
+		pages.polygon = PackedVector2Array([Vector2(-6, -6), Vector2(3, -6), Vector2(3, 7), Vector2(-6, 7)])
+		book.add_child(pages)
+		book.visible = false
+		return book
 	return null
 
 func _update_map_transitions(delta: float) -> void:
 	transition_cooldown = maxf(0.0, transition_cooldown - delta)
-	if transition_cooldown > 0.0 or dialogue_panel.visible or (player.velocity.length() < 8.0 and route_destination.is_empty()):
+	if transition_cooldown > 0.0 or dialogue_panel.visible or world_map_renderer == null:
 		return
-	var next_location := ""
-	var spawn := Vector2.ZERO
-	var x := player.position.x
-	var y := player.position.y
-	match current_location:
-		"street":
-			if x <= 28.0 and y >= 350.0 and y <= 650.0:
-				next_location = "home"
-				spawn = Vector2(835, 640)
-			elif x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
-				next_location = "market"
-				spawn = Vector2(835, 520)
-			elif y <= 28.0 and x >= 600.0 and x <= 800.0:
-				next_location = "school"
-				spawn = Vector2(835, 640)
-			elif y <= 28.0 and x >= 900.0 and x <= 1100.0:
-				next_location = "factory"
-				spawn = Vector2(835, 640)
-		"home":
-			if y <= 220.0 and x >= 600.0 and x <= 1100.0:
-				next_location = "street"
-				spawn = Vector2(80, 500)
-		"school":
-			if y <= 235.0 and x >= 620.0 and x <= 1050.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-		"market":
-			if x <= 430.0 and y >= 350.0 and y <= 650.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-		"factory":
-			if y <= 295.0 and x >= 400.0 and x <= 1300.0:
-				next_location = "street"
-				spawn = Vector2(1000, 450)
-	if not next_location.is_empty():
-		_change_location_at_edge(next_location, spawn)
+	var exit_data: Dictionary = world_map_renderer.exit_at(player.position)
+	if exit_data.is_empty():
+		return
+	var target_location := str(exit_data.get("target", ""))
+	var spawn_data: Array = exit_data.get("spawn", [])
+	if not LOCATION_DATA.has(target_location) or spawn_data.size() != 2:
+		return
+	var spawn := Vector2(float(spawn_data[0]), float(spawn_data[1]))
+	_change_location_at_edge(target_location, spawn)
 
 func _change_location_at_edge(next_location: String, spawn: Vector2) -> void:
 	if not LOCATION_DATA.has(next_location):
@@ -997,7 +1057,7 @@ func _build_hud() -> void:
 	top_right.add_child(clock_label)
 
 	minimap = TextureRect.new()
-	minimap.texture = load("res://assets/migration/reference-scene-live.jpg")
+	minimap.texture = world_map_renderer.minimap_texture if world_map_renderer != null else null
 	minimap.anchor_left = 1
 	minimap.anchor_right = 1
 	minimap.offset_left = -205
@@ -1130,25 +1190,56 @@ func _on_joystick_changed(value: Vector2) -> void:
 func _interact() -> void:
 	if interaction_cooldown > 0.0 or dialogue_panel.visible or (map_panel != null and is_instance_valid(map_panel)):
 		return
-	if current_location == "street":
-		if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
-			_buy_from_supply_coop()
-			return
-		if player.position.distance_to(Vector2(1180, 390)) < 125.0 and _is_facing_target(Vector2(1180, 390)):
-			_enter_department_store()
-			return
-		var building_target := _building_entry_near_player()
-		if not building_target.is_empty():
-			_travel_to_location(building_target)
+	if world_map_renderer != null:
+		var map_target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+		if not map_target.is_empty():
+			_handle_map_interactable(map_target)
 			return
 	var nearest := _find_nearest_visible_npc()
 	if not nearest.is_empty():
 		_talk_to_npc(nearest)
 		return
-	if current_location != "street":
-		_interact_location()
-		return
-	_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
+	_interact_location()
+
+func _handle_map_interactable(target: Dictionary) -> void:
+	var kind := str(target.get("kind", ""))
+	var target_id := str(target.get("id", ""))
+	var target_name := str(target.get("name", "附近"))
+	match kind:
+		"shop":
+			if target_id == "coop":
+				_buy_from_supply_coop()
+			else:
+				_enter_department_store()
+		"stall":
+			if target_id == "vegetable" or target_id == "grain":
+				_buy_from_supply_coop()
+			else:
+				_show_dialogue(target_name, "摊主正在整理货物。你可以先看看摊上的东西，和摊主聊聊今天的行情。")
+		"door":
+			_travel_to_location(str(target.get("target", "")))
+		"board":
+			_show_dialogue(target_name, "公告栏上贴着街道通知、招工消息和邻里互助的小纸条。你停下脚步，仔细看了看。")
+		"work":
+			if current_location == "factory" or current_location == "interior_factory":
+				if not zhao_repair_learned:
+					_start_repair_puzzle()
+				else:
+					_do_factory_work()
+			else:
+				_show_dialogue(target_name, "这里暂时没有安排新的工作。")
+		"bed":
+			_rest_for_hour()
+		"stove":
+			_cook_wotou()
+		"storage":
+			_show_bag()
+		"fishing":
+			_show_dialogue(target_name, "河面映着天光，水草随着水流轻轻摆动。你把鱼竿拿在手里，准备找个安静的位置试试。")
+		"counter":
+			_show_dialogue(target_name, "售票员正在窗口后整理车票。")
+		_:
+			_show_dialogue(target_name, "%s就在眼前。你停下来看看周围，记住了这个地方。" % target_name)
 
 func _enter_department_store() -> void:
 	_show_dialogue("百货商店", "你推开玻璃门走进百货商店。柜台里摆着肥皂、火柴、搪瓷缸和暖水瓶，售货员招呼你慢慢挑。")
@@ -1175,16 +1266,10 @@ func _buy_department_good(item_name: String) -> void:
 	_enter_department_store()
 
 func _building_entry_near_player() -> String:
-	var p := player.position
-	if p.x < 90.0 and p.y >= 350.0 and p.y <= 650.0:
-		return "home"
-	if p.x > WORLD_SIZE.x - 90.0 and p.y >= 350.0 and p.y <= 650.0:
-		return "market"
-	if p.y < 105.0 and p.x >= 600.0 and p.x <= 800.0:
-		return "school"
-	if p.y < 105.0 and p.x >= 900.0 and p.x <= 1100.0:
-		return "factory"
-	return ""
+	if world_map_renderer == null:
+		return ""
+	var target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+	return str(target.get("target", "")) if str(target.get("kind", "")) == "door" else ""
 
 func _find_nearest_visible_npc() -> Dictionary:
 	var nearest: Dictionary = {}
@@ -1343,7 +1428,8 @@ func _give_item_to_neighbor(npc_key: String, npc_name: String, item_name: String
 	if int(relation.get("last_gift_day", 0)) == day:
 		return
 	bag[item_name] = int(bag[item_name]) - 1
-	var is_favorite := str(NPC_GIFT_PREFERENCES.get(npc_key, "")) == item_name
+	var gift_profile: Dictionary = NPC_CATALOG.gift_profile_for_id(npc_key)
+	var is_favorite := str(gift_profile.get("favorite_item", "")) == item_name
 	var familiarity_gain := 3 if is_favorite else 1
 	var trust_gain := 3 if is_favorite else 1
 	var closeness_gain := 4 if is_favorite else 1
@@ -1359,11 +1445,10 @@ func _give_item_to_neighbor(npc_key: String, npc_name: String, item_name: String
 		memories.append(memory_text)
 	var response := "你把%s递过去，对方接在手里，笑着说：这份心意我记下了。" % item_name
 	if is_favorite:
-		var personal_story: Dictionary = NPC_FAVORITE_GIFT_STORIES.get(npc_key, {})
-		var story_memory := str(personal_story.get("memory", ""))
+		var story_memory := str(gift_profile.get("memory", ""))
 		if not story_memory.is_empty() and not memories.has(story_memory):
 			memories.append(story_memory)
-			response = str(personal_story.get("response", "你送的正合对方心意。"))
+			response = str(gift_profile.get("response", "你送的正合对方心意。"))
 		else:
 			response = "你送的正合对方心意。%s高兴地收下了%s，还特意向你道了谢。" % [npc_name, item_name]
 	_show_dialogue(npc_name, response)
@@ -1447,6 +1532,11 @@ func _update_interaction_hint() -> void:
 	if dialogue_panel != null and dialogue_panel.visible:
 		interaction_hint.text = ""
 		return
+	if world_map_renderer != null:
+		var map_target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+		if not map_target.is_empty():
+			interaction_hint.text = "靠近%s · 点击互动" % str(map_target.get("name", "目标"))
+			return
 	if current_location != "street":
 		var nearby_name := ""
 		var nearby_activity := ""
@@ -1545,9 +1635,10 @@ func _show_shop(message: String) -> void:
 	_add_shop_action("窝头", 0.10)
 
 func _advance_time(minutes_to_add: int) -> void:
-	minutes += minutes_to_add
-	while minutes >= 24 * 60:
-		minutes = 6 * 60 + (minutes - 24 * 60)
+	var clock_result: Dictionary = WORLD_CLOCK.advance(minutes, minutes_to_add)
+	minutes = int(clock_result.minutes)
+	var elapsed_days := int(clock_result.days_elapsed)
+	for _day_index in range(elapsed_days):
 		day += 1
 		_advance_calendar_date()
 		_update_weather()
@@ -1608,7 +1699,7 @@ func _show_travel_menu() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	canvas.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "选择目的地后，建国会沿着街巷步行前往；途中仍可用摇杆改变方向。"
+	subtitle.text = "选择区域可快速前往；也可以直接沿着地图出口步行进入相邻区域。"
 	subtitle.position = Vector2(28, 52)
 	subtitle.size = Vector2(850, 30)
 	subtitle.add_theme_font_size_override("font_size", 16)
@@ -1621,8 +1712,10 @@ func _show_travel_menu() -> void:
 		{"key":"home","name":"居民大院","icon":"▣","pos":Vector2(135,235)},
 		{"key":"street","name":"清河老街","icon":"◎","pos":Vector2(425,235)},
 		{"key":"market","name":"清河集市","icon":"▧","pos":Vector2(715,235)},
-		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(425,90)},
-		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(425,380)}
+		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(135,90)},
+		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(715,90)},
+		{"key":"riverside","name":"清河河岸","icon":"≈","pos":Vector2(135,380)},
+		{"key":"station","name":"清河火车站","icon":"▤","pos":Vector2(715,380)}
 	]
 	for place in places:
 		var key := str(place.key)
@@ -1671,33 +1764,8 @@ func _travel_to_location(location_key: String) -> void:
 		map_panel.queue_free()
 		map_panel = null
 	route_destination = location_key
-	var route: Array[Vector2] = []
-	if current_location == "street":
-		match location_key:
-			"home":
-				route = [Vector2(1030, 450), Vector2(350, 450), Vector2(315, 550), Vector2(10, 550)]
-			"market":
-				route = [Vector2(1030, 450), Vector2(1435, 450), Vector2(1662, 450)]
-			"school":
-				route = [Vector2(1030, 450), Vector2(315, 450), Vector2(315, 170), Vector2(700, 170), Vector2(700, 10)]
-			"factory":
-				route = [Vector2(1030, 450), Vector2(1030, 170), Vector2(1000, 10)]
-	else:
-		match current_location:
-			"home":
-				route = [Vector2(835, 300), Vector2(835, 210)]
-			"school":
-				route = [Vector2(835, 330), Vector2(835, 220)]
-			"market":
-				route = [Vector2(560, 500), Vector2(420, 500)]
-			"factory":
-				route = [Vector2(835, 390), Vector2(835, 280)]
-	if route.is_empty():
-		return
-	player.follow_route(route)
-	dialogue_panel.visible = false
-	interaction_hint.text = "沿街巷步行前往%s · 摇杆可随时接管" % str(LOCATION_DATA[location_key].name)
-	_update_hud()
+	var destination: Dictionary = LOCATION_DATA[location_key]
+	_change_location_at_edge(location_key, destination.spawn)
 
 func _update_dialogue_action_icons() -> void:
 	if dialogue_actions == null or not dialogue_panel.visible:
@@ -2076,7 +2144,12 @@ func _load_game() -> void:
 	cash = float(cfg.get_value("player", "cash", cash))
 	health = int(cfg.get_value("player", "health", health))
 	energy = int(cfg.get_value("player", "energy", energy))
-	player.position = cfg.get_value("player", "position", player.position)
+	var saved_position: Variant = cfg.get_value("player", "position", player.position)
+	if saved_position is Vector2:
+		# One-time migration from the former 1672x694 prototype coordinate space.
+		if saved_position.x <= 1672.0 and saved_position.y <= 694.0:
+			saved_position *= 2.5
+		player.position = saved_position
 	bag = cfg.get_value("player", "bag", bag)
 	shop_stock = cfg.get_value("shop", "stock", shop_stock)
 	var saved_memories: Array = cfg.get_value("story", "memories", memories)

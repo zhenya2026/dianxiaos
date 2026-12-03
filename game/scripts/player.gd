@@ -31,8 +31,8 @@ func _ready() -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.name = "Character"
 	sprite.position = Vector2(0, -55)
-	sprite.scale = Vector2(0.25, 0.25)
-	sprite.sprite_frames = _make_frames(load("res://assets/migration/walk-player.png"), Vector2i(376, 444))
+	sprite.scale = Vector2.ONE
+	sprite.sprite_frames = _make_frames(load("res://assets/characters/player.svg"), Vector2i(64, 96))
 	add_child(sprite)
 	sprite.play("idle_down")
 

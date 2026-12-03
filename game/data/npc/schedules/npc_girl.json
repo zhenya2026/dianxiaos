@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "npc_id": "girl",
+  "display_name": "小女孩",
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "variant_id": "default",
+  "segments": [
+    {
+      "from_minute": 0,
+      "to_minute": 360,
+      "map_id": "home",
+      "target_world_px": [
+        2625,
+        1300
+      ],
+      "activity_key": "npc.activity.home_rest",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 360,
+      "to_minute": 480,
+      "map_id": "street",
+      "target_world_px": [
+        2250,
+        1250
+      ],
+      "activity_key": "npc.activity.walk_to_school",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 480,
+      "to_minute": 720,
+      "map_id": "school",
+      "target_world_px": [
+        2325,
+        1300
+      ],
+      "activity_key": "npc.activity.class_morning",
+      "pose": "studying",
+      "facing": "down"
+    },
+    {
+      "from_minute": 720,
+      "to_minute": 840,
+      "map_id": "home",
+      "target_world_px": [
+        2625,
+        1300
+      ],
+      "activity_key": "npc.activity.home_meal",
+      "pose": "eating",
+      "facing": "down"
+    },
+    {
+      "from_minute": 840,
+      "to_minute": 1020,
+      "map_id": "school",
+      "target_world_px": [
+        2325,
+        1300
+      ],
+      "activity_key": "npc.activity.class_afternoon",
+      "pose": "studying",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1020,
+      "to_minute": 1200,
+      "map_id": "street",
+      "target_world_px": [
+        2125,
+        1200
+      ],
+      "activity_key": "npc.activity.play_at_street",
+      "pose": "playing",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1200,
+      "to_minute": 1440,
+      "map_id": "home",
+      "target_world_px": [
+        2625,
+        1300
+      ],
+      "activity_key": "npc.activity.return_home",
+      "pose": "idle",
+      "facing": "down"
+    }
+  ]
+}

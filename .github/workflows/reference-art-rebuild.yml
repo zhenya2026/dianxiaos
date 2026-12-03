@@ -1,8 +1,9 @@
 name: Reference Art Rebuild - Validate and Build Android
+# Re-run validation after moving NPC and economy catalogs into JSON data.
 
 on:
   push:
-    branches: [reference-art-rebuild]
+    branches: [reference-art-rebuild, godot-4.7.2-upgrade]
     paths:
       - "game/**"
       - ".github/workflows/reference-art-rebuild.yml"
@@ -19,16 +20,16 @@ jobs:
         with:
           lfs: true
 
-      - name: Install Godot 4.3 and Android export templates
+      - name: Install Godot 4.7.2 and Android export templates
         run: |
           set -euo pipefail
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -O /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
-          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          sudo install -m 0755 /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
           unzip -q /tmp/templates.tpz -d /tmp/templates
-          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
           godot --version
 
       - name: Extract supplied character and scene art
@@ -121,7 +122,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(grep -c '_add_npc(' game/scripts/main.gd)" -ge 7
+          grep -q 'NPC_CATALOG' game/scripts/main.gd
+          grep -q 'func _add_npc' game/scripts/main.gd
+          grep -q 'func _add_static_npc' game/scripts/main.gd
+          test -s game/scripts/npc_catalog.gd
+          test -s game/data/npc/characters.json
+          grep -q '"id": "zhao"' game/data/npc/characters.json
           grep -q 'func _update_interaction_hint' game/scripts/main.gd
           grep -q 'func _show_relationships' game/scripts/main.gd
           grep -q 'cfg.set_value("story", "relationships", relationships)' game/scripts/main.gd
@@ -130,8 +136,23 @@ jobs:
           grep -q 'func _purchase_shop_item' game/scripts/main.gd
           grep -q 'func _eat_wotou' game/scripts/main.gd
           grep -q 'func _give_item_to_neighbor' game/scripts/main.gd
-          grep -q 'NPC_GIFT_PREFERENCES' game/scripts/main.gd
-          grep -q 'NPC_FAVORITE_GIFT_STORIES' game/scripts/main.gd
+          grep -q 'gift_profile_for_id' game/scripts/npc_catalog.gd
+          grep -q '"favorite_item"' game/data/npc/characters.json
+          grep -q 'GAME_CATALOG' game/scripts/main.gd
+          grep -q 'CATALOG_PATH' game/scripts/game_catalog.gd
+          test -s game/data/economy/catalog.json
+          test -s game/assets/world/qinghe_tileset.svg
+          test -s game/assets/characters/player.svg
+          test "$(find game/assets/characters -maxdepth 1 -name '*.svg' | wc -l)" -eq 8
+          grep -q 'assets/characters/player.svg' game/scripts/player.gd
+          test -s game/data/maps/index.json
+          test "$(find game/data/maps -maxdepth 1 -name '*.json' | wc -l)" -eq 11
+          grep -q 'WORLD_MAP_RENDERER' game/scripts/main.gd
+          grep -q '4096.0, 1792.0' game/scripts/main.gd
+          grep -q 'AStarGrid2D' game/scripts/world_map_renderer.gd
+          grep -q 'path_between' game/scripts/main.gd
+          grep -q 'water_shader' game/scripts/world_map_renderer.gd
+          grep -q '_add_chimney_smoke' game/scripts/world_map_renderer.gd
           grep -q 'func _refresh_npc_schedules' game/scripts/main.gd
           grep -q 'func _refresh_story_stage' game/scripts/main.gd
           grep -q 'func _rest_for_hour' game/scripts/main.gd
@@ -159,8 +180,9 @@ jobs:
           grep -q 'func _build_street_foreground' game/scripts/main.gd
           grep -q 'func _update_foreground_animation' game/scripts/main.gd
           grep -q 'HutongFallingLeaves' game/scripts/main.gd
-          grep -q '赵师傅' game/scripts/main.gd
-          grep -q '_location_for_activity' game/scripts/npc_schedule.gd
+          grep -q 'INDEX_PATH' game/scripts/npc_schedule.gd
+          test -s game/data/npc/schedules/index.json
+          test "$(find game/data/npc/schedules -maxdepth 1 -name 'npc_*.json' | wc -l)" -eq 7
           grep -q 'LOCATION_DATA' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
           grep -q '1982年·清河' game/scripts/main.gd
@@ -197,6 +219,24 @@ jobs:
           timeout 60s godot --headless --path game --script res://tests/test_rebuild_runtime.gd 2>&1 | tee build/audit/rebuild-runtime-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
           grep -q "Rebuild runtime interaction and save tests passed." build/audit/rebuild-runtime-tests.log
+          godot --headless --path game --script res://tests/test_npc_schedule_data.gd 2>&1 | tee build/audit/npc-schedule-data-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-schedule-data-tests.log
+          grep -q "Data-driven NPC schedule tests passed." build/audit/npc-schedule-data-tests.log
+          godot --headless --path game --script res://tests/test_npc_catalog.gd 2>&1 | tee build/audit/npc-catalog-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-catalog-tests.log
+          grep -q "Data-driven NPC catalog tests passed." build/audit/npc-catalog-tests.log
+          godot --headless --path game --script res://tests/test_game_catalog.gd 2>&1 | tee build/audit/game-catalog-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/game-catalog-tests.log
+          grep -q "Data-driven gameplay catalog tests passed." build/audit/game-catalog-tests.log
+          godot --headless --path game --script res://tests/test_farming_system.gd 2>&1 | tee build/audit/farming-system-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/farming-system-tests.log
+          grep -q "Qinghe farming system tests passed." build/audit/farming-system-tests.log
+          test -s game/data/farming/crops.json
+          grep -q 'func advance_day' game/scripts/farming_system.gd
+          grep -q 'func harvest' game/scripts/farming_system.gd
+          godot --headless --path game --script res://tests/test_world_maps.gd 2>&1 | tee build/audit/world-map-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-map-tests.log
+          grep -q "Qinghe large-map data and renderer tests passed." build/audit/world-map-tests.log
 
       - name: Capture real game screenshots
         continue-on-error: true

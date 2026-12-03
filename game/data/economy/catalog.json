@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "coordinate_space": "named_items",
+  "food_effects": {
+    "窝头": {
+      "energy": 18,
+      "health": 2,
+      "memory": "在街边吃了一个热乎窝头"
+    },
+    "鸡蛋饼": {
+      "energy": 25,
+      "health": 3,
+      "memory": "吃了一张热乎鸡蛋饼"
+    },
+    "白菜炖土豆": {
+      "energy": 32,
+      "health": 5,
+      "memory": "吃了一碗白菜炖土豆"
+    }
+  },
+  "department_goods": {
+    "肥皂": 0.25,
+    "火柴": 0.05,
+    "搪瓷缸": 1.2,
+    "暖水瓶": 3.5
+  },
+  "market_sell_prices": {
+    "白菜": 0.12,
+    "玉米面": 0.18,
+    "鸡蛋": 0.25,
+    "土豆": 0.1,
+    "窝头": 0.15,
+    "鸡蛋饼": 0.35,
+    "白菜炖土豆": 0.45
+  },
+  "cooking_recipes": {
+    "wotou": {
+      "ingredients": {
+        "玉米面": 1
+      },
+      "output": "窝头",
+      "count": 2,
+      "energy_cost": 5,
+      "memory": "在家蒸了一笼窝头（第%d天）",
+      "result": "玉米面揉好上锅，蒸出两只热乎窝头。屋里渐渐有了粮食的香气。"
+    },
+    "egg_pancake": {
+      "ingredients": {
+        "玉米面": 1,
+        "鸡蛋": 1
+      },
+      "output": "鸡蛋饼",
+      "count": 1,
+      "energy_cost": 6,
+      "memory": "在家做了一张鸡蛋饼（第%d天）",
+      "result": "鸡蛋和玉米面搅匀，摊出一张金黄的鸡蛋饼。"
+    },
+    "cabbage_stew": {
+      "ingredients": {
+        "白菜": 1,
+        "土豆": 1
+      },
+      "output": "白菜炖土豆",
+      "count": 1,
+      "energy_cost": 7,
+      "memory": "在家炖了一锅白菜土豆（第%d天）",
+      "result": "白菜和土豆在锅里慢慢炖软，热气里带着家常饭菜的香味。"
+    }
+  }
+}

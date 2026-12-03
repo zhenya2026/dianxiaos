@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "crops": {
+    "cabbage": {
+      "name": "白菜",
+      "seed_name": "白菜种子",
+      "seasons": ["spring", "autumn"],
+      "growth_days": 5,
+      "seed_cost": 0.12,
+      "harvest_item": "白菜",
+      "sell_price": 0.12,
+      "yield_min": 1,
+      "yield_max": 2
+    },
+    "potato": {
+      "name": "土豆",
+      "seed_name": "土豆种",
+      "seasons": ["spring", "autumn"],
+      "growth_days": 6,
+      "seed_cost": 0.15,
+      "harvest_item": "土豆",
+      "sell_price": 0.10,
+      "yield_min": 1,
+      "yield_max": 2
+    },
+    "green_onion": {
+      "name": "葱",
+      "seed_name": "葱种",
+      "seasons": ["spring", "summer", "autumn"],
+      "growth_days": 4,
+      "seed_cost": 0.08,
+      "harvest_item": "葱",
+      "sell_price": 0.08,
+      "yield_min": 1,
+      "yield_max": 2
+    }
+  }
+}

@@ -4,6 +4,7 @@ const MainScript = preload("res://scripts/main.gd")
 const ScheduleScript = preload("res://scripts/npc_schedule.gd")
 const StrideSyncScript = preload("res://scripts/stride_sync.gd")
 const CalendarRules = preload("res://scripts/calendar_rules.gd")
+const WorldClock = preload("res://scripts/world_clock.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_runtime_checks")
@@ -23,6 +24,10 @@ func _run_runtime_checks() -> void:
 	assert(CalendarRules.next_date(2000, 2, 28) == {"year":2000, "month":2, "day":29}, "Calendar rules should handle Gregorian century leap years.")
 	assert(CalendarRules.next_date(1900, 2, 28) == {"year":1900, "month":3, "day":1}, "Calendar rules should reject non-leap century years.")
 	assert(CalendarRules.season_name(3) == "春季" and CalendarRules.season_name(12) == "冬季", "Calendar rules should expose the correct seasonal labels.")
+	assert(WorldClock.advance(8 * 60 + 30, 60) == {"minutes":9 * 60 + 30, "days_elapsed":0}, "World clock should advance within the same day.")
+	assert(WorldClock.advance(23 * 60 + 30, 60) == {"minutes":6 * 60 + 30, "days_elapsed":1}, "Crossing midnight should resume at the established 06:00 morning start.")
+	assert(WorldClock.advance(23 * 60, 3 * 24 * 60 + 30) == {"minutes":23 * 60 + 30, "days_elapsed":4}, "Large advances should preserve the existing overnight-skip behavior.")
+	assert(WorldClock.advance(-20, -5) == {"minutes":0, "days_elapsed":0}, "Invalid negative clock inputs should be safely clamped.")
 	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride interval should advance one animation frame.")
@@ -105,7 +110,21 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_text.text.contains("1982年·清河"), "A new game should show the arrival prologue.")
 	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
 	assert(ScheduleScript.validate_routines(), "Every resident routine should cover the full day without gaps.")
+	var resident_names := ["王大爷", "方婶", "小明", "刘大爷", "小女孩", "邮递员", "赵师傅"]
+	for resident_name in resident_names:
+		for minute_of_day in range(0, 24 * 60, 15):
+			var resident_state: Dictionary = ScheduleScript.state_for(resident_name, minute_of_day)
+			assert(resident_state.get("present", false), "Every scheduled resident should resolve to a visible/valid state.")
+			assert(resident_state.get("target") is Vector2, "Every resident schedule entry should resolve to a world target.")
+			assert(not str(resident_state.get("activity", "")).is_empty(), "Every resident schedule state should have an activity.")
+			assert(str(resident_state.get("location", "")) in ["street", "home", "school", "market", "factory"], "Resident schedules must resolve only to known locations.")
+	assert(ScheduleScript.state_for("王大爷", 24 * 60).activity == ScheduleScript.state_for("王大爷", 0).activity, "Schedule lookup should wrap cleanly at midnight.")
+	assert(ScheduleScript.state_for("王大爷", -1).activity == ScheduleScript.state_for("王大爷", 24 * 60 - 1).activity, "Negative schedule minutes should wrap to the previous day's final minute.")
 	assert(game.npc_data[0].activity == "街口下棋", "Wang should follow his morning street routine at 08:30.")
+	var wang_expected_target: Vector2 = ScheduleScript.state_for("王大爷", 8 * 60 + 30).target
+	game.npc_data[0]["target"] = Vector2(-999, -999)
+	game._refresh_npc_schedules()
+	assert(game.npc_data[0].target.is_equal_approx(wang_expected_target), "NPC target changes must refresh even when the activity label remains unchanged.")
 	assert(ScheduleScript.state_for("小明", 10 * 60).activity == "在学校上课", "Xiaoming should be at school during the morning.")
 	assert(ScheduleScript.state_for("小明", 10 * 60).location == "school", "Xiaoming should move to the school during class hours.")
 	assert(ScheduleScript.state_for("小明", 17 * 60).location == "street", "Xiaoming should return to the street after school.")

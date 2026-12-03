@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "npc_id": "postman",
+  "display_name": "邮递员",
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "variant_id": "default",
+  "segments": [
+    {
+      "from_minute": 0,
+      "to_minute": 360,
+      "map_id": "street",
+      "target_world_px": [
+        3050,
+        1150
+      ],
+      "activity_key": "npc.activity.resting",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 360,
+      "to_minute": 480,
+      "map_id": "street",
+      "target_world_px": [
+        3175,
+        1150
+      ],
+      "activity_key": "npc.activity.sort_mail",
+      "pose": "working",
+      "facing": "down"
+    },
+    {
+      "from_minute": 480,
+      "to_minute": 720,
+      "map_id": "street",
+      "target_world_px": [
+        3050,
+        1150
+      ],
+      "activity_key": "npc.activity.deliver_letters",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 720,
+      "to_minute": 840,
+      "map_id": "street",
+      "target_world_px": [
+        3175,
+        1150
+      ],
+      "activity_key": "npc.activity.midday_break",
+      "pose": "idle",
+      "facing": "down"
+    },
+    {
+      "from_minute": 840,
+      "to_minute": 960,
+      "map_id": "station",
+      "target_world_px": [
+        2048,
+        1184
+      ],
+      "activity_key": "npc.activity.continue_delivery",
+      "pose": "working",
+      "facing": "down"
+    },
+    {
+      "from_minute": 960,
+      "to_minute": 1080,
+      "map_id": "riverside",
+      "target_world_px": [
+        2304,
+        1312
+      ],
+      "activity_key": "npc.activity.continue_delivery",
+      "pose": "walking",
+      "facing": "down"
+    },
+    {
+      "from_minute": 1080,
+      "to_minute": 1440,
+      "map_id": "street",
+      "target_world_px": [
+        3050,
+        1150
+      ],
+      "activity_key": "npc.activity.sort_mail_at_post",
+      "pose": "working",
+      "facing": "down"
+    }
+  ]
+}
