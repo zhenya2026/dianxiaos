@@ -33,11 +33,22 @@ const MILESTONES := {
 	]
 }
 
+const KEEPSAKES := {
+	"wang": "旧棋谱",
+	"fang": "绣花布片",
+	"xiaoming": "小明的画",
+	"laoliu": "老秤砣",
+	"girl": "压花书签",
+	"postman": "旧明信片",
+	"zhao": "赵师傅的钢尺"
+}
+
 func check(npc_key: String, closeness: int, unlocked_keys: Array) -> Dictionary:
 	if not MILESTONES.has(npc_key):
-		return {"event_keys": [], "event_texts": []}
+		return {"event_keys": [], "event_texts": [], "event_rewards": []}
 	var event_keys: Array[String] = []
 	var event_texts: Array[String] = []
+	var event_rewards: Array[String] = []
 	var entries: Array = MILESTONES[npc_key]
 	for index in range(entries.size()):
 		var threshold := 10 if index == 0 else 25
@@ -45,4 +56,5 @@ func check(npc_key: String, closeness: int, unlocked_keys: Array) -> Dictionary:
 		if closeness >= threshold and not unlocked_keys.has(event_key):
 			event_keys.append(event_key)
 			event_texts.append(str(entries[index]))
-	return {"event_keys": event_keys, "event_texts": event_texts}
+			event_rewards.append(str(KEEPSAKES.get(npc_key, "")) if index == 1 else "")
+	return {"event_keys": event_keys, "event_texts": event_texts, "event_rewards": event_rewards}
