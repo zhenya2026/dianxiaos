@@ -80,7 +80,7 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_actions.get_child_count() >= 1, "A neighbor should offer gift actions for available food.")
 	var gift_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text == "送一个窝头":
+		if action is Button and _action_caption(action) == "送一个窝头":
 			gift_button = action
 	assert(gift_button != null, "Wang should offer a selectable favorite gift.")
 	gift_button.emit_signal("pressed")
@@ -150,7 +150,7 @@ func _run_runtime_checks() -> void:
 	var work_button: Button
 	var repeated_ring_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("帮刘大爷搬货"):
+		if action is Button and _action_caption(action).begins_with("帮刘大爷搬货"):
 			work_button = action
 		if action is Button and action.text == "玩套圈":
 			repeated_ring_button = action
@@ -405,13 +405,16 @@ func _run_runtime_checks() -> void:
 	resumed_game.queue_free()
 	quit(0)
 
+func _action_caption(button: Button) -> String:
+	return button.tooltip_text if not button.tooltip_text.is_empty() else button.text
+
 func _play_ring_toss_round(game, power: float) -> void:
 	var slider: HSlider
 	var throw_button: Button
 	for child in game.dialogue_actions.get_children():
 		if child is HSlider:
 			slider = child
-		elif child is Button and child.text == "投掷":
+		elif child is Button and _action_caption(child) == "投掷":
 			throw_button = child
 	assert(slider != null and throw_button != null, "Each ring-toss round should present a power control and throw action.")
 	slider.value = power
