@@ -32,6 +32,7 @@ var interaction_cooldown := 0.0
 var current_dialogue := ""
 var first_shop_purchase_done := false
 var story_stage := 0
+var daily_work_day := 0
 var relationships: Dictionary = {}
 var met_npcs: Array = []
 
@@ -433,6 +434,8 @@ func _interact() -> void:
 	text += "\n（这会儿正在%s。）" % str(nearest.get("activity", "街上走走"))
 	_show_dialogue(body.name, text)
 	_add_neighbor_gift_action(npc_key, body.name)
+	if npc_key == "laoliu" and str(nearest.get("activity", "")) == "集市摆摊":
+		_add_market_work_action()
 	_update_hud()
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
@@ -444,6 +447,29 @@ func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
 	gift_button.custom_minimum_size = Vector2(140, 38)
 	gift_button.pressed.connect(func() -> void: _give_wotou_to_neighbor(npc_key, npc_name))
 	dialogue_actions.add_child(gift_button)
+
+func _add_market_work_action() -> void:
+	if daily_work_day == day:
+		return
+	var work_button := Button.new()
+	work_button.text = "帮刘大爷搬货（挣1.20元）"
+	work_button.custom_minimum_size = Vector2(190, 38)
+	work_button.pressed.connect(_do_market_work)
+	dialogue_actions.add_child(work_button)
+
+func _do_market_work() -> void:
+	if daily_work_day == day:
+		return
+	if energy < 12:
+		_show_dialogue("刘大爷", "看你累得够呛，先歇歇吧。身体要紧。")
+		return
+	energy -= 12
+	cash = snappedf(cash + 1.20, 0.01)
+	daily_work_day = day
+	if not memories.has("帮刘大爷搬货，挣了1.20元"):
+		memories.append("帮刘大爷搬货，挣了1.20元")
+	_show_dialogue("刘大爷", "辛苦你了！这点工钱拿着，干活也得记得歇口气。")
+	_update_hud()
 
 func _give_wotou_to_neighbor(npc_key: String, npc_name: String) -> void:
 	if int(bag.get("窝头", 0)) <= 0:
@@ -689,6 +715,7 @@ func _save_game() -> void:
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.set_value("story", "story_stage", story_stage)
+	cfg.set_value("world", "daily_work_day", daily_work_day)
 	cfg.set_value("story", "met_npcs", met_npcs)
 	cfg.set_value("story", "relationships", relationships)
 	cfg.save(SAVE_PATH)
@@ -711,6 +738,7 @@ func _load_game() -> void:
 		memories.append(str(saved_memory))
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
 	story_stage = int(cfg.get_value("story", "story_stage", 0))
+	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
 	for saved_npc in saved_met:
