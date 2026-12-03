@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/scripts/apply_overhaul.py
-          mkdir -p /tmp/hutong-art assets/migration build/validation
+          mkdir -p /tmp/hutong-art assets/migration /tmp/hutong-validation
           unzip -q "./1982场景与人物素材迁移包.zip" -d /tmp/hutong-art
           cp -a /tmp/hutong-art/migration_source/assets/. assets/migration/
           python3 .github/scripts/integrate_migration_art.py
@@ -69,16 +69,16 @@ jobs:
           grep -q 'var npc_defs := \[' scripts/main.gd
           grep -q '王大爷' scripts/main.gd
           grep -q '赵师傅' scripts/main.gd
-          cp scripts/main.gd build/validation/generated-main.gd
-          cp project.godot build/validation/project.godot
+          cp scripts/main.gd /tmp/hutong-validation/generated-main.gd
+          cp project.godot /tmp/hutong-validation/project-settings.txt
 
       - name: Import and parse project
         shell: bash
         run: |
           set -euo pipefail
           set -o pipefail
-          godot --headless --editor --path . --quit 2>&1 | tee build/validation/import.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" build/validation/import.log; then
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/hutong-validation/import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/hutong-validation/import.log; then
             echo "Godot project import or script parsing failed."
             exit 1
           fi
@@ -87,8 +87,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --script tests/test_gameplay_systems.gd 2>&1 | tee build/validation/gameplay-tests.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" build/validation/gameplay-tests.log; then
+          godot --headless --path . --script tests/test_gameplay_systems.gd 2>&1 | tee /tmp/hutong-validation/gameplay-tests.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/hutong-validation/gameplay-tests.log; then
             echo "Gameplay system test emitted a Godot runtime error."
             exit 1
           fi
@@ -98,6 +98,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Hutong1982-First-Version-Validation
-          path: build/validation/*
+          path: /tmp/hutong-validation/*
           if-no-files-found: warn
           retention-days: 14
