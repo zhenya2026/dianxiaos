@@ -210,7 +210,7 @@ func _build_street_foreground() -> void:
 	leaf_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	leaf_particles.amount = 10
 	leaf_particles.lifetime = 3.8
-	leaf_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_BOX
+	leaf_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	leaf_particles.emission_rect_extents = Vector2(48, 18)
 	leaf_particles.direction = Vector2(1.0, 0.35)
 	leaf_particles.spread = 24.0
