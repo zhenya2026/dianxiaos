@@ -3,6 +3,7 @@ extends Node2D
 const WORLD_SIZE := Vector2(1672.0, 694.0)
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
+const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var player: CharacterBody2D
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_build_world()
 	_build_hud()
 	_load_game()
+	_refresh_npc_schedules(true)
 	_update_hud()
 	if not has_save:
 		memories.append("回到清河县")
@@ -54,6 +56,7 @@ func _process(delta: float) -> void:
 			day += 1
 			energy = 100
 			health = mini(100, health + 5)
+		_refresh_npc_schedules()
 		_update_hud()
 	_update_npc_walk(delta)
 	_update_interaction_hint()
@@ -140,6 +143,16 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	shadow.polygon = _ellipse_points(14.0, 5.0, 18)
 	shadow.position = Vector2(0, -1)
 	body.add_child(shadow)
+	var activity_label := Label.new()
+	activity_label.name = "ActivityLabel"
+	activity_label.position = Vector2(-68, -height - 28)
+	activity_label.size = Vector2(136, 22)
+	activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	activity_label.add_theme_font_size_override("font_size", 12)
+	activity_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
+	activity_label.add_theme_color_override("font_outline_color", Color(0.10, 0.08, 0.06, 1.0))
+	activity_label.add_theme_constant_override("outline_size", 3)
+	body.add_child(activity_label)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
 	sprite.position = Vector2(0, -height * 0.5)
@@ -148,7 +161,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	sprite.play("idle_down")
 	body.add_child(sprite)
 	actors.add_child(body)
-	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, 2.0), "role":role})
+	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, 2.0), "role":role, "activity": "在街上走走", "activity_label": activity_label})
 
 func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -179,16 +192,30 @@ func _make_npc_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 		result.add_frame(idle, frame_idle)
 	return result
 
-func _update_npc_walk(delta: float) -> void:
+func _refresh_npc_schedules(force: bool = false) -> void:
+	var minute_of_day := posmod(minutes, 24 * 60)
+	for index in range(npc_data.size()):
+		var item: Dictionary = npc_data[index]
+		var body: CharacterBody2D = item.node
+		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
+		if force or str(item.get("activity", "")) != str(state.activity):
+			npc_data[index]["target"] = state.target
+			npc_data[index]["activity"] = state.activity
+			var activity_label: Label = item.activity_label
+			activity_label.text = str(state.activity)
+			item.activity_label = activity_label
+			npc_data[index] = item
+
+func _update_npc_walk(_delta: float) -> void:
 	for item in npc_data:
 		var body: CharacterBody2D = item.node
 		var target: Vector2 = item.target
-		var direction := (target - body.position)
+		var direction := target - body.position
+		var activity_label: Label = item.activity_label
+		activity_label.visible = player.position.distance_to(body.position) < 190.0
 		if direction.length() < 8.0:
-			item.target = item.origin if target != item.origin else item.origin + Vector2(95, 0)
 			var idle_sprite: AnimatedSprite2D = body.get_node("Sprite")
-			var idle_face := "idle_right" if target.x >= body.position.x else "idle_left"
-			idle_sprite.play(idle_face)
+			idle_sprite.play("idle_down")
 			body.velocity = Vector2.ZERO
 			continue
 		direction = direction.normalized()
