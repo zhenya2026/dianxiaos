@@ -5,6 +5,7 @@ class_name RebuildPlayer
 var virtual_input: Vector2 = Vector2.ZERO
 var facing: String = "down"
 var sprite: AnimatedSprite2D
+var auto_route: Array[Vector2] = []
 
 func _ready() -> void:
 	collision_layer = 1
@@ -32,10 +33,28 @@ func _ready() -> void:
 
 func set_virtual_input(value: Vector2) -> void:
 	virtual_input = value.limit_length(1.0)
+	if virtual_input.length() > 0.05:
+		auto_route.clear()
+
+func follow_route(points: Array[Vector2]) -> void:
+	auto_route.clear()
+	for point in points:
+		auto_route.append(point)
+
+func cancel_route() -> void:
+	auto_route.clear()
 
 func _physics_process(_delta: float) -> void:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var direction := keyboard if keyboard.length() > 0.05 else virtual_input
+	var manual := keyboard if keyboard.length() > 0.05 else virtual_input
+	var direction := manual
+	if manual.length() <= 0.05 and not auto_route.is_empty():
+		var delta_to_target: Vector2 = auto_route[0] - global_position
+		if delta_to_target.length() <= 13.0:
+			auto_route.pop_front()
+			if not auto_route.is_empty():
+				delta_to_target = auto_route[0] - global_position
+		direction = delta_to_target.normalized() if not auto_route.is_empty() else Vector2.ZERO
 	velocity = direction * speed
 	move_and_slide()
 	if direction.length() > 0.08:
