@@ -177,6 +177,19 @@ func _run_runtime_checks() -> void:
 	assert(game.background_sprite.texture.resource_path.ends_with("scene-home.jpg"), "The courtyard should use its supplied pixel-art background.")
 	game._interact_location()
 	assert(game.dialogue_text.text.contains("居民大院"), "The courtyard should provide a location-specific interaction.")
+	var cook_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("蒸一笼窝头"):
+			cook_button = action
+	assert(cook_button != null, "The home courtyard should offer a cooking recipe when cornmeal is available.")
+	var cornmeal_before: int = int(game.bag.get("玉米面", 0))
+	var buns_before: int = int(game.bag.get("窝头", 0))
+	var cooking_energy_before: int = game.energy
+	cook_button.emit_signal("pressed")
+	assert(int(game.bag.get("玉米面", 0)) == cornmeal_before - 1, "Cooking should consume one cornmeal.")
+	assert(int(game.bag.get("窝头", 0)) == buns_before + 2, "Cooking should produce two steamed buns.")
+	assert(game.energy == cooking_energy_before - 5, "Cooking should consume a little energy.")
+	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Cooking should create a real memory.")
 	game._travel_to_location("school")
 	assert(game.current_location == "school", "Travel should switch to the school.")
 	game._interact_location()
@@ -218,6 +231,7 @@ func _run_runtime_checks() -> void:
 	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
 	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
 	assert(game.current_location == "street", "Save/load should restore the saved location.")
+	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Save/load should preserve cooking memories.")
 
 	game.set_process(false)
 	game.queue_free()
@@ -236,6 +250,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
 	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
+	assert(resumed_game.memories.has("在家蒸了一笼窝头（第1天）"), "A fresh game instance should restore cooking memories.")
 	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
 	print("Fresh-instance resume checks passed.")
 
