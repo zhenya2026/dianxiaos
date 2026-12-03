@@ -48,6 +48,8 @@ var player: CharacterBody2D
 var background_sprite: Sprite2D
 var foreground_layers: Node2D
 var foreground_patches: Array[Dictionary] = []
+var grass_patches: Array[Dictionary] = []
+var transition_cooldown := 0.0
 var world_animation_time := 0.0
 var current_location := "street"
 var collision_bodies_by_location: Dictionary = {}
@@ -122,6 +124,7 @@ func _process(delta: float) -> void:
 		_refresh_npc_schedules()
 		_update_hud()
 	_update_npc_walk(delta)
+	_update_map_transitions(delta)
 	_update_interaction_hint()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -153,6 +156,7 @@ func _build_world() -> void:
 	add_child(foreground_layers)
 	_build_street_foreground()
 	_build_weather_layer()
+	_build_ambient_grass()
 
 	player = PLAYER_SCRIPT.new()
 	player.name = "林建国"
@@ -282,6 +286,10 @@ func _update_foreground_animation(delta: float) -> void:
 		else:
 			node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 			node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
+	for item in grass_patches:
+		var blade: Node2D = item.node
+		var phase := float(item.phase)
+		blade.rotation = sin(world_animation_time * 2.2 + phase) * deg_to_rad(18.0)
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
@@ -408,6 +416,12 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	if not LOCATION_DATA.has(location_key):
 		return
 	current_location = location_key
+	if weather_layer != null:
+		weather_layer.visible = true
+	if foreground_layers != null:
+		foreground_layers.visible = location_key == "street"
+	for grass_item in grass_patches:
+		grass_item.node.visible = str(grass_item.location) == location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
 	background_sprite.texture = load(str(location.texture))
 	foreground_layers.visible = location_key == "street"
@@ -449,13 +463,17 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(activity_label)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
+var uniform_scale := height / float(cell.y)
 	sprite.position = Vector2(0, -height * 0.5)
-	sprite.scale = Vector2(width / float(cell.x), height / float(cell.y))
+	sprite.scale = Vector2.ONE * uniform_scale
 	sprite.sprite_frames = _make_npc_frames(load(sheet_path), cell)
 	sprite.play("idle_down")
 	body.add_child(sprite)
+	var action_prop := _make_npc_action_prop(npc_name)
+	if action_prop != null:
+		body.add_child(action_prop)
 	actors.add_child(body)
-	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, TAU), "role":role, "activity": "在街上走走", "activity_label": activity_label, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale})
+	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, TAU), "role":role, "activity": "在街上走走", "activity_label": activity_label, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale, "action_prop":action_prop})
 
 func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_path: String, width: float, height: float) -> void:
 	var body := CharacterBody2D.new()
@@ -495,8 +513,11 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	sprite.scale = Vector2.ONE * scale_factor
 	sprite.position = Vector2(0, -texture_size.y * scale_factor * 0.5)
 	body.add_child(sprite)
+	var action_prop := _make_npc_action_prop(npc_name)
+	if action_prop != null:
+		body.add_child(action_prop)
 	actors.add_child(body)
-	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale})
+	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale, "action_prop":action_prop})
 
 func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -557,6 +578,14 @@ func _update_npc_walk(_delta: float) -> void:
 		var sprite_node: Node2D = body.get_node("Sprite")
 		var base_position: Vector2 = item.sprite_base_position
 		var base_scale: Vector2 = item.sprite_base_scale
+		var action_prop: Node2D = item.get("action_prop")
+		var activity := str(item.get("activity", ""))
+		if action_prop != null:
+			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or body.name == "刘大爷")
+			if action_prop.name == "Newspaper" and action_prop.visible:
+				action_prop.rotation = sin(world_animation_time * 3.8) * 0.10
+			elif action_prop.name == "VendorCall" and action_prop.visible:
+				action_prop.scale = Vector2.ONE * (1.0 + 0.05 * absf(sin(world_animation_time * 5.0)))
 		if direction.length() < 8.0:
 			if sprite_node is AnimatedSprite2D:
 				sprite_node.play("idle_down")
@@ -581,6 +610,112 @@ func _update_npc_walk(_delta: float) -> void:
 			else:
 				face = "right" if direction.x > 0.0 else "left"
 			sprite_node.play("walk_" + face)
+
+
+func _build_ambient_grass() -> void:
+	var placements := {
+		"street":[Vector2(80, 610), Vector2(330, 600), Vector2(1510, 600), Vector2(1580, 620)],
+		"home":[Vector2(360, 610), Vector2(1280, 610), Vector2(1330, 625)],
+		"school":[Vector2(680, 610), Vector2(980, 620), Vector2(1120, 610)],
+		"market":[Vector2(300, 610), Vector2(780, 620), Vector2(1320, 610)],
+		"factory":[Vector2(390, 610), Vector2(1280, 610), Vector2(1450, 625)]
+	}
+	for location_key in placements:
+		for base in placements[location_key]:
+			for blade_index in range(5):
+				var blade := Polygon2D.new()
+				blade.name = "WindGrassBlade"
+				blade.color = [Color("#71834b"), Color("#8c9852"), Color("#a0a45c")][blade_index % 3]
+				blade.polygon = PackedVector2Array([Vector2(-1, 0), Vector2(0, -8 - blade_index % 3 * 3), Vector2(2, 0)])
+				blade.position = base + Vector2(blade_index * 3 - 6, 0)
+				blade.z_index = 3
+				add_child(blade)
+				grass_patches.append({"node":blade, "location":location_key, "phase":float(blade_index) * 0.7 + base.x * 0.01, "base_rotation":0.0})
+
+func _make_npc_action_prop(npc_name: String) -> Node2D:
+	if npc_name == "王大爷":
+		var paper := Node2D.new()
+		paper.name = "Newspaper"
+		paper.position = Vector2(12, -48)
+		var sheet := Polygon2D.new()
+		sheet.color = Color("#e8dfc6")
+		sheet.polygon = PackedVector2Array([Vector2(-10,-7), Vector2(10,-7), Vector2(10,7), Vector2(-10,7)])
+		paper.add_child(sheet)
+		var fold := Polygon2D.new()
+		fold.color = Color("#8d8069")
+		fold.polygon = PackedVector2Array([Vector2(-7,-4), Vector2(7,-4), Vector2(7,-3), Vector2(-7,-3)])
+		paper.add_child(fold)
+		paper.visible = false
+		return paper
+	if npc_name == "刘大爷":
+		var callout := Label.new()
+		callout.name = "VendorCall"
+		callout.text = "新鲜菜！来看看！"
+		callout.position = Vector2(-68, -142)
+		callout.size = Vector2(136, 24)
+		callout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		callout.add_theme_font_size_override("font_size", 13)
+		callout.add_theme_color_override("font_color", Color("#fff0c8"))
+		callout.add_theme_color_override("font_outline_color", Color("#35251b"))
+		callout.add_theme_constant_override("outline_size", 4)
+		callout.visible = false
+		return callout
+	return null
+
+func _update_map_transitions(delta: float) -> void:
+	transition_cooldown = maxf(0.0, transition_cooldown - delta)
+	if transition_cooldown > 0.0 or dialogue_panel.visible or player.velocity.length() < 8.0:
+		return
+	var next_location := ""
+	var spawn := Vector2.ZERO
+	var y := player.position.y
+	if player.position.x <= 28.0 and y >= 350.0 and y <= 650.0:
+		match current_location:
+			"street":
+				next_location = "home"
+				spawn = Vector2(1635, 500)
+			"market":
+				next_location = "street"
+				spawn = Vector2(1635, 500)
+			"home":
+				next_location = "street"
+				spawn = Vector2(1635, 500)
+			"school":
+				next_location = "street"
+				spawn = Vector2(80, 500)
+			"factory":
+				next_location = "street"
+				spawn = Vector2(80, 500)
+	elif player.position.x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
+		match current_location:
+			"street":
+				next_location = "market"
+				spawn = Vector2(80, 500)
+			"home":
+				next_location = "street"
+				spawn = Vector2(80, 500)
+			"market":
+				next_location = "street"
+				spawn = Vector2(80, 500)
+			"school":
+				next_location = "street"
+				spawn = Vector2(1635, 500)
+			"factory":
+				next_location = "street"
+				spawn = Vector2(1635, 500)
+	if not next_location.is_empty():
+		_change_location_at_edge(next_location, spawn)
+
+func _change_location_at_edge(next_location: String, spawn: Vector2) -> void:
+	if not LOCATION_DATA.has(next_location):
+		return
+	_apply_location(next_location, false)
+	player.position = spawn
+	player.velocity = Vector2.ZERO
+	transition_cooldown = 0.9
+	var destination_name := str(LOCATION_DATA[next_location].name)
+	_show_dialogue("地点转换", "你沿着街巷走到了%s。" % destination_name)
+	_update_hud()
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
