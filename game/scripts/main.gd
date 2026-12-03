@@ -577,6 +577,8 @@ func _talk_to_npc(nearest: Dictionary) -> void:
 	if npc_key == "laoliu" and str(nearest.get("activity", "")) == "集市摆摊":
 		_add_market_work_action()
 		_add_ring_toss_action()
+	if npc_key == "zhao" and current_location == "factory":
+		_add_factory_work_action()
 	_update_hud()
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
@@ -733,6 +735,8 @@ func _npc_key(npc_name: String) -> String:
 			return "girl"
 		"邮递员":
 			return "postman"
+		"赵师傅":
+			return "zhao"
 	return "unknown"
 
 func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
@@ -750,6 +754,8 @@ func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
 				return "叔叔好！我刚从学校回来，正等妈妈买完东西。"
 			"邮递员":
 				return "今天的信件都送到了。街坊之间有话，写封信也挺好。"
+			"赵师傅":
+				return "我姓赵，在厂里干了大半辈子。机器出了毛病，先别急着拆，听听声音、看看症状，做事得有章法。"
 	match npc_name:
 		"王大爷":
 			return "今天这盘棋还没下完呢。棋啊，急不得，落子前得多想一步。"
@@ -763,6 +769,8 @@ func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
 			return "我今天在学校学了新歌，回家要唱给妈妈听。"
 		"邮递员":
 			return "路上风大，信都给收好了。你也慢点走。"
+		"赵师傅":
+			return "工具用完放回原位，零件按型号分开。看着是小事，真要找起来，差一点都耽误工夫。"
 	return "今儿天气不错，慢慢逛。"
 
 func _is_facing_target(target: Vector2) -> bool:
