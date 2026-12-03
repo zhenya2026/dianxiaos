@@ -518,6 +518,8 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	activity_label.size = Vector2(136, 22)
 	activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	activity_label.add_theme_font_size_override("font_size", 12)
+	if ResourceLoader.exists("res://assets/fonts/NotoSansSC-VF.ttf"):
+		activity_label.add_theme_font_override("font", load("res://assets/fonts/NotoSansSC-VF.ttf"))
 	activity_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
 	activity_label.add_theme_color_override("font_outline_color", Color(0.10, 0.08, 0.06, 1.0))
 	activity_label.add_theme_constant_override("outline_size", 3)
