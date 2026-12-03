@@ -65,7 +65,17 @@ func _run_runtime_checks() -> void:
 	assert(int(game.shop_stock["窝头"]) == 19, "Staple food stock should decrease after purchase.")
 	print("Shop purchase checks passed.")
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
-	assert(game.quest_label.text.contains("买到生活用品"), "The opening quest text should reflect the actual purchase objective.")
+	assert(game.story_stage == 2, "Buying supplies after meeting Wang should advance the opening chapter to the market errand.")
+	assert(game.quest_label.text.contains("刘大爷"), "The next story objective should point to the market stall.")
+
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
+	game.player.position = Vector2(1430, 455)
+	game.player.set("facing", "right")
+	game._interact()
+	assert(game.met_npcs.has("laoliu"), "The market meeting should register Liu as known.")
+	assert(game.story_stage == 3, "Meeting Wang and Liu after the supply errand should complete the opening chapter loop.")
+	assert(game.memories.has("在清河老街认识了街坊"), "Completing the opening chapter should record a real memory.")
 
 	game.energy = 50
 	var energy_before: int = game.energy
@@ -98,6 +108,7 @@ func _run_runtime_checks() -> void:
 	assert(game.met_npcs.has("wang"), "Save/load should restore first meetings.")
 	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Save/load should restore neighbor relationships.")
 	assert(int(game.relationships["wang"]["closeness"]) == 3, "Save/load should restore closeness from a gift.")
+	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
@@ -117,6 +128,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 3, "A fresh game instance should restore relationship dimensions.")
+	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
 	print("Fresh-instance resume checks passed.")
 
 	print("Rebuild runtime interaction and save tests passed.")
