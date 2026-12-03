@@ -261,10 +261,20 @@ func _build_hud() -> void:
 	dialogue_panel.visible = false
 	_style_panel(dialogue_panel)
 	root.add_child(dialogue_panel)
+	var dialogue_content := VBoxContainer.new()
+	dialogue_content.add_theme_constant_override("separation", 6)
+	dialogue_panel.add_child(dialogue_content)
 	dialogue_text = Label.new()
+	dialogue_text.custom_minimum_size = Vector2(620, 94)
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_text.add_theme_font_size_override("font_size", 23)
-	dialogue_panel.add_child(dialogue_text)
+	dialogue_text.add_theme_font_size_override("font_size", 22)
+	dialogue_content.add_child(dialogue_text)
+	var close_dialogue := Button.new()
+	close_dialogue.text = "收起对话"
+	close_dialogue.custom_minimum_size = Vector2(120, 36)
+	close_dialogue.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close_dialogue.pressed.connect(func() -> void: dialogue_panel.visible = false)
+	dialogue_content.add_child(close_dialogue)
 
 func _style_panel(panel: PanelContainer) -> void:
 	var frame := StyleBoxFlat.new()
