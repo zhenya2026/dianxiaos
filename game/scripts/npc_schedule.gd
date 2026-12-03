@@ -61,24 +61,61 @@ static func state_for(npc_name: String, minute_of_day: int) -> Dictionary:
 	var routine: Array = ROUTINES.get(npc_name, [])
 	for entry in routine:
 		if minute >= int(entry.from) and minute < int(entry.to):
-			return {"target": entry.at, "activity": str(entry.activity), "present": _is_on_street(npc_name, str(entry.activity))}
-	return {"target": Vector2.ZERO, "activity": "在附近活动"}
+			var activity := str(entry.activity)
+			var location := _location_for_activity(npc_name, activity)
+			return {
+				"target": _target_for_location(npc_name, location, entry.at),
+				"activity": activity,
+				"location": location,
+				"present": true
+			}
+	return {"target": Vector2.ZERO, "activity": "在附近活动", "location": "street", "present": true}
 
-static func _is_on_street(npc_name: String, activity: String) -> bool:
+static func _location_for_activity(npc_name: String, activity: String) -> String:
 	match npc_name:
 		"王大爷":
-			return activity in ["街口晨练", "街口下棋"]
+			return "home" if activity in ["在家休息", "回家吃饭", "回院里休息"] else "street"
 		"方婶":
-			return activity in ["去街口买菜", "街坊串门"]
+			return "home" if activity in ["在家休息", "在家忙活", "准备午饭", "准备晚饭"] else "street"
 		"小明":
-			return activity == "放学后玩耍"
+			if activity in ["在学校上课", "下午上课"]:
+				return "school"
+			if activity in ["睡觉", "准备上学", "回家吃饭", "回家写作业"]:
+				return "home"
+			return "street"
 		"刘大爷":
-			return activity in ["整理摊位", "集市摆摊", "收摊回家"]
+			return "home" if activity == "在家休息" else "street"
 		"小女孩":
-			return activity in ["上学路上", "街口玩耍"]
+			if activity in ["在学校上课", "下午上课"]:
+				return "school"
+			if activity in ["在家休息", "回家吃饭", "回家休息"]:
+				return "home"
+			return "street"
 		"邮递员":
-			return activity in ["沿街送信", "继续送信"]
-	return false
+			return "street"
+	return "street"
+
+static func _target_for_location(npc_name: String, location: String, street_target: Vector2) -> Vector2:
+	if location == "street":
+		return street_target
+	match location:
+		"home":
+			match npc_name:
+				"王大爷":
+					return Vector2(1120, 520)
+				"方婶":
+					return Vector2(700, 520)
+				"小明":
+					return Vector2(900, 520)
+				"刘大爷":
+					return Vector2(830, 520)
+				"小女孩":
+					return Vector2(1050, 520)
+				"邮递员":
+					return Vector2(600, 520)
+		"school":
+			return Vector2(760, 520) if npc_name == "小明" else Vector2(930, 520)
+	return street_target
 
 static func validate_routines() -> bool:
 	for npc_name in ROUTINES:
