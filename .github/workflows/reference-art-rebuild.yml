@@ -176,6 +176,14 @@ jobs:
           cp tests/test_gameplay_systems.gd game/tests/test_gameplay_systems.gd
           test -s game/tests/test_rebuild_runtime.gd
 
+      - name: Bundle Noto Sans SC for Chinese UI
+        run: |
+          set -euo pipefail
+          mkdir -p game/assets/fonts
+          curl -L --fail --silent --show-error https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf -o game/assets/fonts/NotoSansSC-VF.ttf
+          curl -L --fail --silent --show-error https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt -o game/assets/fonts/OFL.txt
+          test -s game/assets/fonts/NotoSansSC-VF.ttf
+
       - name: Import project and parse all scripts
         run: |
           set -euo pipefail
