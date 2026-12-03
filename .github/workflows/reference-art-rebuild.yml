@@ -72,6 +72,7 @@ jobs:
           cp -a scripts/systems/. game/scripts/systems/
           cp data/npcs/major_npcs.json game/data/npcs/
           cp tests/test_gameplay_systems.gd game/tests/test_gameplay_systems.gd
+          test -s game/tests/test_rebuild_runtime.gd
 
       - name: Import project and parse all scripts
         run: |
@@ -83,6 +84,9 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/godot-smoke.log
           godot --headless --path game --script res://tests/test_gameplay_systems.gd 2>&1 | tee build/audit/gameplay-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/gameplay-tests.log
+          godot --headless --path game --script res://tests/test_rebuild_runtime.gd 2>&1 | tee build/audit/rebuild-runtime-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
+          grep -q "Rebuild runtime interaction tests passed." build/audit/rebuild-runtime-tests.log
 
       - uses: actions/cache@v4
         with:
