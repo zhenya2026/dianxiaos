@@ -11,6 +11,12 @@ func _run_runtime_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "A new game should begin on March 1, 1982.")
+	game._update_npc_walk(0.016)
+	var visible_activity_labels := 0
+	for npc in game.npc_data:
+		if npc.activity_label.visible:
+			visible_activity_labels += 1
+	assert(visible_activity_labels <= 1, "Only the nearest resident activity caption should be visible to avoid stacked labels.")
 	assert(game._season_name() == "春季", "March should be spring in the Qinghe calendar.")
 	game.calendar_day = 31
 	game._advance_calendar_date()
