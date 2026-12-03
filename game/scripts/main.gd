@@ -195,6 +195,35 @@ func _build_street_foreground() -> void:
 	lantern_pivot.add_child(lantern)
 	foreground_layers.add_child(lantern_pivot)
 	foreground_patches.append({"node":lantern_pivot, "phase":0.0, "kind":"sway"})
+	var leaf_image := Image.create(5, 7, false, Image.FORMAT_RGBA8)
+	leaf_image.fill(Color(0, 0, 0, 0))
+	for y in range(7):
+		var half_width := 1 if y == 0 or y == 6 else 2
+		for x in range(2 - half_width, 3 + half_width):
+			leaf_image.set_pixel(x, y, Color(0.78, 0.43, 0.16, 0.95))
+	leaf_image.set_pixel(2, 3, Color(0.44, 0.30, 0.13, 1.0))
+	var leaf_particles := CPUParticles2D.new()
+	leaf_particles.name = "HutongFallingLeaves"
+	leaf_particles.position = Vector2(205, 300)
+	leaf_particles.z_index = -5
+	leaf_particles.texture = ImageTexture.create_from_image(leaf_image)
+	leaf_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	leaf_particles.amount = 10
+	leaf_particles.lifetime = 3.8
+	leaf_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaf_particles.emission_rect_extents = Vector2(48, 18)
+	leaf_particles.direction = Vector2(1.0, 0.35)
+	leaf_particles.spread = 24.0
+	leaf_particles.gravity = Vector2(10.0, 14.0)
+	leaf_particles.initial_velocity_min = 10.0
+	leaf_particles.initial_velocity_max = 22.0
+	leaf_particles.angular_velocity_min = -55.0
+	leaf_particles.angular_velocity_max = 55.0
+	leaf_particles.scale_amount_min = 0.8
+	leaf_particles.scale_amount_max = 1.0
+	leaf_particles.color = Color(1.0, 0.92, 0.76, 0.82)
+	leaf_particles.emitting = true
+	foreground_layers.add_child(leaf_particles)
 
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
