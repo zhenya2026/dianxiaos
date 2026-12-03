@@ -2,6 +2,7 @@ extends SceneTree
 
 const MainScript = preload("res://scripts/main.gd")
 const ScheduleScript = preload("res://scripts/npc_schedule.gd")
+const StrideSyncScript = preload("res://scripts/stride_sync.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_runtime_checks")
@@ -11,6 +12,11 @@ func _run_runtime_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "A new game should begin on March 1, 1982.")
+	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride interval should advance one animation frame.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME * 4.0, 4) == 0, "Stride animation should wrap after a complete four-frame cycle.")
+	assert(StrideSyncScript.frame_index(100.0, 0) == 0, "Stride animation should handle empty frame sets safely.")
 	game._update_npc_walk(0.016)
 	var visible_activity_labels := 0
 	for npc in game.npc_data:
