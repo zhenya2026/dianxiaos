@@ -1111,6 +1111,7 @@ func _cook_recipe(recipe_key: String) -> void:
 	var output := str(recipe.output)
 	bag[output] = int(bag.get(output, 0)) + int(recipe.count)
 	energy -= energy_cost
+	_advance_time(5)
 	var memory := str(recipe.memory) % [day]
 	if not memories.has(memory):
 		memories.append(memory)
