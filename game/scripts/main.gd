@@ -590,6 +590,8 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 		weather_layer.visible = true
 	for grass_item in grass_patches:
 		grass_item.node.visible = false
+	if minimap != null and world_map_renderer != null:
+		minimap.texture = world_map_renderer.minimap_texture
 	if set_spawn:
 		player.position = location.spawn
 		player.velocity = Vector2.ZERO
@@ -971,7 +973,7 @@ func _build_hud() -> void:
 	top_right.add_child(clock_label)
 
 	minimap = TextureRect.new()
-	minimap.texture = load("res://assets/migration/reference-scene-live.jpg")
+	minimap.texture = world_map_renderer.minimap_texture if world_map_renderer != null else null
 	minimap.anchor_left = 1
 	minimap.anchor_right = 1
 	minimap.offset_left = -205
