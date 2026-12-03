@@ -17,6 +17,13 @@ func _run_checks() -> void:
 		assert(renderer.get_node_or_null("MapCollision") != null, "Missing collision layer: " + map_id)
 		assert(renderer.interactables.size() > 0, "Map has no interaction points: " + map_id)
 		assert(renderer.exits.size() > 0, "Map has no exits: " + map_id)
+		for exit_item in renderer.exits:
+			var exit_rect_data: Array = exit_item.get("rect", [])
+			assert(exit_rect_data.size() == 4, "Exit rectangle malformed: " + map_id)
+			var exit_rect := Rect2(Vector2(float(exit_rect_data[0]), float(exit_rect_data[1])), Vector2(float(exit_rect_data[2]), float(exit_rect_data[3])))
+			for blocked in renderer.blocked_rects:
+				var blocked_rect := Rect2(Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))), Vector2(float(blocked.get("w", 0)), float(blocked.get("h", 0))))
+				assert(not exit_rect.intersects(blocked_rect), "Map exit must remain open: " + map_id + "/" + str(exit_item.get("id", "")))
 		for item in renderer.interactables:
 			if str(item.get("kind", "")) == "door":
 				var tile := Vector2i(int(item.get("x", 0)), int(item.get("y", 0)))
