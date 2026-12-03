@@ -469,7 +469,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(activity_label)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
-var uniform_scale := height / float(cell.y)
+	var uniform_scale := height / float(cell.y)
 	sprite.position = Vector2(0, -height * 0.5)
 	sprite.scale = Vector2.ONE * uniform_scale
 	sprite.sprite_frames = _make_npc_frames(load(sheet_path), cell)
