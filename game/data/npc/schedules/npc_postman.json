@@ -11,8 +11,8 @@
       "to_minute": 360,
       "map_id": "street",
       "target_world_px": [
-        1220,
-        460
+        3050,
+        1150
       ],
       "activity_key": "npc.activity.resting",
       "pose": "idle",
@@ -23,8 +23,8 @@
       "to_minute": 480,
       "map_id": "street",
       "target_world_px": [
-        1270,
-        460
+        3175,
+        1150
       ],
       "activity_key": "npc.activity.sort_mail",
       "pose": "working",
@@ -35,8 +35,8 @@
       "to_minute": 720,
       "map_id": "street",
       "target_world_px": [
-        1220,
-        460
+        3050,
+        1150
       ],
       "activity_key": "npc.activity.deliver_letters",
       "pose": "walking",
@@ -47,8 +47,8 @@
       "to_minute": 840,
       "map_id": "street",
       "target_world_px": [
-        1270,
-        460
+        3175,
+        1150
       ],
       "activity_key": "npc.activity.midday_break",
       "pose": "idle",
@@ -59,8 +59,8 @@
       "to_minute": 1020,
       "map_id": "street",
       "target_world_px": [
-        1220,
-        460
+        3050,
+        1150
       ],
       "activity_key": "npc.activity.continue_delivery",
       "pose": "walking",
@@ -71,8 +71,8 @@
       "to_minute": 1440,
       "map_id": "street",
       "target_world_px": [
-        1220,
-        460
+        3050,
+        1150
       ],
       "activity_key": "npc.activity.sort_mail_at_post",
       "pose": "working",
