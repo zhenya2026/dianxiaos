@@ -207,7 +207,7 @@ func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	patch.position = region.position + region.size * 0.5
 	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var fade_shader := Shader.new()
-	fade_shader.code = "shader_type canvas_item;\\nvoid fragment() {\\n vec4 sample_color = texture(TEXTURE, UV);\\n float fade = 1.0 - smoothstep(0.52, 0.96, UV.y);\\n COLOR = vec4(sample_color.rgb, sample_color.a * fade);\\n}"
+	fade_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 sample_color = texture(TEXTURE, UV);\n float fade = 1.0 - smoothstep(0.52, 0.96, UV.y);\n COLOR = vec4(sample_color.rgb, sample_color.a * fade);\n}"
 	var shader_material := ShaderMaterial.new()
 	shader_material.shader = fade_shader
 	patch.material = shader_material
