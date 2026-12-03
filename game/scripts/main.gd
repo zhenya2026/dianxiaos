@@ -55,6 +55,7 @@ var interaction_cooldown := 0.0
 var current_dialogue := ""
 var first_shop_purchase_done := false
 var story_stage := 0
+var zhao_repair_learned := false
 var daily_work_day := 0
 var factory_work_day := 0
 var repair_puzzle_day := 0
@@ -1056,6 +1057,8 @@ func _finish_repair_puzzle() -> void:
 	repair_puzzle_day = day
 	cash = snappedf(cash + 1.50, 0.01)
 	energy -= 8
+	zhao_repair_learned = true
+	_refresh_story_stage()
 	var puzzle_memory := "跟赵师傅学会了机器检修的基本顺序"
 	if not memories.has(puzzle_memory):
 		memories.append(puzzle_memory)
@@ -1144,6 +1147,8 @@ func _update_hud() -> void:
 		3:
 			quest_text = "去红星机械厂拜访赵师傅"
 		4:
+			quest_text = "跟赵师傅学会机器检修"
+		5:
 			quest_text = "第一天的街坊都认识了，继续探索清河"
 	quest_label.text = "第一章·回到清河\n" + quest_text
 	_update_world_lighting()
@@ -1179,6 +1184,7 @@ func _save_game() -> void:
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.set_value("story", "story_stage", story_stage)
+	cfg.set_value("story", "zhao_repair_learned", zhao_repair_learned)
 	cfg.set_value("world", "daily_work_day", daily_work_day)
 	cfg.set_value("world", "factory_work_day", factory_work_day)
 	cfg.set_value("world", "repair_puzzle_day", repair_puzzle_day)
@@ -1206,6 +1212,7 @@ func _load_game() -> void:
 		memories.append(str(saved_memory))
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
 	story_stage = int(cfg.get_value("story", "story_stage", 0))
+	zhao_repair_learned = bool(cfg.get_value("story", "zhao_repair_learned", false))
 	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
 	factory_work_day = int(cfg.get_value("world", "factory_work_day", 0))
 	repair_puzzle_day = int(cfg.get_value("world", "repair_puzzle_day", 0))
@@ -1229,6 +1236,8 @@ func _refresh_story_stage() -> void:
 			next_stage = 3
 		if met_npcs.has("wang") and met_npcs.has("laoliu") and met_npcs.has("zhao"):
 			next_stage = 4
+		if met_npcs.has("wang") and met_npcs.has("laoliu") and met_npcs.has("zhao") and zhao_repair_learned:
+			next_stage = 5
 	story_stage = next_stage
 	if story_stage == 3 and not memories.has("在清河老街认识了街坊"):
 		memories.append("在清河老街认识了街坊")
