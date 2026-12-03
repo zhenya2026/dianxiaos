@@ -76,6 +76,16 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 
-	print("Rebuild runtime interaction and save tests passed.")
 	game.queue_free()
+	await process_frame
+	var resumed_game = MainScript.new()
+	root.add_child(resumed_game)
+	await process_frame
+	assert(not resumed_game.dialogue_text.text.contains("1982年·清河"), "A resumed game should not replay the arrival prologue.")
+	assert(resumed_game.player.position == saved_position, "A fresh game instance should resume at the saved position.")
+	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
+	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
+
+	print("Rebuild runtime interaction and save tests passed.")
+	resumed_game.queue_free()
 	quit(0)
