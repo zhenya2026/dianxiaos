@@ -34,10 +34,14 @@ var relationships: Dictionary = {}
 var met_npcs: Array = []
 
 func _ready() -> void:
+	var has_save := FileAccess.file_exists(SAVE_PATH)
 	_build_world()
 	_build_hud()
 	_load_game()
 	_update_hud()
+	if not has_save:
+		memories.append("回到清河县")
+		_show_dialogue("1982年·清河", "三月的风还带着凉意。你叫林建国，十八岁，离开家乡几年后，终于回到了清河县。街口的自行车铃声、供销社门前的吆喝声，都和记忆里一样。今天先去买些日用品，再慢慢认认街坊。")
 
 func _process(delta: float) -> void:
 	elapsed += delta
