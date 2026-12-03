@@ -1103,7 +1103,7 @@ src, _npc_defs_count = re.subn(r'(?ms)^var npc_defs := \[.*?^\]', lambda _m: _np
 if _npc_defs_count != 1:
     raise SystemExit('Could not replace prototype NPC cast with authored residents.')
 src = src.replace('var relationships: Dictionary = {"小芳": 0, "老周": 0, "王师傅": 0, "陈大爷": 0, "赵班长": 0}', 'var relationships: Dictionary = {"王大爷": 0, "方婶": 0, "小明": 0, "赵师傅": 0, "刘大爷": 0}\nvar recorded_memories: Array[Dictionary] = []')
-src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")', 'const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")\nconst NPC_INTERACTION_CATALOG = preload("res://scripts/systems/npc_interaction_catalog.gd")')
+src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")', 'const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")\nconst NPC_INTERACTION_CATALOG = preload("res://scripts/systems/npc_interaction_catalog.gd")\nconst RELATIONSHIP_MODEL_SCRIPT = preload("res://scripts/systems/relationship_model.gd")\nvar relationship_model = RELATIONSHIP_MODEL_SCRIPT.new()')
 
 
 # Connect the authored resident data to the actual first-version interaction loop.
@@ -1131,9 +1131,11 @@ _interact_runtime = r'''func _interact() -> void:
 			_say(npc_name, "对方暂时没有想说的话。")
 			return
 		_say(npc_name + " · " + str(def.get("job", "街坊")), str(interaction.get("text", "")))
+		var world_day_id: int = year * 10000 + month * 100 + day
 		if first_meeting:
 			relationships[npc_name] = 1
 			var memory_id: String = str(interaction.get("memory_id", ""))
+			relationship_model.apply_interaction(npc_id, "first_meeting", 1.0, memory_id, world_day_id)
 			if not memory_id.is_empty():
 				var already_recorded := false
 				for memory in recorded_memories:
@@ -1151,6 +1153,10 @@ _interact_runtime = r'''func _interact() -> void:
 						"zone": current_zone
 					})
 					_show_toast("记忆册新增：初识" + npc_name)
+		else:
+			var relationship_record: Dictionary = relationship_model.get_relationship(npc_id)
+			if int(relationship_record.get("last_interaction_day", -1)) != world_day_id:
+				relationship_model.apply_interaction(npc_id, "conversation", 1.0, "", world_day_id)
 			if relationships.get("王大爷", 0) > 0 and relationships.get("方婶", 0) > 0 and relationships.get("刘大爷", 0) > 0:
 				quest_stage = maxi(quest_stage, 1)
 			if npc_name == "赵师傅":
@@ -1336,9 +1342,51 @@ _open_nearby_store_runtime = r'''func _open_nearby_store() -> void:
 		_say("提示", "走近供销社、集市或机械厂入口，再打开商店 / 互动。")
 '''
 
+_life_menu_runtime = r'''func _open_life_menu() -> void:
+	_show_modal("生活安排")
+	var box := _modal_box()
+	var actions := [
+		["吃饭（街边面摊）· ¥0.30", func(): _eat_meal()],
+		["休息一会儿 · 恢复体力", func(): _rest()],
+		["去机械厂打零工 · ¥2.50", func(): _work()],
+		["回家睡觉 · 推进到次日", func(): _sleep()]
+	]
+	for action in actions:
+		var button := Button.new()
+		button.text = action[0]
+		button.pressed.connect(action[1])
+		box.add_child(button)
+	var relationship_button := Button.new()
+	relationship_button.text = "查看街坊关系"
+	relationship_button.pressed.connect(_open_relationships)
+	box.add_child(relationship_button)
+	_add_modal_close(box)'''
+
+_relationships_runtime = r'''func _open_relationships() -> void:
+	_show_modal("街坊关系 · 熟悉、信任与亲近")
+	var box := _modal_box()
+	var id_by_name := {"王大爷":"wang", "方婶":"fang", "小明":"xiaoming", "赵师傅":"zhao", "刘大爷":"laoliu"}
+	for npc_name in ["王大爷", "方婶", "小明", "赵师傅", "刘大爷"]:
+		var npc_id: String = str(id_by_name[npc_name])
+		var record: Dictionary = relationship_model.get_relationship(npc_id)
+		var stage_names := {"stranger":"陌生", "acquaintance":"认识", "friend":"朋友", "close_friend":"亲近", "confidant":"知己"}
+		var label := Label.new()
+		label.text = "%s · %s\n熟悉 %.0f  信任 %.0f  亲近 %.0f  尊重 %.0f" % [
+			npc_name,
+			str(stage_names.get(str(record.get("stage", "stranger")), "陌生")),
+			float(record.get("familiarity", 0.0)),
+			float(record.get("trust", 0.0)),
+			float(record.get("closeness", 0.0)),
+			float(record.get("respect", 0.0))
+		]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(label)
+	_add_modal_close(box)'''
+
 for _name, _body in [
     ("_interact", _interact_runtime),
     ("_open_nearby_store", _open_nearby_store_runtime),
+    ("_open_life_menu", _life_menu_runtime),
     ("_enter_factory", _enter_factory_runtime),
     ("_leave_factory", _leave_factory_runtime),
     ("_work", _work_runtime),
@@ -1347,12 +1395,17 @@ for _name, _body in [
 ]:
     src = _replace_generated_function(src, _name, _body)
 
+if "func _open_relationships() -> void:" not in src:
+    src = src.replace("func _open_memory_book() -> void:", _relationships_runtime + "\nfunc _open_memory_book() -> void:", 1)
+
 if "func _open_memory_book() -> void:" not in src:
     src = src.replace("func _open_quest_log() -> void:", _memory_book_runtime + "\nfunc _open_quest_log() -> void:", 1)
 
 src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\n\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
-src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories}')
-src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\n\trecorded_memories.clear()\n\tfor memory in data.get("recorded_memories", []):\n\t\tif memory is Dictionary:\n\t\t\trecorded_memories.append(memory.duplicate(true))')
+src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories, "relationship_model": relationship_model.to_dict()}')
+src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\n\trecorded_memories.clear()\n\tfor memory in data.get("recorded_memories", []):\n\t\tif memory is Dictionary:\n\t\t\trecorded_memories.append(memory.duplicate(true))
+	if data.get("relationship_model", {}) is Dictionary:
+		relationship_model.from_dict(data.get("relationship_model", {}))')
 src = src.replace('player.position.distance_to(Vector2(835,850)) < 180', 'player.position.distance_to(Vector2(950,620)) < 145')
 
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
