@@ -63,6 +63,14 @@ jobs:
           grep -q 'func _npc_dialogue' game/scripts/main.gd
           grep -q 'walk_' game/scripts/player.gd
 
+      - name: Install gameplay systems and tests into the Godot project
+        run: |
+          set -euo pipefail
+          mkdir -p game/scripts/systems game/data/npcs game/tests
+          cp -a scripts/systems/. game/scripts/systems/
+          cp data/npcs/major_npcs.json game/data/npcs/
+          cp tests/test_gameplay_systems.gd game/tests/test_gameplay_systems.gd
+
       - name: Import project and parse all scripts
         run: |
           set -euo pipefail
@@ -71,6 +79,8 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/godot-import.log
           godot --headless --path game --quit-after 3 2>&1 | tee build/audit/godot-smoke.log
           ! grep -q "SCRIPT ERROR" build/audit/godot-smoke.log
+          godot --headless --path game --script res://tests/test_gameplay_systems.gd 2>&1 | tee build/audit/gameplay-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/gameplay-tests.log
 
       - uses: actions/cache@v4
         with:
