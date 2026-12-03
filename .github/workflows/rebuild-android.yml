@@ -1,11 +1,6 @@
-name: Rebuild Android First Slice
+name: Legacy Rebuild Package (manual only)
 on:
   workflow_dispatch:
-  push:
-    branches: [reference-art-rebuild]
-    paths:
-      - "Hutong1982-reference-rebuild-source.zip"
-      - ".github/workflows/rebuild-android.yml"
 
 permissions:
   contents: read
