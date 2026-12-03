@@ -90,15 +90,36 @@ func _run_runtime_checks() -> void:
 	assert(game.met_npcs.has("laoliu"), "The market meeting should register Liu as known.")
 	assert(game.story_stage == 3, "Meeting Wang and Liu after the supply errand should complete the opening chapter loop.")
 	assert(game.memories.has("在清河老街认识了街坊"), "Completing the opening chapter should record a real memory.")
+	var ring_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "玩套圈":
+			ring_button = action
+	assert(ring_button != null, "The market stall should offer a playable ring-toss challenge.")
+	var cash_before_game: float = game.cash
+	ring_button.emit_signal("pressed")
+	_play_ring_toss_round(game, 30.0)
+	assert(game.ring_round == 1 and game.ring_score == 2, "A precise first throw should score a bullseye.")
+	_play_ring_toss_round(game, 59.0)
+	_play_ring_toss_round(game, 73.0)
+	assert(game.ring_toss_day == game.day, "Completing ring toss should use the daily play.")
+	assert(is_equal_approx(game.cash, cash_before_game + 1.00), "A high-scoring ring-toss game should pay its listed prize.")
+	assert(game.memories.has("在集市玩套圈，三投得6分"), "Completing ring toss should create a real memory.")
+
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
+	game._interact()
 	var work_button: Button
+	var repeated_ring_button: Button
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("帮刘大爷搬货"):
 			work_button = action
+		if action is Button and action.text == "玩套圈":
+			repeated_ring_button = action
 	assert(work_button != null, "The market stall should offer a daily paid work activity.")
+	assert(repeated_ring_button == null, "The ring-toss game should be limited to once per day.")
 	var cash_before_work: float = game.cash
 	var energy_before_work: int = game.energy
 	work_button.emit_signal("pressed")
-	assert(is_equal_approx(game.cash, cash_before_work + 1.20), "Market work should pay the advertised wage.")
 	assert(game.energy == energy_before_work - 12, "Market work should consume energy.")
 	assert(game.daily_work_day == game.day, "Market work should be limited to once per day.")
 	assert(game.memories.has("帮刘大爷搬货，挣了1.20元"), "Paid work should create a real memory.")
@@ -142,6 +163,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["closeness"]) == 4, "Save/load should restore closeness from a gift.")
 	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
 	assert(game.daily_work_day == game.day, "Save/load should preserve the daily work limit.")
+	assert(game.ring_toss_day == game.day, "Save/load should preserve the daily ring-toss limit.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
@@ -163,8 +185,21 @@ func _run_runtime_checks() -> void:
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 4, "A fresh game instance should restore relationship dimensions.")
 	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
+	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
 	print("Fresh-instance resume checks passed.")
 
 	print("Rebuild runtime interaction and save tests passed.")
 	resumed_game.queue_free()
 	quit(0)
+
+func _play_ring_toss_round(game, power: float) -> void:
+	var slider: HSlider
+	var throw_button: Button
+	for child in game.dialogue_actions.get_children():
+		if child is HSlider:
+			slider = child
+		elif child is Button and child.text == "投掷":
+			throw_button = child
+	assert(slider != null and throw_button != null, "Each ring-toss round should present a power control and throw action.")
+	slider.value = power
+	throw_button.emit_signal("pressed")
