@@ -174,6 +174,7 @@ func _run_runtime_checks() -> void:
 
 	game._travel_to_location("home")
 	assert(game.current_location == "home", "Travel should switch to the residential courtyard.")
+	assert(_has_visible_npc(game, "方婶"), "Fang should be present at home during her morning routine.")
 	assert(game.background_sprite.texture.resource_path.ends_with("scene-home.jpg"), "The courtyard should use its supplied pixel-art background.")
 	game._interact_location()
 	assert(game.dialogue_text.text.contains("居民大院"), "The courtyard should provide a location-specific interaction.")
@@ -192,6 +193,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Cooking should create a real memory.")
 	game._travel_to_location("school")
 	assert(game.current_location == "school", "Travel should switch to the school.")
+	assert(_has_visible_npc(game, "小明") and _has_visible_npc(game, "小女孩"), "Schoolchildren should appear at school during class hours.")
 	game._interact_location()
 	assert(game.memories.has("看了清河小学的春季公告"), "Reading the school notice should create a memory.")
 	game._travel_to_location("market")
@@ -215,6 +217,7 @@ func _run_runtime_checks() -> void:
 	assert(game.factory_work_day == game.day, "Factory work should be limited to once per day.")
 	game._travel_to_location("street")
 	assert(game.current_location == "street", "The player should be able to return to the old street.")
+	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "刘大爷"), "Street residents should return to their scheduled old-street positions.")
 	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
 	saved_position = game.player.position
 	game._save_game()
@@ -269,3 +272,10 @@ func _play_ring_toss_round(game, power: float) -> void:
 	assert(slider != null and throw_button != null, "Each ring-toss round should present a power control and throw action.")
 	slider.value = power
 	throw_button.emit_signal("pressed")
+
+func _has_visible_npc(game, npc_name: String) -> bool:
+	for item in game.npc_data:
+		var body: CharacterBody2D = item.node
+		if body.name == npc_name:
+			return body.visible
+	return false
