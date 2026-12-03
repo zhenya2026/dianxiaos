@@ -330,6 +330,7 @@ func _build_weather_layer() -> void:
 	weather_layer.add_child(snow_particles)
 
 func _update_weather() -> void:
+	var previous_weather := weather
 	var cycle := posmod(calendar_day - 1, 7)
 	if calendar_month == 12 or calendar_month <= 2:
 		if cycle == 2 or cycle == 5:
@@ -352,10 +353,11 @@ func _update_weather() -> void:
 			weather = "多云"
 		else:
 			weather = "晴"
-	if rain_particles != null:
-		rain_particles.emitting = weather == "小雨" or weather == "阵雨"
-	if snow_particles != null:
-		snow_particles.emitting = weather == "小雪"
+	if previous_weather != weather:
+		if rain_particles != null:
+			rain_particles.emitting = weather == "小雨" or weather == "阵雨"
+		if snow_particles != null:
+			snow_particles.emitting = weather == "小雪"
 
 func _build_location_collision_groups() -> void:
 	var original_location := current_location
