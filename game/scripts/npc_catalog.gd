@@ -17,11 +17,13 @@ static func characters() -> Array:
 
 static func character_for_name(display_name: String) -> Dictionary:
 	_ensure_loaded()
-	return (_by_name.get(display_name, {}) as Dictionary).duplicate(true)
+	var entry: Variant = _by_name.get(display_name, {})
+	return entry.duplicate(true) if entry is Dictionary else {}
 
 static func character_for_id(npc_id: String) -> Dictionary:
 	_ensure_loaded()
-	return (_by_id.get(npc_id, {}) as Dictionary).duplicate(true)
+	var entry: Variant = _by_id.get(npc_id, {})
+	return entry.duplicate(true) if entry is Dictionary else {}
 
 static func validate() -> bool:
 	_ensure_loaded()
