@@ -39,19 +39,24 @@ func _run_runtime_checks() -> void:
 	assert(game.met_npcs.has("wang"), "Talking to Wang should register the first meeting.")
 	assert(int(game.relationships["wang"]["familiarity"]) == 8, "A first meeting should establish initial familiarity.")
 	assert(game.memories.has("初次认识：王大爷"), "A first meeting should create a real memory entry.")
-	assert(game.dialogue_actions.get_child_count() == 1, "A neighbor should offer a gift action when the player has food.")
-	var gift_button: Button = game.dialogue_actions.get_child(0)
+	assert(game.dialogue_actions.get_child_count() >= 1, "A neighbor should offer gift actions for available food.")
+	var gift_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "送一个窝头":
+			gift_button = action
+	assert(gift_button != null, "Wang should offer a selectable favorite gift.")
 	gift_button.emit_signal("pressed")
 	assert(int(game.bag.get("窝头", 0)) == 0, "Giving a gift should consume one food item.")
-	assert(int(game.relationships["wang"]["closeness"]) == 3, "A thoughtful gift should build closeness.")
-	assert(int(game.relationships["wang"]["trust"]) == 4, "A thoughtful gift should build trust.")
+	assert(int(game.relationships["wang"]["closeness"]) == 4, "A favorite gift should build extra closeness.")
+	assert(int(game.relationships["wang"]["trust"]) == 5, "A favorite gift should build extra trust.")
+	assert(int(game.relationships["wang"]["respect"]) == 1, "A favorite gift should also build respect.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "A gift should create a shared memory.")
 	print("Gift checks passed.")
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
 	game._interact()
-	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Repeated same-day conversation must not farm familiarity.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 11, "Repeated same-day conversation must not farm familiarity.")
 	assert(game.dialogue_actions.get_child_count() == 0, "A neighbor should not accept repeated gifts on the same day.")
 	print("Daily interaction limit checks passed.")
 
@@ -133,8 +138,8 @@ func _run_runtime_checks() -> void:
 	assert(int(game.bag.get("窝头", 0)) == 0, "Save/load should preserve consumed food.")
 	assert(game.energy == 68, "Save/load should restore energy after eating.")
 	assert(game.met_npcs.has("wang"), "Save/load should restore first meetings.")
-	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Save/load should restore neighbor relationships.")
-	assert(int(game.relationships["wang"]["closeness"]) == 3, "Save/load should restore closeness from a gift.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 11, "Save/load should restore neighbor relationships.")
+	assert(int(game.relationships["wang"]["closeness"]) == 4, "Save/load should restore closeness from a gift.")
 	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
 	assert(game.daily_work_day == game.day, "Save/load should preserve the daily work limit.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
@@ -155,7 +160,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.player.position == saved_position, "A fresh game instance should resume at the saved position.")
 	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
-	assert(int(resumed_game.relationships["wang"]["closeness"]) == 3, "A fresh game instance should restore relationship dimensions.")
+	assert(int(resumed_game.relationships["wang"]["closeness"]) == 4, "A fresh game instance should restore relationship dimensions.")
 	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	print("Fresh-instance resume checks passed.")
