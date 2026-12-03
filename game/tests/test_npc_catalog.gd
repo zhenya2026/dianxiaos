@@ -1,0 +1,23 @@
+extends SceneTree
+
+const Catalog = preload("res://scripts/npc_catalog.gd")
+const Schedules = preload("res://scripts/npc_schedule.gd")
+
+func _initialize() -> void:
+	call_deferred("_run_checks")
+
+func _run_checks() -> void:
+	assert(Catalog.validate(), "NPC catalog validation failed: " + Catalog.load_error())
+	assert(Schedules.validate_routines(), "NPC schedule validation failed: " + Schedules.load_error())
+	var expected_ids := ["wang", "fang", "xiaoming", "laoliu", "girl", "postman", "zhao"]
+	var entries := Catalog.characters()
+	assert(entries.size() == expected_ids.size(), "NPC catalog should expose seven characters.")
+	for index in range(expected_ids.size()):
+		var entry: Dictionary = entries[index]
+		assert(str(entry.get("id", "")) == expected_ids[index], "NPC catalog order/ID mismatch.")
+		assert(not Catalog.character_for_name(str(entry.get("display_name", ""))).is_empty(), "NPC name lookup failed.")
+		assert(not Catalog.character_for_id(expected_ids[index]).is_empty(), "NPC ID lookup failed.")
+	assert(Catalog.character_for_id("zhao").get("movement") == "static", "Zhao should remain a static scheduled resident.")
+	assert(Catalog.character_for_id("wang").get("movement") == "scheduled", "Wang should remain schedule-driven.")
+	print("Data-driven NPC catalog tests passed.")
+	quit()
