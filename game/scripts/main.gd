@@ -24,6 +24,7 @@ const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
 const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
 const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
 const FARMING_SYSTEM = preload("res://scripts/farming_system.gd")
+const FISHING_SYSTEM = preload("res://scripts/fishing_system.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
@@ -33,6 +34,9 @@ var DEPARTMENT_GOODS: Dictionary = {}
 var MARKET_SELL_PRICES: Dictionary = {}
 var COOKING_RECIPES: Dictionary = {}
 var farming_system
+var fishing_system
+var fishing_skill := 0
+var fish_caught_total := 0
 var farm_plots: Array[Dictionary] = []
 
 var player: CharacterBody2D
@@ -110,6 +114,8 @@ func _ready() -> void:
 		MARKET_SELL_PRICES = GAME_CATALOG.market_sell_prices()
 		COOKING_RECIPES = GAME_CATALOG.cooking_recipes()
 	farming_system = FARMING_SYSTEM.new()
+	fishing_system = FISHING_SYSTEM.new()
+	MARKET_SELL_PRICES.merge({"鲫鱼": 0.35, "鲤鱼": 0.65, "草鱼": 0.90}, true)
 	for plot_index in range(4):
 		farm_plots.append(farming_system.create_plot("yard_%02d" % (plot_index + 1)))
 	_build_world()
