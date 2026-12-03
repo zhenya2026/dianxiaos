@@ -11,8 +11,8 @@
       "to_minute": 360,
       "map_id": "home",
       "target_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "activity_key": "npc.activity.sleeping",
       "pose": "sleep",
@@ -23,8 +23,8 @@
       "to_minute": 450,
       "map_id": "home",
       "target_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "activity_key": "npc.activity.prepare_school",
       "pose": "idle",
@@ -35,8 +35,8 @@
       "to_minute": 720,
       "map_id": "school",
       "target_world_px": [
-        760,
-        520
+        1900,
+        1300
       ],
       "activity_key": "npc.activity.class_morning",
       "pose": "studying",
@@ -47,8 +47,8 @@
       "to_minute": 780,
       "map_id": "home",
       "target_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "activity_key": "npc.activity.home_meal",
       "pose": "eating",
@@ -59,8 +59,8 @@
       "to_minute": 1020,
       "map_id": "school",
       "target_world_px": [
-        760,
-        520
+        1900,
+        1300
       ],
       "activity_key": "npc.activity.class_afternoon",
       "pose": "studying",
@@ -71,8 +71,8 @@
       "to_minute": 1200,
       "map_id": "street",
       "target_world_px": [
-        980,
-        490
+        2450,
+        1225
       ],
       "activity_key": "npc.activity.after_school_play",
       "pose": "playing",
@@ -83,8 +83,8 @@
       "to_minute": 1440,
       "map_id": "home",
       "target_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "activity_key": "npc.activity.homework",
       "pose": "writing",
