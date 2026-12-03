@@ -57,6 +57,8 @@ jobs:
           grep -q 'idle_down' scripts/main.gd
           grep -q 'idle_left' scripts/systems/npc_activity_catalog.gd
           grep -q 'npc_schedule_weekday = weekday' scripts/main.gd
+          grep -q 'npc.visible = npc.name in \["王大爷", "方婶", "小明"\]' scripts/main.gd
+          grep -q 'npc.visible = npc.name == "刘大爷"' scripts/main.gd
           grep -q 'func _open_relationships' scripts/main.gd
           grep -q 'actions.offset_left = -540' scripts/main.gd
           grep -q 'var scroll := ScrollContainer.new()' scripts/main.gd
