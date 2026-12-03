@@ -147,11 +147,6 @@ func _build_world() -> void:
 	background_sprite.centered = false
 	background_sprite.position = Vector2.ZERO
 	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var seam_shader := Shader.new()
-	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nvoid fragment() {\n vec4 base = texture(TEXTURE, UV);\n float seam = 1.0 - smoothstep(0.0, 0.014, abs(UV.x - 0.637));\n float vertical = smoothstep(0.12, 0.18, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, UV - vec2(0.008, 0.0));\n vec4 right_sample = texture(TEXTURE, UV + vec2(0.008, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.52;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
-	var seam_material := ShaderMaterial.new()
-	seam_material.shader = seam_shader
-	background_sprite.material = seam_material
 	add_child(background_sprite)
 
 	world_modulate = CanvasModulate.new()
@@ -235,6 +230,9 @@ func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 func _build_street_foreground() -> void:
 	_add_scene_fringe_patch(Rect2(770, 146, 120, 34), 0.0)
 	_add_scene_fringe_patch(Rect2(1132, 232, 280, 36), -1.6)
+	_add_soft_actor_patch("res://assets/migration/patch-fang.png", Rect2(733, 203, 124, 114), 0.0)
+	_add_soft_actor_patch("res://assets/migration/patch-zhao.png", Rect2(1326, 580, 108, 108), -1.4)
+	_add_soft_actor_patch("res://assets/migration/patch-laoliu.png", Rect2(1516, 336, 84, 124), -0.7)
 	var lantern_texture: Texture2D = load("res://assets/migration/prop-lantern.png")
 	var lantern_pivot := Node2D.new()
 	lantern_pivot.name = "HangingRedLantern"
@@ -299,6 +297,25 @@ func _build_school_flag() -> void:
 	flag_layer.add_child(school_flag)
 	flag_layer.visible = false
 	school_flag.set_meta("flag_layer", flag_layer)
+
+func _add_soft_actor_patch(texture_path: String, region: Rect2, phase: float) -> void:
+	if not ResourceLoader.exists(texture_path):
+		return
+	var patch := Sprite2D.new()
+	patch.name = "BreathingSceneNPC"
+	patch.texture = load(texture_path)
+	patch.centered = false
+	patch.position = region.position
+	patch.scale = Vector2(region.size.x / patch.texture.get_width(), region.size.y / patch.texture.get_height())
+	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	patch.z_index = 40
+	var mask_shader := Shader.new()
+	mask_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 source = texture(TEXTURE, UV);\n vec2 ellipse_uv = (UV - vec2(0.5, 0.46)) / vec2(0.52, 0.52);\n float radius = length(ellipse_uv);\n float mask = 1.0 - smoothstep(0.58, 0.76, radius);\n COLOR = vec4(source.rgb, source.a * mask);\n}"
+	var mask_material := ShaderMaterial.new()
+	mask_material.shader = mask_shader
+	patch.material = mask_material
+	foreground_layers.add_child(patch)
+	foreground_patches.append({"node":patch, "base_position":patch.position, "base_scale":patch.scale, "phase":phase, "kind":"breathe_patch"})
 
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
@@ -480,8 +497,6 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 		grass_item.node.visible = str(grass_item.location) == location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
 	background_sprite.texture = load(str(location.texture))
-	if background_sprite.material is ShaderMaterial:
-		background_sprite.material.set_shader_parameter("soften_street_patch", location_key == "street")
 	foreground_layers.visible = location_key == "street"
 	if minimap != null:
 		minimap.texture = background_sprite.texture
