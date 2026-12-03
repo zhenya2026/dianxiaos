@@ -25,38 +25,9 @@ const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
 const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
 const FARMING_SYSTEM = preload("res://scripts/farming_system.gd")
 const FISHING_SYSTEM = preload("res://scripts/fishing_system.gd")
+const RELATIONSHIP_SYSTEM = preload("res://scripts/relationship_system.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
-const RELATIONSHIP_MILESTONES := {
-	"wang": [
-		"王大爷把旧棋盘从柜子里拿出来，棋子缺了两枚。他说，棋盘不怕旧，怕的是再没人愿意坐下来。",
-		"王大爷终于讲起那位老棋友远行的缘由。他把棋盘推到你面前：以后这张桌子，不会总空着了。"
-	],
-	"fang": [
-		"方婶把刚晾好的围裙叠起来，说起孩子小时候总爱在院门口等她。她忽然笑了：如今院门口又有人来串门了。",
-		"方婶把一把家门钥匙托你暂时保管，说她去买菜时，若院里的煤炉忘了看，请帮忙照应一下。"
-	],
-	"xiaoming": [
-		"小明把一张画递给你。画上是院子、树和几个挨在一起的人，角落里写着：清河真好。",
-		"小明说长大后想当修理工，让坏掉的东西重新转起来。他请你做第一个见证他练习的人。"
-	],
-	"laoliu": [
-		"刘大爷把摊位边的小板凳擦了擦，说这位置以前总留给老熟客。今天起，你来时也有地方坐了。",
-		"刘大爷教你认集市里几种老秤砣，还说做买卖最要紧的不是多赚几分，是让熟人下回还愿意来。"
-	],
-		"girl": [
-		"小女孩唱起新学的歌，唱到一半忘了词，自己先笑了。她说等练熟了，要唱给整个院子听。",
-		"小女孩把一朵压平的小花夹进你的记忆册，说这是她找到的春天，要送给愿意听她唱歌的人。"
-	],
-	"postman": [
-		"邮递员从邮包里拿出一张旧明信片，说有些信走得慢，但只要有人等，就值得送到。",
-		"邮递员请你帮忙记住一位搬走的老街坊的新地址。他说，街巷会变，惦记一个人的心意不该断。"
-	],
-	"zhao": [
-		"赵师傅让你摸了摸工具箱里磨得发亮的扳手，说手艺不是一天练成的，肯认真学的人总会有自己的工具。",
-		"赵师傅把一把旧钢尺交给你，说这把尺跟过他许多年。以后遇到难题，先量准、看清，再动手。"
-	]
-}
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var FOOD_EFFECTS: Dictionary = {}
@@ -65,6 +36,7 @@ var MARKET_SELL_PRICES: Dictionary = {}
 var COOKING_RECIPES: Dictionary = {}
 var farming_system
 var fishing_system
+var relationship_system
 var fishing_skill := 0
 var fish_caught_total := 0
 var farm_plots: Array[Dictionary] = []
@@ -145,6 +117,7 @@ func _ready() -> void:
 		COOKING_RECIPES = GAME_CATALOG.cooking_recipes()
 	farming_system = FARMING_SYSTEM.new()
 	fishing_system = FISHING_SYSTEM.new()
+	relationship_system = RELATIONSHIP_SYSTEM.new()
 	MARKET_SELL_PRICES.merge({"鲫鱼": 0.35, "鲤鱼": 0.65, "草鱼": 0.90}, true)
 	for plot_index in range(4):
 		farm_plots.append(farming_system.create_plot("yard_%02d" % (plot_index + 1)))
@@ -1394,6 +1367,7 @@ func _talk_to_npc(nearest: Dictionary) -> void:
 	if npc_key == "zhao" and current_location == "factory":
 		_add_factory_work_action()
 		_add_repair_puzzle_action()
+	_save_game()
 	_update_hud()
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
@@ -1541,21 +1515,19 @@ func _give_item_to_neighbor(npc_key: String, npc_name: String, item_name: String
 	_update_hud()
 
 func _check_relationship_milestone(npc_key: String) -> String:
-	if not RELATIONSHIP_MILESTONES.has(npc_key):
-		return ""
 	var relation: Dictionary = relationships.get(npc_key, {})
-	var closeness := int(relation.get("closeness", 0))
-	var milestones: Array = RELATIONSHIP_MILESTONES[npc_key]
-	var reached_event := ""
-	for index in range(milestones.size()):
-		var threshold := 10 if index == 0 else 25
-		var event_key := "关系片段:%s:%d" % [npc_key, index + 1]
-		if closeness >= threshold and not memories.has(event_key):
-			memories.append(event_key)
-			var event_text := str(milestones[index])
-			memories.append(event_text)
-			reached_event = event_text
-	return reached_event
+	var unlocked: Dictionary = {}
+	for memory in memories:
+		var memory_key := str(memory)
+		if memory_key.begins_with("关系片段:" + npc_key + ":"):
+			unlocked[memory_key] = true
+	var result: Dictionary = relationship_system.check(npc_key, int(relation.get("closeness", 0)), unlocked.keys())
+	var event_texts: Array = result.get("event_texts", [])
+	var event_keys: Array = result.get("event_keys", [])
+	for index in range(event_keys.size()):
+		memories.append(str(event_keys[index]))
+		memories.append(str(event_texts[index]))
+	return str(event_texts.back()) if not event_texts.is_empty() else ""
 
 func _npc_key(npc_name: String) -> String:
 	match npc_name:
