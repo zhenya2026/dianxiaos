@@ -106,6 +106,8 @@ jobs:
           grep -q 'func _interact_location' game/scripts/main.gd
           grep -q 'func _do_factory_work' game/scripts/main.gd
           grep -q 'func _cook_wotou' game/scripts/main.gd
+          grep -q 'func _find_nearest_visible_npc' game/scripts/main.gd
+          grep -q '_location_for_activity' game/scripts/npc_schedule.gd
           grep -q 'LOCATION_DATA' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
           grep -q '1982年·清河' game/scripts/main.gd
