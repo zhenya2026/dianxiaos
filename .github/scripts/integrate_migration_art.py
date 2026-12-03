@@ -195,9 +195,12 @@ school_branch = '''	elif zone_name == "school":
 				npc.position = Vector2(1010, 500)
 	elif zone_name == "market":
 		current_zone = "market"'''
-if market_branch not in src:
-    raise SystemExit("Could not wire the school scene switch.")
-src = src.replace(market_branch, school_branch, 1)
+# The generated district switch may already use a match statement with a school case.
+# Only patch the older if/elif form when no school case is present.
+if '"school":' not in src and 'elif zone_name == "school":' not in src:
+    if market_branch not in src:
+        raise SystemExit("Could not wire the school scene switch.")
+    src = src.replace(market_branch, school_branch, 1)
 
 main.write_text(src, encoding="utf-8")
 print("Integrated supplied 1982 scene plates and 5x4 character walk sheets; retained source aspect ratio.")
