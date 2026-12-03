@@ -839,6 +839,76 @@ func _rest_for_hour() -> void:
 	_update_hud()
 	_show_dialogue("歇脚", "你找了个背风的地方坐下，听着街坊的闲谈歇了一小时。体力恢复了一些。")
 
+func _show_travel_menu() -> void:
+	_show_dialogue("清河地图", "从街口出发，可以去附近几个熟悉的地方走走。每次出门会花十分钟，也会消耗一点体力。")
+	for key in ["street", "home", "school", "market", "factory"]:
+		if key == current_location:
+			continue
+		var location: Dictionary = LOCATION_DATA[key]
+		var travel_button := Button.new()
+		travel_button.text = str(location.name)
+		travel_button.custom_minimum_size = Vector2(112, 38)
+		travel_button.pressed.connect(_travel_to_location.bind(key))
+		dialogue_actions.add_child(travel_button)
+
+func _travel_to_location(location_key: String) -> void:
+	if not LOCATION_DATA.has(location_key) or location_key == current_location:
+		return
+	_advance_time(10)
+	energy = maxi(0, energy - 2)
+	_apply_location(location_key, true)
+	var location: Dictionary = LOCATION_DATA[location_key]
+	var visit_memory := "第一次来到%s" % str(location.name)
+	if not memories.has(visit_memory):
+		memories.append(visit_memory)
+	_update_hud()
+	_show_dialogue(str(location.name), str(location.description))
+
+func _interact_location() -> void:
+	match current_location:
+		"home":
+			_show_dialogue("居民大院", "院子里安静下来，你可以在背风处歇一会儿。")
+			var rest_action := Button.new()
+			rest_action.text = "在院子里歇一小时"
+			rest_action.custom_minimum_size = Vector2(180, 38)
+			rest_action.pressed.connect(_rest_for_hour)
+			dialogue_actions.add_child(rest_action)
+		"school":
+			_show_dialogue("清河小学公告栏", "春季劳动课安排已经贴出来了：周五下午打扫操场，记得带上自己的小扫帚。")
+			var notice_memory := "看了清河小学的春季公告"
+			if not memories.has(notice_memory):
+				memories.append(notice_memory)
+		"market":
+			_buy_from_supply_coop()
+		"factory":
+			_show_dialogue("红星机械厂门卫", "车间今天需要人手整理工具和零件。做完这班活儿，能领两块钱工钱。")
+			_add_factory_work_action()
+		_:
+			_show_dialogue("街巷", "这里暂时没有可以互动的地点。")
+
+func _add_factory_work_action() -> void:
+	if factory_work_day == day:
+		return
+	var work_button := Button.new()
+	work_button.text = "整理工具（挣2.00元）"
+	work_button.custom_minimum_size = Vector2(180, 38)
+	work_button.pressed.connect(_do_factory_work)
+	dialogue_actions.add_child(work_button)
+
+func _do_factory_work() -> void:
+	if factory_work_day == day:
+		return
+	if energy < 20:
+		_show_dialogue("车间师傅", "先歇一歇，没力气的时候别勉强干活。")
+		return
+	energy -= 20
+	cash = snappedf(cash + 2.00, 0.01)
+	factory_work_day = day
+	if not memories.has("在红星机械厂帮忙整理工具，挣了2元"):
+		memories.append("在红星机械厂帮忙整理工具，挣了2元")
+	_show_dialogue("车间师傅", "工具都归置好了，干得不错。这是今天的工钱，拿好。")
+	_update_hud()
+
 func _save_and_notify() -> void:
 	_save_game()
 	_show_dialogue("记事本", "今天的生活已经记下了。下次回来，可以从这里继续。")
@@ -969,6 +1039,9 @@ func _load_game() -> void:
 	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
 	factory_work_day = int(cfg.get_value("world", "factory_work_day", 0))
 	ring_toss_day = int(cfg.get_value("world", "ring_toss_day", 0))
+	var saved_location := str(cfg.get_value("world", "current_location", "street"))
+	current_location = saved_location if LOCATION_DATA.has(saved_location) else "street"
+	_apply_location(current_location, false)
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
 	for saved_npc in saved_met:
