@@ -21,11 +21,19 @@ func _run_runtime_checks() -> void:
 	assert(game.met_npcs.has("wang"), "Talking to Wang should register the first meeting.")
 	assert(int(game.relationships["wang"]["familiarity"]) == 8, "A first meeting should establish initial familiarity.")
 	assert(game.memories.has("初次认识：王大爷"), "A first meeting should create a real memory entry.")
+	assert(game.dialogue_actions.get_child_count() == 1, "A neighbor should offer a gift action when the player has food.")
+	var gift_button: Button = game.dialogue_actions.get_child(0)
+	gift_button.emit_signal("pressed")
+	assert(int(game.bag.get("窝头", 0)) == 0, "Giving a gift should consume one food item.")
+	assert(int(game.relationships["wang"]["closeness"]) == 3, "A thoughtful gift should build closeness.")
+	assert(int(game.relationships["wang"]["trust"]) == 4, "A thoughtful gift should build trust.")
+	assert(game.memories.has("给王大爷送了一个窝头"), "A gift should create a shared memory.")
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
 	game._interact()
-	assert(int(game.relationships["wang"]["familiarity"]) == 8, "Repeated same-day conversation must not farm familiarity.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Repeated same-day conversation must not farm familiarity.")
+	assert(game.dialogue_actions.get_child_count() == 0, "A neighbor should not accept repeated gifts on the same day.")
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
@@ -40,6 +48,10 @@ func _run_runtime_checks() -> void:
 	assert(is_equal_approx(game.cash, cash_before - 0.20), "Buying cabbage should deduct the listed price.")
 	assert(int(game.bag.get("白菜", 0)) == cabbage_before + 1, "Buying cabbage should add one item to the bag.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Shop stock should decrease after a purchase.")
+	var wotou_button: Button = game.dialogue_actions.get_child(4)
+	wotou_button.emit_signal("pressed")
+	assert(int(game.bag.get("窝头", 0)) == 1, "Buying staple food should add it to the bag.")
+	assert(int(game.shop_stock["窝头"]) == 19, "Staple food stock should decrease after purchase.")
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
 	assert(game.quest_label.text.contains("买到生活用品"), "The opening quest text should reflect the actual purchase objective.")
 
@@ -50,7 +62,7 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_actions.get_child_count() == 1, "The bag should offer an action for edible food.")
 	var eat_button: Button = game.dialogue_actions.get_child(0)
 	eat_button.emit_signal("pressed")
-	assert(int(game.bag.get("窝头", 0)) == wotou_before - 1, "Eating should consume one staple food item.")
+	assert(int(game.bag.get("窝头", 0)) == wotou_before, "Eating should consume one staple food item.")
 	assert(game.energy == mini(100, energy_before + 18), "Eating should restore energy.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Eating should create a real memory.")
 
@@ -71,9 +83,11 @@ func _run_runtime_checks() -> void:
 	assert(int(game.bag.get("窝头", 0)) == 0, "Save/load should preserve consumed food.")
 	assert(game.energy == 68, "Save/load should restore energy after eating.")
 	assert(game.met_npcs.has("wang"), "Save/load should restore first meetings.")
-	assert(int(game.relationships["wang"]["familiarity"]) == 8, "Save/load should restore neighbor relationships.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Save/load should restore neighbor relationships.")
+	assert(int(game.relationships["wang"]["closeness"]) == 3, "Save/load should restore closeness from a gift.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
+	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 
 	game.queue_free()
@@ -85,6 +99,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.player.position == saved_position, "A fresh game instance should resume at the saved position.")
 	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
+	assert(int(resumed_game.relationships["wang"]["closeness"]) == 3, "A fresh game instance should restore relationship dimensions.")
 
 	print("Rebuild runtime interaction and save tests passed.")
 	resumed_game.queue_free()
