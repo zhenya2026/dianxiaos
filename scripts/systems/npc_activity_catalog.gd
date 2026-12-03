@@ -36,21 +36,21 @@ static func activity_label(activity_name: String) -> String:
 
 static func facing_animation(activity_name: String) -> String:
 	var facings := {
-		"play_chess": "walk_down",
-		"read_old_newspaper": "walk_left",
-		"prepare_breakfast": "walk_down",
-		"cook_and_rest": "walk_left",
-		"mend_clothes_and_chat": "walk_down",
-		"prepare_dinner": "walk_down",
-		"attend_school": "walk_down",
-		"play_with_friends": "walk_down",
-		"repair_bicycle": "walk_left",
-		"machine_repair": "walk_left",
-		"teach_apprentice": "walk_right",
-		"lunch": "walk_down",
-		"sell_goods": "walk_down",
-		"sell_and_chat": "walk_down",
-		"set_up_stall": "walk_down",
-		"buy_groceries": "walk_down"
+		"play_chess": "idle_down",
+		"read_old_newspaper": "idle_left",
+		"prepare_breakfast": "idle_down",
+		"cook_and_rest": "idle_left",
+		"mend_clothes_and_chat": "idle_down",
+		"prepare_dinner": "idle_down",
+		"attend_school": "idle_down",
+		"play_with_friends": "idle_down",
+		"repair_bicycle": "idle_left",
+		"machine_repair": "idle_left",
+		"teach_apprentice": "idle_right",
+		"lunch": "idle_down",
+		"sell_goods": "idle_down",
+		"sell_and_chat": "idle_down",
+		"set_up_stall": "idle_down",
+		"buy_groceries": "idle_down"
 	}
 	return str(facings.get(activity_name, "idle"))
