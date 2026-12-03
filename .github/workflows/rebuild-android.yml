@@ -1,0 +1,116 @@
+name: Rebuild Android First Slice
+on:
+  workflow_dispatch:
+  push:
+    branches: [reference-art-rebuild]
+    paths:
+      - "Hutong1982-reference-rebuild-source.zip"
+      - ".github/workflows/rebuild-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: reference-art-rebuild
+
+      - name: Check rebuild source package
+        run: |
+          set -euo pipefail
+          test -s Hutong1982-reference-rebuild-source.zip
+          mkdir -p rebuild
+          unzip -q Hutong1982-reference-rebuild-source.zip -d .
+          test -s rebuild/project.godot
+          test -s rebuild/scenes/street.tscn
+          test -s rebuild/scripts/street.gd
+          test -s rebuild/assets/qinghe_street_base.png
+          test -s rebuild/assets/player_lin_jianguo_idle.png
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot 4.3 and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          godot --version
+
+      - name: Prepare stable debug signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android" rebuild/build/android
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("rebuild/export_presets.cfg")
+          s=p.read_text(encoding="utf-8")
+          s=s.replace('custom_template/debug=""', 'custom_template/debug=""')
+          marker='[preset.0.options]'
+          additions='keystore/debug="' + str(Path.home() / ".android/debug.keystore") + '"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"'
+          if 'keystore/debug=' not in s:
+              s=s.replace(marker, marker + "\n" + additions, 1)
+          p.write_text(s,encoding="utf-8")
+          PY
+
+      - name: Import and parse Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path rebuild --quit 2>&1 | tee rebuild/import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" rebuild/import.log; then
+            exit 1
+          fi
+
+      - name: Run first-slice smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path rebuild --script res://tests/smoke_test.gd 2>&1 | tee rebuild/smoke-test.log
+          grep -q "REFERENCE REBUILD SMOKE TEST PASSED" rebuild/smoke-test.log
+
+      - name: Export Android ARM64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path rebuild --export-debug Android rebuild/build/android/Hutong1982-Reference-Rebuild.apk
+          test -s rebuild/build/android/Hutong1982-Reference-Rebuild.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-Reference-Rebuild-Android
+          path: rebuild/build/android/Hutong1982-Reference-Rebuild.apk
+          if-no-files-found: error
+          retention-days: 14
