@@ -308,6 +308,7 @@ func _run_runtime_checks() -> void:
 	assert(game.current_location == "market", "Travel should switch to the market scene.")
 	assert(game.market_lanterns.size() == 4 and game.market_lantern_layer.visible, "Market red lanterns should sway in the market scene.")
 	assert(game.cycling_rigs[0].node.visible and game.cycling_rigs[1].node.visible, "Cyclists should animate in the market scene.")
+	assert(game.market_crowd.size() == 2 and game.market_crowd[0].node.visible and game.market_crowd[1].node.visible, "The market crowd should have breathing idle animations.")
 	assert(_has_visible_npc(game, "刘大爷"), "Liu should be present at his market stall during market hours.")
 	game._interact_location()
 	assert(game.dialogue_actions.get_child_count() == 7, "The market should provide five supply-shop actions and two sell actions for carried food.")
