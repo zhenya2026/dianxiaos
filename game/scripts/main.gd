@@ -147,6 +147,11 @@ func _build_world() -> void:
 	background_sprite.centered = false
 	background_sprite.position = Vector2.ZERO
 	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var seam_shader := Shader.new()
+	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nvoid fragment() {\n vec4 base = texture(TEXTURE, UV);\n float seam = 1.0 - smoothstep(0.0, 0.014, abs(UV.x - 0.637));\n float vertical = smoothstep(0.12, 0.18, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, UV - vec2(0.008, 0.0));\n vec4 right_sample = texture(TEXTURE, UV + vec2(0.008, 0.0));\n float blend_amount = seam * vertical * (0.52 if soften_street_patch else 0.0);\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
+	var seam_material := ShaderMaterial.new()
+	seam_material.shader = seam_shader
+	background_sprite.material = seam_material
 	add_child(background_sprite)
 
 	world_modulate = CanvasModulate.new()
@@ -475,6 +480,8 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 		grass_item.node.visible = str(grass_item.location) == location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
 	background_sprite.texture = load(str(location.texture))
+	if background_sprite.material is ShaderMaterial:
+		background_sprite.material.set_shader_parameter("soften_street_patch", location_key == "street")
 	foreground_layers.visible = location_key == "street"
 	if minimap != null:
 		minimap.texture = background_sprite.texture
@@ -646,6 +653,9 @@ func _update_npc_walk(_delta: float) -> void:
 		var sprite_node: Node2D = body.get_node("Sprite")
 		var base_position: Vector2 = item.sprite_base_position
 		var base_scale: Vector2 = item.sprite_base_scale
+		var school_child_scale := 1.22 if current_location == "school" and body.name in ["小明", "小女孩"] else 1.0
+		base_position = Vector2(base_position.x, base_position.y * school_child_scale)
+		base_scale *= school_child_scale
 		var action_prop: Node2D = item.get("action_prop")
 		var activity := str(item.get("activity", ""))
 		if action_prop != null:
