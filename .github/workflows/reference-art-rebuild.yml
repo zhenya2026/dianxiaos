@@ -146,6 +146,10 @@ jobs:
           test "$(find game/data/maps -maxdepth 1 -name '*.json' | wc -l)" -eq 11
           grep -q 'WORLD_MAP_RENDERER' game/scripts/main.gd
           grep -q '4096.0, 1792.0' game/scripts/main.gd
+          grep -q 'AStarGrid2D' game/scripts/world_map_renderer.gd
+          grep -q 'path_between' game/scripts/main.gd
+          grep -q 'water_shader' game/scripts/world_map_renderer.gd
+          grep -q '_add_chimney_smoke' game/scripts/world_map_renderer.gd
           grep -q 'func _refresh_npc_schedules' game/scripts/main.gd
           grep -q 'func _refresh_story_stage' game/scripts/main.gd
           grep -q 'func _rest_for_hour' game/scripts/main.gd
