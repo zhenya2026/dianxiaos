@@ -1956,6 +1956,8 @@ func _garden_water(plot_id: String) -> void:
 		_advance_time(5)
 		_save_game()
 		_update_hud()
+	if world_map_renderer != null and current_location == "home":
+		world_map_renderer.set_farm_plots(farm_plots)
 	_show_dialogue("后院菜畦", str(result.get("message", "")))
 	_show_garden_menu()
 
