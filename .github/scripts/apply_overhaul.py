@@ -1387,7 +1387,7 @@ _relationships_runtime = r'''func _open_relationships() -> void:
 		box.add_child(label)
 	_add_modal_close(box)'''
 
-const _nearby_hint_runtime = r'''func _update_nearby_hint() -> void:
+_nearby_hint_runtime = r'''func _update_nearby_hint() -> void:
 	var npc := _nearest_npc()
 	if npc != null:
 		var def: Dictionary = npc.get_meta("definition", {})
