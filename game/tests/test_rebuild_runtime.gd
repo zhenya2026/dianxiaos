@@ -10,6 +10,10 @@ func _run_runtime_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	assert(game.npc_data.size() == 6, "The rebuilt street should spawn six distinct residents.")
+	assert(game.dialogue_text.text.contains("1982年·清河"), "A new game should show the arrival prologue.")
+	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
 
 	game.player.position = Vector2(490, 465)
 	game.player.set("facing", "right")
