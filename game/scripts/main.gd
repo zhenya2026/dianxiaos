@@ -473,6 +473,8 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	activity_label.size = Vector2(136, 22)
 	activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	activity_label.add_theme_font_size_override("font_size", 12)
+	if ResourceLoader.exists("res://assets/fonts/NotoSansSC-VF.ttf"):
+		activity_label.add_theme_font_override("font", load("res://assets/fonts/NotoSansSC-VF.ttf"))
 	activity_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
 	activity_label.add_theme_color_override("font_outline_color", Color(0.10, 0.08, 0.06, 1.0))
 	activity_label.add_theme_constant_override("outline_size", 3)
@@ -670,6 +672,8 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 		words.size = Vector2(136, 24)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.add_theme_font_size_override("font_size", 13)
+		if ResourceLoader.exists("res://assets/fonts/NotoSansSC-VF.ttf"):
+			words.add_theme_font_override("font", load("res://assets/fonts/NotoSansSC-VF.ttf"))
 		words.add_theme_color_override("font_color", Color("#fff0c8"))
 		words.add_theme_color_override("font_outline_color", Color("#35251b"))
 		words.add_theme_constant_override("outline_size", 4)
