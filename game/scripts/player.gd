@@ -43,9 +43,9 @@ func _physics_process(_delta: float) -> void:
 
 func _make_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var result := SpriteFrames.new()
-	var directions := ["down", "up", "right", "left"]
+	var directions: Array[String] = ["down", "up", "right", "left"]
 	for row in range(4):
-		var walk_name := "walk_" + directions[row]
+		var walk_name: String = "walk_" + directions[row]
 		result.add_animation(walk_name)
 		result.set_animation_speed(walk_name, 9.0)
 		result.set_animation_loop(walk_name, true)
@@ -54,7 +54,7 @@ func _make_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 			frame.atlas = texture
 			frame.region = Rect2(Vector2i(col * cell.x, row * cell.y), cell)
 			result.add_frame(walk_name, frame)
-		var idle_name := "idle_" + directions[row]
+		var idle_name: String = "idle_" + directions[row]
 		result.add_animation(idle_name)
 		result.set_animation_speed(idle_name, 1.0)
 		result.set_animation_loop(idle_name, true)
