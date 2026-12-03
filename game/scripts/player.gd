@@ -1,11 +1,14 @@
 extends CharacterBody2D
 class_name RebuildPlayer
 
+const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
+
 @export var speed: float = 178.0
 var virtual_input: Vector2 = Vector2.ZERO
 var facing: String = "down"
 var sprite: AnimatedSprite2D
 var auto_route: Array[Vector2] = []
+var stride_distance: float = 0.0
 
 func _ready() -> void:
 	collision_layer = 1
@@ -56,15 +59,29 @@ func _physics_process(_delta: float) -> void:
 				delta_to_target = auto_route[0] - global_position
 		direction = delta_to_target.normalized() if not auto_route.is_empty() else Vector2.ZERO
 	velocity = direction * speed
+	var position_before := global_position
 	move_and_slide()
+	var travelled := global_position.distance_to(position_before)
 	if direction.length() > 0.08:
 		if absf(direction.x) > absf(direction.y):
 			facing = "right" if direction.x > 0.0 else "left"
 		else:
 			facing = "down" if direction.y > 0.0 else "up"
-		sprite.play("walk_" + facing)
+		var walk_animation := "walk_" + facing
+		if sprite.animation != walk_animation:
+			sprite.animation = walk_animation
+		# 只有真正移动时才推进帧；顶住障碍物时冻结当前脚步姿势。
+		if travelled > 0.001:
+			stride_distance += travelled
+			sprite.frame = STRIDE_SYNC.frame_index(stride_distance, sprite.sprite_frames.get_frame_count(walk_animation))
+		sprite.pause()
 	else:
-		sprite.play("idle_" + facing)
+		stride_distance = 0.0
+		var idle_animation := "idle_" + facing
+		if sprite.animation != idle_animation:
+			sprite.animation = idle_animation
+		sprite.frame = 0
+		sprite.stop()
 
 func _make_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var result := SpriteFrames.new()
