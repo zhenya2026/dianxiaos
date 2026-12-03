@@ -3,6 +3,7 @@ extends SceneTree
 const MainScript = preload("res://scripts/main.gd")
 const ScheduleScript = preload("res://scripts/npc_schedule.gd")
 const StrideSyncScript = preload("res://scripts/stride_sync.gd")
+const CalendarRules = preload("res://scripts/calendar_rules.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_runtime_checks")
@@ -17,6 +18,11 @@ func _run_runtime_checks() -> void:
 		var resident_body: CharacterBody2D = resident.node
 		assert(resident_body.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Every top-down resident must use floating motion.")
 	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "A new game should begin on March 1, 1982.")
+	assert(CalendarRules.next_date(1982, 3, 31) == {"year":1982, "month":4, "day":1}, "Calendar rules should roll month boundaries correctly.")
+	assert(CalendarRules.next_date(1984, 2, 28) == {"year":1984, "month":2, "day":29}, "Calendar rules should preserve leap days.")
+	assert(CalendarRules.next_date(2000, 2, 28) == {"year":2000, "month":2, "day":29}, "Calendar rules should handle Gregorian century leap years.")
+	assert(CalendarRules.next_date(1900, 2, 28) == {"year":1900, "month":3, "day":1}, "Calendar rules should reject non-leap century years.")
+	assert(CalendarRules.season_name(3) == "春季" and CalendarRules.season_name(12) == "冬季", "Calendar rules should expose the correct seasonal labels.")
 	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride interval should advance one animation frame.")
