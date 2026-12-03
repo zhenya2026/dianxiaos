@@ -31,6 +31,7 @@ var elapsed := 0.0
 var interaction_cooldown := 0.0
 var current_dialogue := ""
 var first_shop_purchase_done := false
+var story_stage := 0
 var relationships: Dictionary = {}
 var met_npcs: Array = []
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_build_hud()
 	_load_game()
 	_refresh_npc_schedules(true)
+	_refresh_story_stage()
 	_update_hud()
 	if not has_save:
 		memories.append("回到清河县")
@@ -426,6 +428,7 @@ func _interact() -> void:
 		relation["familiarity"] = mini(100, int(relation.familiarity) + 2)
 		relation["last_talk_day"] = day
 	relationships[npc_key] = relation
+	_refresh_story_stage()
 	var text := _npc_dialogue(body.name, first_meeting)
 	text += "\n（这会儿正在%s。）" % str(nearest.get("activity", "街上走走"))
 	_show_dialogue(body.name, text)
@@ -592,6 +595,7 @@ func _purchase_shop_item(item_name: String, price: float) -> void:
 	if not first_shop_purchase_done:
 		first_shop_purchase_done = true
 		memories.append("第一次到供销社买东西")
+	_refresh_story_stage()
 	_show_shop("买到了%s，一共%.2f元。还想看看别的吗？" % [item_name, price])
 	_update_hud()
 
@@ -662,7 +666,15 @@ func _update_hud() -> void:
 	if display_hour == 0:
 		display_hour = 12
 	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d %s" % [day, (day - 1) % 7 + 1, display_hour, minute, period]
-	quest_label.text = "主线任务\n" + ("已完成：买到生活用品" if first_shop_purchase_done else "去供销社买些生活用品")
+	var quest_text := "去供销社买些生活用品"
+	match story_stage:
+		1:
+			quest_text = "和王大爷聊聊这条街"
+		2:
+			quest_text = "到集市向刘大爷问问近况"
+		3:
+			quest_text = "第一天的街坊都认识了，继续探索清河"
+	quest_label.text = "第一章·回到清河\n" + quest_text
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
@@ -676,6 +688,7 @@ func _save_game() -> void:
 	cfg.set_value("shop", "stock", shop_stock)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
+	cfg.set_value("story", "story_stage", story_stage)
 	cfg.set_value("story", "met_npcs", met_npcs)
 	cfg.set_value("story", "relationships", relationships)
 	cfg.save(SAVE_PATH)
@@ -697,8 +710,21 @@ func _load_game() -> void:
 	for saved_memory in saved_memories:
 		memories.append(str(saved_memory))
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
+	story_stage = int(cfg.get_value("story", "story_stage", 0))
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
 	for saved_npc in saved_met:
 		met_npcs.append(str(saved_npc))
 	relationships = cfg.get_value("story", "relationships", relationships)
+
+func _refresh_story_stage() -> void:
+	var next_stage := 0
+	if first_shop_purchase_done:
+		next_stage = 1
+		if met_npcs.has("wang"):
+			next_stage = 2
+		if met_npcs.has("wang") and met_npcs.has("laoliu"):
+			next_stage = 3
+	story_stage = next_stage
+	if story_stage == 3 and not memories.has("在清河老街认识了街坊"):
+		memories.append("在清河老街认识了街坊")
