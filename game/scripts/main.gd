@@ -12,33 +12,19 @@ const LOCATION_DATA := {
 	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(835, 520), "description":"摊位挨着摊位，吆喝声和讨价还价声混在一起。"},
 	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(835, 520), "description":"厂门口停着货车，车间里传来机器运转的声音。"}
 }
-const FOOD_EFFECTS := {
-	"窝头": {"energy":18, "health":2, "memory":"在街边吃了一个热乎窝头"},
-	"鸡蛋饼": {"energy":25, "health":3, "memory":"吃了一张热乎鸡蛋饼"},
-	"白菜炖土豆": {"energy":32, "health":5, "memory":"吃了一碗白菜炖土豆"}
-}
-const DEPARTMENT_GOODS := {"肥皂":0.25, "火柴":0.05, "搪瓷缸":1.20, "暖水瓶":3.50}
-const MARKET_SELL_PRICES := {
-	"白菜":0.12,
-	"玉米面":0.18,
-	"鸡蛋":0.25,
-	"土豆":0.10,
-	"窝头":0.15,
-	"鸡蛋饼":0.35,
-	"白菜炖土豆":0.45
-}
-const COOKING_RECIPES := {
-	"wotou": {"ingredients":{"玉米面":1}, "output":"窝头", "count":2, "energy_cost":5, "memory":"在家蒸了一笼窝头（第%d天）", "result":"玉米面揉好上锅，蒸出两只热乎窝头。屋里渐渐有了粮食的香气。"},
-	"egg_pancake": {"ingredients":{"玉米面":1, "鸡蛋":1}, "output":"鸡蛋饼", "count":1, "energy_cost":6, "memory":"在家做了一张鸡蛋饼（第%d天）", "result":"鸡蛋和玉米面搅匀，摊出一张金黄的鸡蛋饼。"},
-	"cabbage_stew": {"ingredients":{"白菜":1, "土豆":1}, "output":"白菜炖土豆", "count":1, "energy_cost":7, "memory":"在家炖了一锅白菜土豆（第%d天）", "result":"白菜和土豆在锅里慢慢炖软，热气里带着家常饭菜的香味。"}
-}
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
+const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
+
+var FOOD_EFFECTS: Dictionary = {}
+var DEPARTMENT_GOODS: Dictionary = {}
+var MARKET_SELL_PRICES: Dictionary = {}
+var COOKING_RECIPES: Dictionary = {}
 
 var player: CharacterBody2D
 var background_sprite: Sprite2D
@@ -106,6 +92,13 @@ var met_npcs: Array = []
 
 func _ready() -> void:
 	var has_save := FileAccess.file_exists(SAVE_PATH)
+	if not GAME_CATALOG.validate():
+		push_error("生活模拟数据加载失败：" + GAME_CATALOG.load_error())
+	else:
+		FOOD_EFFECTS = GAME_CATALOG.food_effects()
+		DEPARTMENT_GOODS = GAME_CATALOG.department_goods()
+		MARKET_SELL_PRICES = GAME_CATALOG.market_sell_prices()
+		COOKING_RECIPES = GAME_CATALOG.cooking_recipes()
 	_build_world()
 	_build_hud()
 	_load_game()
