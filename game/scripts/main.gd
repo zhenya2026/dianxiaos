@@ -1371,6 +1371,9 @@ func _load_game() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		return
 	day = int(cfg.get_value("world", "day", day))
+	calendar_year = int(cfg.get_value("world", "calendar_year", calendar_year))
+	calendar_month = clampi(int(cfg.get_value("world", "calendar_month", calendar_month)), 1, 12)
+	calendar_day = maxi(1, int(cfg.get_value("world", "calendar_day", calendar_day)))
 	minutes = int(cfg.get_value("world", "minutes", minutes))
 	cash = float(cfg.get_value("player", "cash", cash))
 	health = int(cfg.get_value("player", "health", health))
