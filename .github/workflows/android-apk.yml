@@ -25,6 +25,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Prepare stable Android debug signing key cache
+        run: mkdir -p "$HOME/.android"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hutong1982-android-debug-signing-v1
+
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -104,7 +112,9 @@ jobs:
           PY
 
           mkdir -p build/android "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          fi
 
           python3 - <<'PY'
           from pathlib import Path
