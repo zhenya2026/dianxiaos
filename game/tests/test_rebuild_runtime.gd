@@ -38,6 +38,25 @@ func _run_runtime_checks() -> void:
 	assert(int(game.shop_stock["白菜"]) == 9, "Shop stock should decrease after a purchase.")
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
 
-	print("Rebuild runtime interaction tests passed.")
+	var saved_cash: float = game.cash
+	var saved_position: Vector2 = game.player.position
+	game._save_game()
+	game.cash = 0.0
+	game.bag.clear()
+	game.memories.clear()
+	game.met_npcs.clear()
+	game.relationships.clear()
+	game.shop_stock.clear()
+	game.player.position = Vector2.ZERO
+	game._load_game()
+	assert(is_equal_approx(game.cash, saved_cash), "Save/load should restore cash.")
+	assert(game.player.position == saved_position, "Save/load should restore the player's position.")
+	assert(int(game.bag.get("白菜", 0)) == cabbage_before + 1, "Save/load should restore the bag.")
+	assert(game.met_npcs.has("wang"), "Save/load should restore first meetings.")
+	assert(int(game.relationships["wang"]["familiarity"]) == 8, "Save/load should restore neighbor relationships.")
+	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
+	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
+
+	print("Rebuild runtime interaction and save tests passed.")
 	game.queue_free()
 	quit(0)
