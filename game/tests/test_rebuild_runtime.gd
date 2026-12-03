@@ -39,6 +39,7 @@ func _run_runtime_checks() -> void:
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
 	assert(game.quest_label.text.contains("买到生活用品"), "The opening quest text should reflect the actual purchase objective.")
 
+	game.energy = 50
 	var energy_before: int = game.energy
 	var wotou_before: int = int(game.bag.get("窝头", 0))
 	game._show_bag()
