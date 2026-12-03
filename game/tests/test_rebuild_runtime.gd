@@ -46,6 +46,14 @@ func _run_runtime_checks() -> void:
 	assert(game.foreground_layers.get_child_count() >= 7 and game.foreground_patches.size() == 6, "The old street should include animated awnings, the hanging lantern, and three soft-masked breathing residents.")
 	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	assert(game.foreground_layers.get_node_or_null("HutongFallingLeaves") is CPUParticles2D, "The old street should show subtle falling leaf particles.")
+	assert(game.cycling_rigs.size() == 2, "The old street should include two animated bicycle residents.")
+	assert(game.school_flag != null, "The school scene should include a separate animated flag.")
+	var saved_test_position: Vector2 = game.player.position
+	game._apply_location("school", false)
+	game._update_foreground_animation(0.25)
+	assert((game.school_flag.get_meta("flag_layer") as Node2D).visible, "The school flag should be visible and animated at school.")
+	game._apply_location("street", false)
+	game.player.position = saved_test_position
 	game.minutes = 23 * 60
 	game._update_world_lighting()
 	var night_tint: Color = game.world_modulate.color
