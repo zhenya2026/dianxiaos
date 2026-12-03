@@ -71,8 +71,6 @@ var cjk_ui_font: Font
 var cjk_ui_theme: Theme
 var map_panel: Control
 var route_destination := ""
-var school_flag: Polygon2D
-var school_flag_base_points := PackedVector2Array()
 var cycling_rigs: Array[Dictionary] = []
 var market_lantern_layer: Node2D
 var market_lanterns: Array[Dictionary] = []
@@ -154,7 +152,7 @@ func _build_world() -> void:
 	background_sprite.position = Vector2.ZERO
 	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var seam_shader := Shader.new()
-	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nvoid fragment() {\n vec4 base = texture(TEXTURE, UV);\n float seam = 1.0 - smoothstep(0.0, 0.022, abs(UV.x - 0.637));\n float vertical = smoothstep(0.34, 0.42, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, UV - vec2(0.015, 0.0));\n vec4 right_sample = texture(TEXTURE, UV + vec2(0.015, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.68;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
+	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nuniform bool animate_school_flag = false;\nvoid fragment() {\n vec2 sample_uv = UV;\n if (animate_school_flag && UV.x > 0.505 && UV.x < 0.56 && UV.y > 0.17 && UV.y < 0.31) {\n  float local_x = (UV.x - 0.505) / 0.055;\n  sample_uv.y += sin(TIME * 4.0 - local_x * 5.0) * 0.004 * local_x;\n }\n vec4 base = texture(TEXTURE, sample_uv);\n float seam = 1.0 - smoothstep(0.0, 0.022, abs(UV.x - 0.637));\n float vertical = smoothstep(0.34, 0.42, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, sample_uv - vec2(0.015, 0.0));\n vec4 right_sample = texture(TEXTURE, sample_uv + vec2(0.015, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.68;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
 	var seam_material := ShaderMaterial.new()
 	seam_material.shader = seam_shader
 	background_sprite.material = seam_material
@@ -179,7 +177,6 @@ func _build_world() -> void:
 	add_child(foreground_layers)
 	_build_street_foreground()
 	_build_market_lanterns()
-	_build_school_flag()
 	_build_weather_layer()
 	_build_ambient_grass()
 
@@ -382,45 +379,6 @@ func _build_bicycle_rigs() -> void:
 	actors.add_child(rig)
 	cycling_rigs.append({"node":rig, "wheels":wheels, "phase":0.0, "base_position":rig.position})
 
-func _build_school_flag() -> void:
-	var flag_layer := Node2D.new()
-	flag_layer.name = "SchoolFlagAnimation"
-	flag_layer.z_index = 18
-	add_child(flag_layer)
-	var pole := Line2D.new()
-	pole.width = 5.0
-	pole.default_color = Color("#6d5940")
-	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, 112)])
-	flag_layer.position = Vector2(842, 170)
-	flag_layer.add_child(pole)
-	school_flag = Polygon2D.new()
-	school_flag.name = "WavingRedFlag"
-	school_flag.color = Color("#bd3026")
-	school_flag_base_points = PackedVector2Array([Vector2(1, 4), Vector2(64, 10), Vector2(49, 20), Vector2(64, 30), Vector2(48, 42), Vector2(1, 46)])
-	school_flag.polygon = school_flag_base_points
-	flag_layer.add_child(school_flag)
-	flag_layer.visible = false
-	school_flag.set_meta("flag_layer", flag_layer)
-
-func _add_soft_actor_patch(texture_path: String, region: Rect2, phase: float) -> void:
-	if not ResourceLoader.exists(texture_path):
-		return
-	var patch := Sprite2D.new()
-	patch.name = "BreathingSceneNPC"
-	patch.texture = load(texture_path)
-	patch.centered = false
-	patch.position = region.position
-	patch.scale = Vector2(region.size.x / patch.texture.get_width(), region.size.y / patch.texture.get_height())
-	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	patch.z_index = 40
-	var mask_shader := Shader.new()
-	mask_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 source = texture(TEXTURE, UV);\n vec2 ellipse_uv = (UV - vec2(0.5, 0.46)) / vec2(0.52, 0.52);\n float radius = length(ellipse_uv);\n float mask = 1.0 - smoothstep(0.58, 0.76, radius);\n COLOR = vec4(source.rgb, source.a * mask);\n}"
-	var mask_material := ShaderMaterial.new()
-	mask_material.shader = mask_shader
-	patch.material = mask_material
-	foreground_layers.add_child(patch)
-	foreground_patches.append({"node":patch, "base_position":patch.position, "base_scale":patch.scale, "phase":phase, "kind":"breathe_patch"})
-
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = background_sprite.texture
@@ -454,15 +412,6 @@ func _update_foreground_animation(delta: float) -> void:
 			else:
 				node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 				node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
-	if school_flag != null:
-		var flag_layer := school_flag.get_meta("flag_layer") as Node2D
-		flag_layer.visible = current_location == "school"
-		var points := PackedVector2Array()
-		for index in range(school_flag_base_points.size()):
-			var point: Vector2 = school_flag_base_points[index]
-			var wave := sin(world_animation_time * 4.0 - point.x * 0.075) * point.x * 0.13
-			points.append(point + Vector2(0, wave))
-		school_flag.polygon = points
 	for item in grass_patches:
 		var blade: Node2D = item.node
 		var phase := float(item.phase)
@@ -627,6 +576,7 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 	background_sprite.texture = load(str(location.texture))
 	if background_sprite.material is ShaderMaterial:
 		background_sprite.material.set_shader_parameter("soften_street_patch", location_key == "street")
+		background_sprite.material.set_shader_parameter("animate_school_flag", location_key == "school")
 	foreground_layers.visible = location_key == "street"
 	if minimap != null:
 		minimap.texture = background_sprite.texture
