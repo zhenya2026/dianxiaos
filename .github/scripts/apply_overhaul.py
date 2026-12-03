@@ -233,6 +233,18 @@ func _build_npcs() -> void:
 		shadow.polygon = PackedVector2Array([Vector2(-15,9),Vector2(0,4),Vector2(15,9),Vector2(0,14)])
 		shadow.color = Color(0.12,0.10,0.08,0.28)
 		npc.add_child(shadow)
+		var activity_label := Label.new()
+		activity_label.name = "ActivityLabel"
+		activity_label.position = Vector2(-52, -104)
+		activity_label.size = Vector2(104, 20)
+		activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		activity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		activity_label.add_theme_font_size_override("font_size", 12)
+		activity_label.add_theme_color_override("font_color", Color("#fff1cf"))
+		activity_label.add_theme_color_override("font_outline_color", Color("#3b3028"))
+		activity_label.add_theme_constant_override("outline_size", 3)
+		activity_label.visible = false
+		npc.add_child(activity_label)
 		add_child(npc)
 		npc_nodes.append(npc)
 		index += 1
@@ -918,6 +930,7 @@ if _collider_patch_count != 1:
 # Give each named resident a time-of-day routine instead of random wandering all day.
 _npc_schedule_code = r"""
 const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
+const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")
 var npc_schedule_resolver = NPC_SCHEDULE_SCRIPT.new()
 # 1982-03-01 is Monday; advance the weekday as the in-game clock crosses midnight.
 var npc_schedule_weekday: int = 1
@@ -982,25 +995,7 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 	return home
 
 func _npc_idle_animation_for_activity(activity_name: String) -> String:
-	var facing_by_activity := {
-		"play_chess": "walk_down",
-		"read_old_newspaper": "walk_left",
-		"prepare_breakfast": "walk_down",
-		"cook_and_rest": "walk_left",
-		"mend_clothes_and_chat": "walk_down",
-		"prepare_dinner": "walk_down",
-		"attend_school": "walk_down",
-		"play_with_friends": "walk_down",
-		"repair_bicycle": "walk_left",
-		"machine_repair": "walk_left",
-		"teach_apprentice": "walk_right",
-		"lunch": "walk_down",
-		"sell_goods": "walk_down",
-		"sell_and_chat": "walk_down",
-		"set_up_stall": "walk_down",
-		"buy_groceries": "walk_down"
-	}
-	return str(facing_by_activity.get(activity_name, "idle"))
+	return NPC_ACTIVITY_CATALOG.facing_animation(activity_name)
 
 func _update_npc_ai(delta: float) -> void:
 	var resolver = npc_schedule_resolver
@@ -1027,6 +1022,17 @@ func _update_npc_ai(delta: float) -> void:
 			npc.set_meta("nav_path", _build_npc_nav_path(npc.position, anchor))
 			npc.set_meta("nav_path_index", 0)
 			npc.set_meta("route_blocked", false)
+			var activity_label := npc.get_node_or_null("ActivityLabel") as Label
+			if activity_label != null:
+				activity_label.text = NPC_ACTIVITY_CATALOG.activity_label(activity_name)
+				activity_label.visible = not activity_label.text.is_empty()
+				npc.set_meta("activity_label_timer", 2.8)
+		var activity_label := npc.get_node_or_null("ActivityLabel") as Label
+		if activity_label != null and activity_label.visible:
+			var label_timer: float = float(npc.get_meta("activity_label_timer", 0.0)) - delta
+			npc.set_meta("activity_label_timer", label_timer)
+			if label_timer <= 0.0:
+				activity_label.visible = false
 		var path: PackedVector2Array = npc.get_meta("nav_path", PackedVector2Array())
 		var path_index: int = int(npc.get_meta("nav_path_index", 0))
 		while path_index < path.size() and npc.position.distance_to(path[path_index]) < 7.0:
