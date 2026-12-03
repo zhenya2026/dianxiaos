@@ -139,11 +139,22 @@ static func _target_for_location(npc_name: String, location: String, street_targ
 	return street_target
 
 static func validate_routines() -> bool:
+	const VALID_LOCATIONS := ["street", "home", "school", "market", "factory"]
 	for npc_name in ROUTINES:
 		var routine: Array = ROUTINES[npc_name]
 		if routine.is_empty() or int(routine[0].from) != 0 or int(routine[routine.size() - 1].to) != DAY_MINUTES:
 			return false
-		for index in range(routine.size() - 1):
-			if int(routine[index].to) != int(routine[index + 1].from):
+		for index in range(routine.size()):
+			var entry: Dictionary = routine[index]
+			var start_minute := int(entry.get("from", -1))
+			var end_minute := int(entry.get("to", -1))
+			if start_minute < 0 or end_minute > DAY_MINUTES or end_minute <= start_minute:
+				return false
+			if not entry.get("at") is Vector2 or str(entry.get("activity", "")).is_empty():
+				return false
+			var resolved_location := str(entry.get("location", _location_for_activity(npc_name, str(entry.activity))))
+			if resolved_location not in VALID_LOCATIONS:
+				return false
+			if index < routine.size() - 1 and end_minute != int(routine[index + 1].get("from", -1)):
 				return false
 	return true
