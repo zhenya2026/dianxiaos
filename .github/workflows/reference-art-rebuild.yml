@@ -71,6 +71,22 @@ jobs:
               for number, line in enumerate(lines, 1):
                   if any(re.search(pattern, line) for pattern in patterns):
                       print(f"{number}: {line.strip()[:260]}")
+              if filename == "App.tsx":
+                  for first, last in [(370, 410), (2110, 2160)]:
+                      print(f"SCENE_SOURCE_RANGE {first}-{last}")
+                      for number in range(first, min(last, len(lines)) + 1):
+                          print(f"{number}: {lines[number - 1]}")
+                  for keyword in ["function ScenePatch", "const ScenePatch", "SOFT_MASK", "patchFang", "liveScene"]:
+                      for index, line in enumerate(lines):
+                          if keyword in line:
+                              print(f"SCENE_SOURCE_MATCH {keyword} at {index + 1}")
+                              for number in range(max(1, index - 3), min(len(lines), index + 9) + 1):
+                                  print(f"{number}: {lines[number - 1]}")
+                              break
+              if filename == "theme.css":
+                  print("SCENE_CSS_RANGE 55-84")
+                  for number in range(55, min(84, len(lines)) + 1):
+                      print(f"{number}: {lines[number - 1]}")
           PY
 
       - name: Generate compact visual audit of migrated scene references
