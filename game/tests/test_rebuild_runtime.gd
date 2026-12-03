@@ -170,6 +170,17 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 	print("Direct save/load checks passed.")
 
+	var day_before_rollover: int = game.day
+	game.minutes = 23 * 60 + 30
+	game.shop_stock["白菜"] = 0
+	game._advance_time(60)
+	assert(game.day == day_before_rollover + 1, "Passing midnight should advance the calendar day.")
+	assert(game.minutes == 6 * 60 + 30, "The new day should resume at 06:30 after the overnight skip.")
+	assert(int(game.shop_stock["白菜"]) == 10, "The supply coop should restock at the start of a new day.")
+	assert(game.memories.has("第%d天的清河清晨" % game.day), "A new morning should be recorded in the memory album.")
+	game._load_game()
+	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
+
 	game.set_process(false)
 	game.queue_free()
 	var resumed_game = MainScript.new()
