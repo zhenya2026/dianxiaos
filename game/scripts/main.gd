@@ -1,6 +1,13 @@
 extends Node2D
 
 const WORLD_SIZE := Vector2(1672.0, 694.0)
+const LOCATION_DATA := {
+	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(835, 478), "description":"熟悉的街口、供销社和街坊都在这里。"},
+	"home": {"name":"居民大院", "texture":"res://assets/migration/scene-home.jpg", "spawn":Vector2(835, 520), "description":"院子里晒着衣裳，屋檐下传来锅碗轻响。这里是回家歇脚的地方。"},
+	"school": {"name":"清河小学", "texture":"res://assets/migration/scene-school.jpg", "spawn":Vector2(835, 520), "description":"下课铃刚响过，操场上还留着孩子们的脚印。"},
+	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(835, 520), "description":"摊位挨着摊位，吆喝声和讨价还价声混在一起。"},
+	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(835, 520), "description":"厂门口停着货车，车间里传来机器运转的声音。"}
+}
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
@@ -18,6 +25,9 @@ const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var player: CharacterBody2D
+var background_sprite: Sprite2D
+var current_location := "street"
+var collision_bodies_by_location: Dictionary = {}
 var actors: Node2D
 var camera: Camera2D
 var world_modulate: CanvasModulate
@@ -45,6 +55,7 @@ var current_dialogue := ""
 var first_shop_purchase_done := false
 var story_stage := 0
 var daily_work_day := 0
+var factory_work_day := 0
 var ring_toss_day := 0
 var ring_round := 0
 var ring_score := 0
@@ -84,12 +95,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		dialogue_panel.visible = false
 
 func _build_world() -> void:
-	var background := Sprite2D.new()
-	background.texture = load("res://assets/migration/reference-scene-live.jpg")
-	background.centered = false
-	background.position = Vector2.ZERO
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(background)
+	background_sprite = Sprite2D.new()
+	background_sprite.name = "LocationBackground"
+	background_sprite.texture = load(str(LOCATION_DATA["street"]["texture"]))
+	background_sprite.centered = false
+	background_sprite.position = Vector2.ZERO
+	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(background_sprite)
 
 	world_modulate = CanvasModulate.new()
 	world_modulate.name = "WorldLighting"
@@ -126,6 +138,8 @@ func _build_world() -> void:
 	_add_collision(Vector2(0, 205), Vector2(18, 489))
 	_add_collision(Vector2(1654, 205), Vector2(18, 489))
 	_add_collision(Vector2(0, 680), Vector2(1672, 14))
+	_build_location_collision_groups()
+	_set_active_location_collisions("street")
 
 	_add_npc("王大爷", "王大爷", Vector2(510, 465), Vector2(565, 465), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
 	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
@@ -143,6 +157,58 @@ func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	shape_node.shape = shape
 	body.add_child(shape_node)
 	add_child(body)
+	var group: Array = collision_bodies_by_location.get(current_location, [])
+	group.append(body)
+	collision_bodies_by_location[current_location] = group
+
+func _build_location_collision_groups() -> void:
+	var original_location := current_location
+	current_location = "home"
+	_add_collision(Vector2(0, 0), Vector2(1672, 205))
+	_add_collision(Vector2(0, 205), Vector2(280, 475))
+	_add_collision(Vector2(1390, 205), Vector2(282, 475))
+	_add_collision(Vector2(0, 680), Vector2(1672, 14))
+
+	current_location = "school"
+	_add_collision(Vector2(0, 0), Vector2(460, 350))
+	_add_collision(Vector2(460, 0), Vector2(160, 230))
+	_add_collision(Vector2(1050, 0), Vector2(160, 230))
+	_add_collision(Vector2(1210, 0), Vector2(462, 350))
+	_add_collision(Vector2(0, 680), Vector2(1672, 14))
+
+	current_location = "market"
+	_add_collision(Vector2(0, 0), Vector2(420, 340))
+	_add_collision(Vector2(420, 0), Vector2(380, 300))
+	_add_collision(Vector2(850, 0), Vector2(400, 300))
+	_add_collision(Vector2(1250, 0), Vector2(422, 340))
+	_add_collision(Vector2(0, 680), Vector2(1672, 14))
+
+	current_location = "factory"
+	_add_collision(Vector2(0, 0), Vector2(1672, 285))
+	_add_collision(Vector2(0, 285), Vector2(340, 235))
+	_add_collision(Vector2(1330, 285), Vector2(342, 235))
+	_add_collision(Vector2(0, 680), Vector2(1672, 14))
+	current_location = original_location
+
+func _set_active_location_collisions(location_key: String) -> void:
+	for key in collision_bodies_by_location:
+		for body in collision_bodies_by_location[key]:
+			var active := str(key) == location_key
+			body.collision_layer = 1 if active else 0
+			body.collision_mask = 1 if active else 0
+
+func _apply_location(location_key: String, set_spawn: bool) -> void:
+	if not LOCATION_DATA.has(location_key):
+		return
+	current_location = location_key
+	var location: Dictionary = LOCATION_DATA[location_key]
+	background_sprite.texture = load(str(location.texture))
+	if minimap != null:
+		minimap.texture = background_sprite.texture
+	if set_spawn:
+		player.position = location.spawn
+	_set_active_location_collisions(location_key)
+	_refresh_npc_schedules(true)
 
 func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, sheet_path: String, cell: Vector2i, width: float, height: float) -> void:
 	var body := CharacterBody2D.new()
