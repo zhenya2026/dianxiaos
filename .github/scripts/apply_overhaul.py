@@ -1015,6 +1015,7 @@ func _update_npc_ai(delta: float) -> void:
 		var anchor: Vector2 = _npc_position_for_location(location, home)
 		var activity_name: String = str(activity.get("activity", "stay_nearby"))
 		var activity_key: String = location + ":" + activity_name
+		var activity_label := npc.get_node_or_null("ActivityLabel") as Label
 		if str(npc.get_meta("activity_key", "")) != activity_key:
 			npc.set_meta("activity_key", activity_key)
 			npc.set_meta("activity_name", activity_name)
@@ -1022,12 +1023,10 @@ func _update_npc_ai(delta: float) -> void:
 			npc.set_meta("nav_path", _build_npc_nav_path(npc.position, anchor))
 			npc.set_meta("nav_path_index", 0)
 			npc.set_meta("route_blocked", false)
-			var activity_label := npc.get_node_or_null("ActivityLabel") as Label
 			if activity_label != null:
 				activity_label.text = NPC_ACTIVITY_CATALOG.activity_label(activity_name)
 				activity_label.visible = not activity_label.text.is_empty()
 				npc.set_meta("activity_label_timer", 2.8)
-		var activity_label := npc.get_node_or_null("ActivityLabel") as Label
 		if activity_label != null and activity_label.visible:
 			var label_timer: float = float(npc.get_meta("activity_label_timer", 0.0)) - delta
 			npc.set_meta("activity_label_timer", label_timer)
