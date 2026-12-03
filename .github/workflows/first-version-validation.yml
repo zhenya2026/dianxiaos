@@ -67,6 +67,10 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path . --script tests/test_gameplay_systems.gd 2>&1 | tee build/validation/gameplay-tests.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" build/validation/gameplay-tests.log; then
+            echo "Gameplay system test emitted a Godot runtime error."
+            exit 1
+          fi
 
       - name: Upload generated runtime and validation logs
         if: always()
