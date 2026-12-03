@@ -76,6 +76,18 @@ func _run_runtime_checks() -> void:
 	assert(game.met_npcs.has("laoliu"), "The market meeting should register Liu as known.")
 	assert(game.story_stage == 3, "Meeting Wang and Liu after the supply errand should complete the opening chapter loop.")
 	assert(game.memories.has("在清河老街认识了街坊"), "Completing the opening chapter should record a real memory.")
+	var work_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("帮刘大爷搬货"):
+			work_button = action
+	assert(work_button != null, "The market stall should offer a daily paid work activity.")
+	var cash_before_work: float = game.cash
+	var energy_before_work: int = game.energy
+	work_button.emit_signal("pressed")
+	assert(is_equal_approx(game.cash, cash_before_work + 1.20), "Market work should pay the advertised wage.")
+	assert(game.energy == energy_before_work - 12, "Market work should consume energy.")
+	assert(game.daily_work_day == game.day, "Market work should be limited to once per day.")
+	assert(game.memories.has("帮刘大爷搬货，挣了1.20元"), "Paid work should create a real memory.")
 
 	game.energy = 50
 	var energy_before: int = game.energy
@@ -109,6 +121,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["familiarity"]) == 10, "Save/load should restore neighbor relationships.")
 	assert(int(game.relationships["wang"]["closeness"]) == 3, "Save/load should restore closeness from a gift.")
 	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
+	assert(game.daily_work_day == game.day, "Save/load should preserve the daily work limit.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
@@ -129,6 +142,7 @@ func _run_runtime_checks() -> void:
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 3, "A fresh game instance should restore relationship dimensions.")
 	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
+	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	print("Fresh-instance resume checks passed.")
 
 	print("Rebuild runtime interaction and save tests passed.")
