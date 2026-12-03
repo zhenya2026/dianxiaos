@@ -90,8 +90,8 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 
+	game.set_process(false)
 	game.queue_free()
-	await process_frame
 	var resumed_game = MainScript.new()
 	root.add_child(resumed_game)
 	await process_frame
