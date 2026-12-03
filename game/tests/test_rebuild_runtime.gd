@@ -4,6 +4,7 @@ const MainScript = preload("res://scripts/main.gd")
 const ScheduleScript = preload("res://scripts/npc_schedule.gd")
 const StrideSyncScript = preload("res://scripts/stride_sync.gd")
 const CalendarRules = preload("res://scripts/calendar_rules.gd")
+const WorldClock = preload("res://scripts/world_clock.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_runtime_checks")
@@ -23,6 +24,10 @@ func _run_runtime_checks() -> void:
 	assert(CalendarRules.next_date(2000, 2, 28) == {"year":2000, "month":2, "day":29}, "Calendar rules should handle Gregorian century leap years.")
 	assert(CalendarRules.next_date(1900, 2, 28) == {"year":1900, "month":3, "day":1}, "Calendar rules should reject non-leap century years.")
 	assert(CalendarRules.season_name(3) == "春季" and CalendarRules.season_name(12) == "冬季", "Calendar rules should expose the correct seasonal labels.")
+	assert(WorldClock.advance(8 * 60 + 30, 60) == {"minutes":9 * 60 + 30, "days_elapsed":0}, "World clock should advance within the same day.")
+	assert(WorldClock.advance(23 * 60 + 30, 60) == {"minutes":6 * 60 + 30, "days_elapsed":1}, "Crossing midnight should resume at the established 06:00 morning start.")
+	assert(WorldClock.advance(23 * 60, 3 * 24 * 60 + 30) == {"minutes":6 * 60 + 30, "days_elapsed":4}, "Large time advances should preserve every elapsed day.")
+	assert(WorldClock.advance(-20, -5) == {"minutes":0, "days_elapsed":0}, "Invalid negative clock inputs should be safely clamped.")
 	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride interval should advance one animation frame.")
