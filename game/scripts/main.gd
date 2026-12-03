@@ -73,6 +73,8 @@ var route_destination := ""
 var school_flag: Polygon2D
 var school_flag_base_points := PackedVector2Array()
 var cycling_rigs: Array[Dictionary] = []
+var market_lantern_layer: Node2D
+var market_lanterns: Array[Dictionary] = []
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -169,6 +171,7 @@ func _build_world() -> void:
 	foreground_layers.z_index = 40
 	add_child(foreground_layers)
 	_build_street_foreground()
+	_build_market_lanterns()
 	_build_school_flag()
 	_build_weather_layer()
 	_build_ambient_grass()
@@ -280,6 +283,27 @@ func _build_street_foreground() -> void:
 	leaf_particles.color = Color(1.0, 0.92, 0.76, 0.82)
 	leaf_particles.emitting = true
 	foreground_layers.add_child(leaf_particles)
+
+func _build_market_lanterns() -> void:
+	market_lantern_layer = Node2D.new()
+	market_lantern_layer.name = "MarketHangingLanterns"
+	market_lantern_layer.z_index = 20
+	market_lantern_layer.visible = false
+	add_child(market_lantern_layer)
+	var lantern_texture: Texture2D = load("res://assets/migration/prop-lantern.png")
+	var positions := [Vector2(296, 280), Vector2(709, 280), Vector2(1176, 310), Vector2(1256, 310)]
+	for index in range(positions.size()):
+		var pivot := Node2D.new()
+		pivot.name = "MarketLantern_%d" % index
+		pivot.position = positions[index]
+		var sprite := Sprite2D.new()
+		sprite.texture = lantern_texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale = Vector2.ONE * (82.0 / lantern_texture.get_height())
+		sprite.position = Vector2(0, 41)
+		pivot.add_child(sprite)
+		market_lantern_layer.add_child(pivot)
+		market_lanterns.append({"node":pivot, "phase":float(index) * 0.85})
 
 func _build_bicycle_rigs() -> void:
 	var bicycle_positions := [Vector2(1230, 210), Vector2(1600, 455)]
@@ -429,6 +453,9 @@ func _update_foreground_animation(delta: float) -> void:
 			wheel.rotation += delta * 3.6
 		var rider: AnimatedSprite2D = item.rider
 		rider.position.y = -30.0 + sin(world_animation_time * 7.2 + phase) * 1.2
+	for item in market_lanterns:
+		var lantern: Node2D = item.node
+		lantern.rotation = sin(world_animation_time * 1.8 + float(item.phase)) * deg_to_rad(3.4)
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
@@ -563,6 +590,8 @@ func _apply_location(location_key: String, set_spawn: bool) -> void:
 		weather_layer.visible = true
 	if foreground_layers != null:
 		foreground_layers.visible = location_key == "street"
+	if market_lantern_layer != null:
+		market_lantern_layer.visible = location_key == "market"
 	for grass_item in grass_patches:
 		grass_item.node.visible = str(grass_item.location) == location_key
 	var location: Dictionary = LOCATION_DATA[location_key]
