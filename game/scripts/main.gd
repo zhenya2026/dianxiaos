@@ -148,7 +148,7 @@ func _build_world() -> void:
 	background_sprite.position = Vector2.ZERO
 	background_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var seam_shader := Shader.new()
-	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nvoid fragment() {\n vec4 base = texture(TEXTURE, UV);\n float seam = 1.0 - smoothstep(0.0, 0.014, abs(UV.x - 0.637));\n float vertical = smoothstep(0.12, 0.18, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, UV - vec2(0.008, 0.0));\n vec4 right_sample = texture(TEXTURE, UV + vec2(0.008, 0.0));\n float blend_amount = seam * vertical * (0.52 if soften_street_patch else 0.0);\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
+	seam_shader.code = "shader_type canvas_item;\nuniform bool soften_street_patch = true;\nvoid fragment() {\n vec4 base = texture(TEXTURE, UV);\n float seam = 1.0 - smoothstep(0.0, 0.014, abs(UV.x - 0.637));\n float vertical = smoothstep(0.12, 0.18, UV.y) * (1.0 - smoothstep(0.94, 0.99, UV.y));\n vec4 left_sample = texture(TEXTURE, UV - vec2(0.008, 0.0));\n vec4 right_sample = texture(TEXTURE, UV + vec2(0.008, 0.0));\n float enabled = 0.0; if (soften_street_patch) { enabled = 1.0; }\n float blend_amount = seam * vertical * enabled * 0.52;\n COLOR = mix(base, (left_sample + right_sample) * 0.5, blend_amount);\n}"
 	var seam_material := ShaderMaterial.new()
 	seam_material.shader = seam_shader
 	background_sprite.material = seam_material
