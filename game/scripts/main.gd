@@ -57,6 +57,10 @@ var first_shop_purchase_done := false
 var story_stage := 0
 var daily_work_day := 0
 var factory_work_day := 0
+var repair_puzzle_day := 0
+var repair_puzzle_step := 0
+var repair_puzzle_active := false
+var repair_completed: Array[String] = []
 var ring_toss_day := 0
 var ring_round := 0
 var ring_score := 0
@@ -581,6 +585,7 @@ func _talk_to_npc(nearest: Dictionary) -> void:
 		_add_ring_toss_action()
 	if npc_key == "zhao" and current_location == "factory":
 		_add_factory_work_action()
+		_add_repair_puzzle_action()
 	_update_hud()
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
@@ -992,6 +997,71 @@ func _add_factory_work_action() -> void:
 	work_button.pressed.connect(_do_factory_work)
 	dialogue_actions.add_child(work_button)
 
+func _add_repair_puzzle_action() -> void:
+	if repair_puzzle_day == day:
+		return
+	var puzzle_button := Button.new()
+	puzzle_button.text = "跟赵师傅学检修"
+	puzzle_button.custom_minimum_size = Vector2(180, 38)
+	puzzle_button.pressed.connect(_start_repair_puzzle)
+	dialogue_actions.add_child(puzzle_button)
+
+func _start_repair_puzzle() -> void:
+	if repair_puzzle_day == day:
+		return
+	if energy < 8:
+		_show_dialogue("赵师傅", "检修活儿要集中精神，你先歇口气再来。")
+		return
+	repair_puzzle_step = 0
+	repair_puzzle_active = true
+	repair_completed.clear()
+	_prepare_repair_puzzle_step("赵师傅说：检修机器有规矩，安全第一。先断电，再拆旧件，最后装新件。顺序不能乱。")
+
+func _prepare_repair_puzzle_step(previous_result: String = "") -> void:
+	var instructions := [
+		"第一步：先让机器停止运转，确保安全。",
+		"第二步：确认断电后，拆下磨损的旧零件。",
+		"第三步：核对型号，把新零件装到正确位置。"
+	]
+	var message := "第%d步\n%s\n请选择你现在要做的操作。" % [repair_puzzle_step + 1, instructions[repair_puzzle_step]]
+	if not previous_result.is_empty():
+		message = previous_result + "\n" + message
+	_show_dialogue("机械检修", message)
+	for option in ["先断电", "拆下旧件", "装上新件"]:
+		if repair_completed.has(option):
+			continue
+		var option_button := Button.new()
+		option_button.text = option
+		option_button.custom_minimum_size = Vector2(140, 38)
+		option_button.pressed.connect(_choose_repair_step.bind(option))
+		dialogue_actions.add_child(option_button)
+
+func _choose_repair_step(option: String) -> void:
+	if not repair_puzzle_active:
+		return
+	var correct_steps := ["先断电", "拆下旧件", "装上新件"]
+	if option != correct_steps[repair_puzzle_step]:
+		repair_puzzle_active = false
+		_show_dialogue("机械检修", "顺序不对。赵师傅提醒你：先断电，再拆卸，最后装配。别着急，今天还可以重新试一次。")
+		return
+	repair_completed.append(option)
+	repair_puzzle_step += 1
+	if repair_puzzle_step >= correct_steps.size():
+		_finish_repair_puzzle()
+	else:
+		_prepare_repair_puzzle_step("这一步做对了，赵师傅点点头。")
+
+func _finish_repair_puzzle() -> void:
+	repair_puzzle_active = false
+	repair_puzzle_day = day
+	cash = snappedf(cash + 1.50, 0.01)
+	energy -= 8
+	var puzzle_memory := "跟赵师傅学会了机器检修的基本顺序"
+	if not memories.has(puzzle_memory):
+		memories.append(puzzle_memory)
+	_show_dialogue("赵师傅", "不错，先安全、再拆卸、最后装配。做机器活儿，脑子要清楚，手也要稳。这点工钱你拿着。")
+	_update_hud()
+
 func _do_factory_work() -> void:
 	if factory_work_day == day:
 		return
@@ -1111,6 +1181,7 @@ func _save_game() -> void:
 	cfg.set_value("story", "story_stage", story_stage)
 	cfg.set_value("world", "daily_work_day", daily_work_day)
 	cfg.set_value("world", "factory_work_day", factory_work_day)
+	cfg.set_value("world", "repair_puzzle_day", repair_puzzle_day)
 	cfg.set_value("world", "current_location", current_location)
 	cfg.set_value("world", "ring_toss_day", ring_toss_day)
 	cfg.set_value("story", "met_npcs", met_npcs)
@@ -1137,6 +1208,7 @@ func _load_game() -> void:
 	story_stage = int(cfg.get_value("story", "story_stage", 0))
 	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
 	factory_work_day = int(cfg.get_value("world", "factory_work_day", 0))
+	repair_puzzle_day = int(cfg.get_value("world", "repair_puzzle_day", 0))
 	ring_toss_day = int(cfg.get_value("world", "ring_toss_day", 0))
 	var saved_location := str(cfg.get_value("world", "current_location", "street"))
 	current_location = saved_location if LOCATION_DATA.has(saved_location) else "street"
