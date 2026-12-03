@@ -8,7 +8,8 @@ const ROUTINES := {
 		{"from": 360, "to": 480, "at": Vector2(535, 465), "activity": "街口晨练"},
 		{"from": 480, "to": 660, "at": Vector2(565, 465), "activity": "街口下棋"},
 		{"from": 660, "to": 780, "at": Vector2(510, 465), "activity": "回家吃饭"},
-		{"from": 780, "to": 1020, "at": Vector2(565, 465), "activity": "街口下棋"},
+		{"from": 780, "to": 900, "at": Vector2(565, 465), "activity": "街口下棋"},
+		{"from": 900, "to": 1020, "at": Vector2(565, 465), "activity": "街口看报"},
 		{"from": 1020, "to": 1320, "at": Vector2(510, 465), "activity": "回院里休息"},
 		{"from": 1320, "to": 1440, "at": Vector2(510, 465), "activity": "在家休息"}
 	],
