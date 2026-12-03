@@ -54,6 +54,15 @@ const ROUTINES := {
 		{"from": 720, "to": 840, "at": Vector2(1270, 460), "activity": "午间歇脚"},
 		{"from": 840, "to": 1020, "at": Vector2(1220, 460), "activity": "继续送信"},
 		{"from": 1020, "to": 1440, "at": Vector2(1220, 460), "activity": "回邮局整理"}
+	],
+	"赵师傅": [
+		{"from": 0, "to": 360, "at": Vector2(900, 520), "activity": "在家休息", "location": "home"},
+		{"from": 360, "to": 480, "at": Vector2(900, 520), "activity": "早班前准备", "location": "factory"},
+		{"from": 480, "to": 720, "at": Vector2(900, 520), "activity": "在车间检修", "location": "factory"},
+		{"from": 720, "to": 780, "at": Vector2(900, 520), "activity": "回家吃饭", "location": "home"},
+		{"from": 780, "to": 1020, "at": Vector2(900, 520), "activity": "在车间带徒弟", "location": "factory"},
+		{"from": 1020, "to": 1260, "at": Vector2(900, 520), "activity": "收工回家", "location": "home"},
+		{"from": 1260, "to": 1440, "at": Vector2(900, 520), "activity": "在家休息", "location": "home"}
 	]
 }
 
@@ -94,6 +103,8 @@ static func _location_for_activity(npc_name: String, activity: String) -> String
 			return "street"
 		"邮递员":
 			return "street"
+		"赵师傅":
+			return "home" if activity in ["在家休息", "回家吃饭", "收工回家"] else "factory"
 	return "street"
 
 static func _target_for_location(npc_name: String, location: String, street_target: Vector2) -> Vector2:
@@ -122,6 +133,8 @@ static func _target_for_location(npc_name: String, location: String, street_targ
 			if npc_name == "方婶":
 				return Vector2(700, 520)
 			return street_target
+		"factory":
+			return Vector2(900, 520) if npc_name == "赵师傅" else street_target
 	return street_target
 
 static func validate_routines() -> bool:
