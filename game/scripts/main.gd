@@ -480,7 +480,11 @@ func _update_hud() -> void:
 	var hour := int(minutes / 60)
 	var minute := minutes % 60
 	status_label.text = "林建国  18岁\n♥ %d/100    ⚡ %d/100\n◉ %.2f元" % [health, energy, cash]
-	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d 上午" % [day, (day - 1) % 7 + 1, hour, minute]
+	var period := "凌晨" if hour < 6 else ("上午" if hour < 12 else ("下午" if hour < 18 else "晚上"))
+	var display_hour := hour % 12
+	if display_hour == 0:
+		display_hour = 12
+	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d %s" % [day, (day - 1) % 7 + 1, display_hour, minute, period]
 	quest_label.text = "主线任务\n" + ("已完成：买到白菜" if first_shop_purchase_done else "去供销社买些生活用品")
 
 func _save_game() -> void:
