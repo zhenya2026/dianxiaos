@@ -744,8 +744,12 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
-		var should_be_visible := str(state.get("location", "street")) == current_location and bool(state.get("present", true))
-		if force or str(item.get("activity", "")) != str(state.activity) or body.visible != should_be_visible:
+		var state_location := str(state.get("location", "street"))
+		var should_be_visible := state_location == current_location and bool(state.get("present", true))
+		var target_changed: bool = not item.get("target", state.target).is_equal_approx(state.target)
+		var activity_changed := str(item.get("activity", "")) != str(state.activity)
+		var location_changed := str(item.get("location", "")) != state_location
+		if force or activity_changed or location_changed or target_changed or body.visible != should_be_visible:
 			if body.visible != should_be_visible:
 				body.visible = should_be_visible
 				body.position = state.target
@@ -753,9 +757,11 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 				body.collision_mask = 1 if should_be_visible else 0
 			npc_data[index]["target"] = state.target
 			npc_data[index]["activity"] = state.activity
+			npc_data[index]["location"] = state_location
 			var activity_label: Label = item.activity_label
 			activity_label.text = str(state.activity)
 			item.activity_label = activity_label
+			item.location = state_location
 			npc_data[index] = item
 
 func _update_npc_walk(_delta: float) -> void:
