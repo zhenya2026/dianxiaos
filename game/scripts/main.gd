@@ -299,7 +299,7 @@ func _add_market_crowd() -> void:
 		var shadow := Polygon2D.new()
 		shadow.color = Color(0.10, 0.08, 0.06, 0.28)
 		shadow.polygon = _ellipse_points(13.0, 4.5, 16)
-		shadow.position = Vector2(0, -1)
+		shadow.position = Vector2(0, 0)
 		body.add_child(shadow)
 		var sprite := AnimatedSprite2D.new()
 		sprite.name = "Sprite"
@@ -612,9 +612,9 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(collider)
 	var shadow := Polygon2D.new()
 	shadow.name = "FootShadow"
-	shadow.color = Color(0.10, 0.08, 0.06, 0.32)
-	shadow.polygon = _ellipse_points(14.0, 5.0, 18)
-	shadow.position = Vector2(0, -1)
+	shadow.color = Color(0.10, 0.08, 0.06, 0.16)
+	shadow.polygon = _ellipse_points(11.0, 3.6, 24)
+	shadow.position = Vector2(0, 0)
 	body.add_child(shadow)
 	var activity_label := Label.new()
 	activity_label.name = "ActivityLabel"
@@ -658,9 +658,9 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	body.add_child(collider)
 	var shadow := Polygon2D.new()
 	shadow.name = "FootShadow"
-	shadow.color = Color(0.10, 0.08, 0.06, 0.32)
-	shadow.polygon = _ellipse_points(14.0, 5.0, 18)
-	shadow.position = Vector2(0, -1)
+	shadow.color = Color(0.10, 0.08, 0.06, 0.16)
+	shadow.polygon = _ellipse_points(11.0, 3.6, 24)
+	shadow.position = Vector2(0, 0)
 	body.add_child(shadow)
 	var activity_label := Label.new()
 	activity_label.name = "ActivityLabel"
@@ -1695,6 +1695,7 @@ func _update_dialogue_action_icons() -> void:
 		button.set_meta("iconized", true)
 
 func _action_icon_for_text(caption: String) -> String:
+	# Compact pictograms keep every action button text-free; the original label remains in its tooltip.
 	if caption.contains("买") or caption.contains("购买"):
 		return "▤"
 	if caption.contains("吃"):
@@ -1707,11 +1708,17 @@ func _action_icon_for_text(caption: String) -> String:
 		return "◷"
 	if caption.contains("套圈") or caption.contains("投掷"):
 		return "◎"
-	if caption.contains("修") or caption.contains("工具"):
+	if caption.contains("修") or caption.contains("工具") or caption.contains("零件"):
 		return "⚒"
-	if caption.contains("做") or caption.contains("蒸") or caption.contains("炖"):
+	if caption.contains("蒸") or caption.contains("炖") or caption.contains("做") or caption.contains("烹饪"):
 		return "♨"
-	if caption.contains("回") or caption.contains("关闭"):
+	if caption.contains("棋") or caption.contains("下棋"):
+		return "♟"
+	if caption.contains("拼图") or caption.contains("解密"):
+		return "▦"
+	if caption.contains("公告") or caption.contains("查看"):
+		return "⌕"
+	if caption.contains("关闭") or caption.contains("返回"):
 		return "×"
 	if caption.contains("搬货") or caption.contains("工作"):
 		return "⚒"
