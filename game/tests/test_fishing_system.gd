@@ -11,6 +11,8 @@ func _run_checks() -> void:
 	var spring_catch: Dictionary = fishing.resolve_cast("spring", 600, "晴", 0, 0.1, 0.1)
 	assert(bool(spring_catch.get("ok", false)), "Beginner should catch common spring fish.")
 	assert(str(spring_catch.get("name", "")) == "鲫鱼", "Low weighted roll should select crucian carp.")
+	var cloudy_catch: Dictionary = fishing.resolve_cast("spring", 600, "多云", 0, 0.1, 0.1)
+	assert(bool(cloudy_catch.get("ok", false)), "Common fish should remain catchable on cloudy days.")
 	var no_bite: Dictionary = fishing.resolve_cast("spring", 600, "晴", 0, 0.99, 0.1)
 	assert(not bool(no_bite.get("ok", false)), "High bite roll should produce no catch.")
 	var winter_evening: Dictionary = fishing.resolve_cast("winter", 1300, "晴", 3, 0.1, 0.1)
