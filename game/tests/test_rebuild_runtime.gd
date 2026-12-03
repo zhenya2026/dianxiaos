@@ -17,6 +17,13 @@ func _run_runtime_checks() -> void:
 		if npc.activity_label.visible:
 			visible_activity_labels += 1
 	assert(visible_activity_labels <= 1, "Only the nearest resident activity caption should be visible to avoid stacked labels.")
+	var starting_location := game.current_location
+	var starting_position: Vector2 = game.player.position
+	game._travel_to_location("market")
+	assert(game.current_location == starting_location and game.player.position == starting_position, "Choosing a destination on the route map must not teleport the player.")
+	assert(game.route_destination == "market" and not game.player.auto_route.is_empty(), "Choosing a destination should create a walkable route.")
+	game.player.cancel_route()
+	game.route_destination = ""
 	assert(game._season_name() == "春季", "March should be spring in the Qinghe calendar.")
 	game.calendar_day = 31
 	game._advance_calendar_date()
