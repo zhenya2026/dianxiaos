@@ -612,7 +612,7 @@ func _show_relationships() -> void:
 			lines.append(str(names[key]) + "：还未相识")
 			continue
 		var relation: Dictionary = relationships.get(key, {})
-		lines.append("%s：熟悉 %d  ·  信任 %d" % [names[key], int(relation.get("familiarity", 0)), int(relation.get("trust", 0))])
+		lines.append("%s：熟悉 %d  ·  信任 %d  ·  亲近 %d  ·  尊重 %d" % [names[key], int(relation.get("familiarity", 0)), int(relation.get("trust", 0)), int(relation.get("closeness", 0)), int(relation.get("respect", 0))])
 	_show_dialogue("街坊关系", "\n".join(lines))
 
 func _update_hud() -> void:
