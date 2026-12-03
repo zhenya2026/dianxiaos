@@ -1,16 +1,22 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["First Version Gameplay Validation"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   export:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
           lfs: true
 
       - name: Install Java 17
