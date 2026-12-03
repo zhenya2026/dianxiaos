@@ -60,6 +60,11 @@ jobs:
           godot --headless --path game --quit-after 3 2>&1 | tee build/audit/godot-smoke.log
           ! grep -q "SCRIPT ERROR" build/audit/godot-smoke.log
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hutong1982-reference-rebuild-debug-signing-v1
+
       - name: Prepare Android signing and SDK
         run: |
           set -euo pipefail
