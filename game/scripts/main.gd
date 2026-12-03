@@ -1,5 +1,7 @@
 extends Node2D
 
+const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
+
 const WORLD_SIZE := Vector2(1672.0, 694.0)
 const LOCATION_DATA := {
 	"street": {"name":"清河老街", "texture":"res://assets/migration/reference-scene-live.jpg", "spawn":Vector2(835, 478), "description":"熟悉的街口、供销社和街坊都在这里。"},
@@ -791,11 +793,19 @@ func _update_npc_walk(_delta: float) -> void:
 			sprite_node.position = base_position + Vector2(0, 1.2 * breathe)
 			sprite_node.scale = Vector2(base_scale.x, base_scale.y * (1.0 + breath_strength * breathe))
 			body.velocity = Vector2.ZERO
+			if sprite_node is AnimatedSprite2D:
+				var idle_animation := "idle_down"
+				if sprite_node.animation != idle_animation:
+					sprite_node.animation = idle_animation
+				sprite_node.frame = 0
+				sprite_node.stop()
+			npc_data[index]["stride_distance"] = 0.0
 			continue
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
 		direction = direction.normalized()
 		body.velocity = direction * 24.0
+		var position_before := body.position
 		body.move_and_slide()
 		if sprite_node is AnimatedSprite2D:
 			var face := "right"
@@ -803,7 +813,15 @@ func _update_npc_walk(_delta: float) -> void:
 				face = "down" if direction.y > 0.0 else "up"
 			else:
 				face = "right" if direction.x > 0.0 else "left"
-			sprite_node.play("walk_" + face)
+			var walk_animation := "walk_" + face
+			if sprite_node.animation != walk_animation:
+				sprite_node.animation = walk_animation
+			var travelled := body.position.distance_to(position_before)
+			if travelled > 0.001:
+				var stride_distance := float(item.get("stride_distance", 0.0)) + travelled
+				npc_data[index]["stride_distance"] = stride_distance
+				sprite_node.frame = STRIDE_SYNC.frame_index(stride_distance, sprite_node.sprite_frames.get_frame_count(walk_animation))
+			sprite_node.pause()
 
 
 func _build_ambient_grass() -> void:
