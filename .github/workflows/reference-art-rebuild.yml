@@ -39,7 +39,7 @@ jobs:
           unzip -q "1982场景与人物素材迁移包.zip" -d /tmp/migration
           test -d /tmp/migration/migration_source/assets
           cp -a /tmp/migration/migration_source/assets/. game/assets/migration/
-          for asset in reference-scene-live.jpg scene-home.jpg scene-school.jpg scene-market.jpg scene-factory.jpg walk-player.png walk-wang.png walk-xiaoming.png walk-girl.png walk-man.png; do
+          for asset in reference-scene-live.jpg scene-home.jpg scene-school.jpg scene-market.jpg scene-factory.jpg npc-laoren.png walk-player.png walk-wang.png walk-xiaoming.png walk-girl.png walk-man.png; do
             test -s "game/assets/migration/$asset"
           done
           python3 - <<'PY'
@@ -107,6 +107,8 @@ jobs:
           grep -q 'func _do_factory_work' game/scripts/main.gd
           grep -q 'func _cook_wotou' game/scripts/main.gd
           grep -q 'func _find_nearest_visible_npc' game/scripts/main.gd
+          grep -q 'func _add_static_npc' game/scripts/main.gd
+          grep -q '赵师傅' game/scripts/main.gd
           grep -q '_location_for_activity' game/scripts/npc_schedule.gd
           grep -q 'LOCATION_DATA' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
