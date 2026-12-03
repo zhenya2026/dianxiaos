@@ -25,6 +25,11 @@ static func character_for_id(npc_id: String) -> Dictionary:
 	var entry: Variant = _by_id.get(npc_id, {})
 	return entry.duplicate(true) if entry is Dictionary else {}
 
+static func gift_profile_for_id(npc_id: String) -> Dictionary:
+	var entry := character_for_id(npc_id)
+	var profile: Variant = entry.get("gift_profile", {})
+	return profile.duplicate(true) if profile is Dictionary else {}
+
 static func validate() -> bool:
 	_ensure_loaded()
 	return _load_ok and _characters.size() == 7
@@ -75,6 +80,10 @@ static func _ensure_loaded() -> void:
 		var schedule_id := str(entry.get("schedule_id", ""))
 		var movement := str(entry.get("movement", ""))
 		var sprite_path := str(entry.get("sprite_path", ""))
+		var gift_profile: Variant = entry.get("gift_profile", {})
+		if not (gift_profile is Dictionary) or str(gift_profile.get("favorite_item", "")).is_empty() or str(gift_profile.get("memory", "")).is_empty() or str(gift_profile.get("response", "")).is_empty():
+			_fail("居民礼物偏好/个人反馈数据不完整：" + npc_id)
+			return
 		if npc_id.is_empty() or display_name.is_empty() or role.is_empty() or sprite_path.is_empty():
 			_fail("居民主表存在缺少 id、display_name、role 或 sprite_path 的条目。")
 			return
