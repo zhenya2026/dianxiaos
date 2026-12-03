@@ -222,7 +222,7 @@ func _update_foreground_animation(delta: float) -> void:
 		var node: Node2D = item.node
 		var phase := float(item.phase)
 		if str(item.kind) == "sway":
-			node.rotation = sin(world_animation_time * 0.9 + phase) * deg_to_rad(3.4)
+			node.rotation = sin(world_animation_time * 1.745 + phase) * deg_to_rad(3.4)
 		else:
 			node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 			node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
