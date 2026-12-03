@@ -113,7 +113,7 @@ func _stage_for(record: Dictionary) -> String:
 		return "close_friend"
 	if bond >= 35.0:
 		return "friend"
-	if bond >= 12.0:
+	if bond >= 1.0:
 		return "acquaintance"
 	return "stranger"
 
