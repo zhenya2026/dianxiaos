@@ -187,8 +187,11 @@ func _build_world() -> void:
 	_add_collision(Vector2(1110, 485), Vector2(520, 170))
 	_add_collision(Vector2(620, 570), Vector2(390, 124))
 	_add_collision(Vector2(0, 620), Vector2(580, 74))
-	_add_collision(Vector2(0, 205), Vector2(18, 489))
-	_add_collision(Vector2(1654, 205), Vector2(18, 489))
+	# Leave clear passages in both side walls for the home and market exits.
+	_add_collision(Vector2(0, 205), Vector2(18, 145))
+	_add_collision(Vector2(0, 650), Vector2(18, 44))
+	_add_collision(Vector2(1654, 205), Vector2(18, 145))
+	_add_collision(Vector2(1654, 650), Vector2(18, 44))
 	_add_collision(Vector2(0, 680), Vector2(1672, 14))
 	_build_location_collision_groups()
 	_set_active_location_collisions("street")
@@ -385,7 +388,9 @@ func _update_weather() -> void:
 func _build_location_collision_groups() -> void:
 	var original_location := current_location
 	current_location = "home"
-	_add_collision(Vector2(0, 0), Vector2(1672, 205))
+	# The north gate (x=600..1100) is intentionally open to the street.
+	_add_collision(Vector2(0, 0), Vector2(600, 205))
+	_add_collision(Vector2(1100, 0), Vector2(572, 205))
 	_add_collision(Vector2(0, 205), Vector2(280, 475))
 	_add_collision(Vector2(1390, 205), Vector2(282, 475))
 	_add_collision(Vector2(0, 680), Vector2(1672, 14))
@@ -405,7 +410,9 @@ func _build_location_collision_groups() -> void:
 	_add_collision(Vector2(0, 680), Vector2(1672, 14))
 
 	current_location = "factory"
-	_add_collision(Vector2(0, 0), Vector2(1672, 285))
+	# Leave the factory gate open so the north-edge exit can be reached.
+	_add_collision(Vector2(0, 0), Vector2(400, 285))
+	_add_collision(Vector2(1300, 0), Vector2(372, 285))
 	_add_collision(Vector2(0, 285), Vector2(340, 235))
 	_add_collision(Vector2(1330, 285), Vector2(342, 235))
 	_add_collision(Vector2(0, 680), Vector2(1672, 14))
