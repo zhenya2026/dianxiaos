@@ -337,7 +337,7 @@ func _switch_extra_zone(zone_name: String) -> void:
 		_enter_factory()
 		return
 	for npc in npc_nodes:
-		npc.visible = npc.name != "赵班长"
+		npc.visible = zone_name == "street"
 	if zone_name == "street":
 		current_zone = "street"
 		world_sprite.texture = WORLD_TEX
@@ -347,6 +347,8 @@ func _switch_extra_zone(zone_name: String) -> void:
 			npc_nodes[i].position = street_positions[i]
 	elif zone_name == "courtyard":
 		current_zone = "courtyard"
+		for npc in npc_nodes:
+			npc.visible = npc.name in ["王大爷", "方婶", "小明"]
 		world_sprite.texture = COURTYARD_TEX
 		player.position = Vector2(420, 390)
 		var courtyard_positions := [Vector2(650,390),Vector2(300,360),Vector2(600,390),Vector2(200,410),Vector2(470,300)]
@@ -354,6 +356,8 @@ func _switch_extra_zone(zone_name: String) -> void:
 			npc_nodes[i].position = courtyard_positions[i]
 	elif zone_name == "market":
 		current_zone = "market"
+		for npc in npc_nodes:
+			npc.visible = npc.name == "刘大爷"
 		world_sprite.texture = MARKET_TEX
 		player.position = Vector2(420, 410)
 		var market_positions := [Vector2(130,260),Vector2(310,350),Vector2(700,260),Vector2(600,410),Vector2(480,330)]
