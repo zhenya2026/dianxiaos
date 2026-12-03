@@ -1262,6 +1262,33 @@ func _handle_map_interactable(target: Dictionary) -> void:
 		_:
 			_show_dialogue(target_name, "%s就在眼前。你停下来看看周围，记住了这个地方。" % target_name)
 
+func _show_fishing_menu(point_name: String) -> void:
+	var skill_names := ["新手", "熟手", "老练", "行家"]
+	var skill_label: String = skill_names[clampi(fishing_skill, 0, skill_names.size() - 1)]
+	_show_dialogue(point_name, "清河水面泛着细碎的光。钓鱼熟练度：%s（已钓获%d条）。抛竿会消耗3点体力和15分钟。" % [skill_label, fish_caught_total])
+	_add_garden_action("抛竿试试", _cast_fishing_line.bind(point_name))
+
+func _cast_fishing_line(point_name: String) -> void:
+	if current_location != "riverside":
+		return
+	if energy < 3:
+		_show_dialogue(point_name, "胳膊有些发酸，先歇一歇再钓吧。")
+		return
+	energy -= 3
+	var result: Dictionary = fishing_system.resolve_cast(_season_key(), minutes, weather, fishing_skill, randf(), randf())
+	_advance_time(15)
+	if bool(result.get("ok", false)):
+		var fish_name := str(result.get("name", "河鱼"))
+		bag[fish_name] = int(bag.get(fish_name, 0)) + 1
+		fish_caught_total += 1
+		fishing_skill = mini(3, int(floor(float(fish_caught_total) / 3.0)))
+		var memory := "在清河钓到%s" % fish_name
+		if not memories.has(memory):
+			memories.append(memory)
+	_update_hud()
+	_save_game()
+	_show_dialogue(point_name, str(result.get("message", "水面静悄悄的。")))
+	_add_garden_action("再钓一次", _cast_fishing_line.bind(point_name))
 func _enter_department_store() -> void:
 	_show_dialogue("百货商店", "你推开玻璃门走进百货商店。柜台里摆着肥皂、火柴、搪瓷缸和暖水瓶，售货员招呼你慢慢挑。")
 	for item_name in DEPARTMENT_GOODS:
