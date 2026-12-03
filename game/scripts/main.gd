@@ -1103,6 +1103,7 @@ func _advance_time(minutes_to_add: int) -> void:
 		minutes = 6 * 60 + (minutes - 24 * 60)
 		day += 1
 		_advance_calendar_date()
+		_update_weather()
 		energy = 100
 		health = mini(100, health + 5)
 		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
@@ -1385,6 +1386,7 @@ func _show_relationships() -> void:
 	_show_dialogue("街坊关系", "\n".join(lines))
 
 func _update_hud() -> void:
+	_update_weather()
 	var hour := int(minutes / 60)
 	var minute := minutes % 60
 	status_label.text = "林建国  18岁 · %s\n♥ %d/100    ⚡ %d/100\n◉ %.2f元" % [str(LOCATION_DATA[current_location].name), health, energy, cash]
@@ -1394,7 +1396,7 @@ func _update_hud() -> void:
 		display_hour = 12
 	var weekdays := ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 	var weekday_name: String = weekdays[(day - 1) % 7]
-	clock_label.text = "%d年%d月%d日  %s\n%02d:%02d %s · %s" % [calendar_year, calendar_month, calendar_day, weekday_name, display_hour, minute, period, _season_name()]
+	clock_label.text = "%d年%d月%d日  %s\n%02d:%02d %s · %s · %s" % [calendar_year, calendar_month, calendar_day, weekday_name, display_hour, minute, period, _season_name(), weather]
 	var quest_text := "去供销社买些生活用品"
 	match story_stage:
 		1:
@@ -1427,6 +1429,13 @@ func _update_world_lighting() -> void:
 		world_modulate.color = daylight.lerp(evening, clampf((clock_hour - 17.0) / 3.0, 0.0, 1.0))
 	else:
 		world_modulate.color = evening.lerp(dawn_night, clampf(clock_hour - 20.0, 0.0, 1.0))
+	match weather:
+		"多云", "阴":
+			world_modulate.color = world_modulate.color.darkened(0.07)
+		"小雨", "阵雨":
+			world_modulate.color = world_modulate.color.darkened(0.12)
+		"小雪":
+			world_modulate.color = world_modulate.color.darkened(0.05)
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
