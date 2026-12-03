@@ -236,3 +236,17 @@ mail
 | Godot 运行时测试和 APK 构建 | 等待 CI runner 真正执行 |
 
 **工程原则：**把 APK 当作架构研究样本；将抽象出的系统以本项目原创 JSON、GDScript、场景和美术实现。不要把原始 XNB、人物/地图/对白/音乐素材或反编译代码提交到我们的游戏仓库。
+
+
+## 11. 清河项目第二轮数据迁移（2026-12-04）
+
+在第一轮 NPC 主表落地后，又将七名居民的礼物偏好与个人礼物反馈迁入同一居民 JSON：
+
+- 每名居民现在有独立的 `gift_profile.favorite_item`、`gift_profile.memory`、`gift_profile.response`。
+- `npc_catalog.gd` 校验礼物档案字段，并通过 `gift_profile_for_id()` 提供读取接口。
+- `main.gd` 的送礼逻辑不再依赖硬编码的 `NPC_GIFT_PREFERENCES` 与 `NPC_FAVORITE_GIFT_STORIES` 两张常量表。
+- `test_npc_catalog.gd` 已增加礼物字段验证；CI 的静态检查也已切换到新数据接口。
+
+**静态一致性检查结果：**7 名居民、7 个唯一 ID；7 个 schedule_id 均与日程索引中的 ID/姓名匹配；出生点和初始目标均为有限二维坐标；素材文件名均属于当前迁移包已有素材；主场景已经使用 NPC_CATALOG 创建居民，旧的七次硬编码创建调用已移除。
+
+**运行测试状态：**最新 GitHub Actions run `47175842219` 仍在 runner 分配阶段失败（`steps=[]`、`runner_id=0`），并未启动 Godot。因此上述静态检查通过不等于 Godot 运行时测试通过；不能据此宣称 APK 已构建或游戏已运行验收。
