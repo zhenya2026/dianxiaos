@@ -51,6 +51,18 @@ jobs:
                   print(name, image.size, image.mode)
           PY
 
+      - name: Check rebuild gameplay integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(grep -c '_add_npc(' game/scripts/main.gd)" -ge 7
+          grep -q 'func _update_interaction_hint' game/scripts/main.gd
+          grep -q 'func _show_relationships' game/scripts/main.gd
+          grep -q 'cfg.set_value("story", "relationships", relationships)' game/scripts/main.gd
+          grep -q 'cfg.set_value("story", "met_npcs", met_npcs)' game/scripts/main.gd
+          grep -q 'func _npc_dialogue' game/scripts/main.gd
+          grep -q 'walk_' game/scripts/player.gd
+
       - name: Import project and parse all scripts
         run: |
           set -euo pipefail
