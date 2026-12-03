@@ -587,7 +587,7 @@ func _update_npc_walk(_delta: float) -> void:
 		var action_prop: Node2D = item.get("action_prop")
 		var activity := str(item.get("activity", ""))
 		if action_prop != null:
-			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or body.name == "刘大爷")
+			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or (body.name == "刘大爷" and activity.contains("摆摊")) )
 			if action_prop.name == "Newspaper" and action_prop.visible:
 				action_prop.rotation = sin(world_animation_time * 3.8) * 0.10
 			elif action_prop.name == "VendorCall" and action_prop.visible:
@@ -677,41 +677,32 @@ func _update_map_transitions(delta: float) -> void:
 		return
 	var next_location := ""
 	var spawn := Vector2.ZERO
+	var x := player.position.x
 	var y := player.position.y
-	if player.position.x <= 28.0 and y >= 350.0 and y <= 650.0:
-		match current_location:
-			"street":
+	match current_location:
+		"street":
+			if x <= 28.0 and y >= 350.0 and y <= 650.0:
 				next_location = "home"
-				spawn = Vector2(1635, 500)
-			"market":
-				next_location = "street"
-				spawn = Vector2(1635, 500)
-			"home":
-				next_location = "street"
-				spawn = Vector2(1635, 500)
-			"school":
-				next_location = "street"
-				spawn = Vector2(80, 500)
-			"factory":
-				next_location = "street"
-				spawn = Vector2(80, 500)
-	elif player.position.x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
-		match current_location:
-			"street":
+				spawn = Vector2(835, 640)
+			elif x >= WORLD_SIZE.x - 28.0 and y >= 350.0 and y <= 650.0:
 				next_location = "market"
-				spawn = Vector2(80, 500)
-			"home":
+				spawn = Vector2(835, 520)
+		"home":
+			if y <= 220.0 and x >= 600.0 and x <= 1100.0:
 				next_location = "street"
 				spawn = Vector2(80, 500)
-			"market":
+		"school":
+			if y <= 235.0 and x >= 620.0 and x <= 1050.0:
 				next_location = "street"
-				spawn = Vector2(80, 500)
-			"school":
+				spawn = Vector2(835, 250)
+		"market":
+			if x <= 430.0 and y >= 350.0 and y <= 650.0:
 				next_location = "street"
 				spawn = Vector2(1635, 500)
-			"factory":
+		"factory":
+			if y <= 295.0 and x >= 400.0 and x <= 1300.0:
 				next_location = "street"
-				spawn = Vector2(1635, 500)
+				spawn = Vector2(835, 600)
 	if not next_location.is_empty():
 		_change_location_at_edge(next_location, spawn)
 
