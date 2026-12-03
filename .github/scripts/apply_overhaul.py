@@ -1108,8 +1108,8 @@ src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/n
 
 # Connect the authored resident data to the actual first-version interaction loop.
 def _replace_generated_function(source, function_name, replacement):
-    pattern = rf"(?ms)^func {re.escape(function_name)}\\(.*?(?=^func |\\Z)"
-    updated, count = re.subn(pattern, lambda _m: replacement.strip() + "\\n", source, count=1)
+    pattern = rf"(?ms)^func {re.escape(function_name)}\(.*?(?=^func |\Z)"
+    updated, count = re.subn(pattern, lambda _m: replacement.strip() + "\n", source, count=1)
     if count != 1:
         raise SystemExit(f"Could not replace generated function: {function_name}")
     return updated
@@ -1258,16 +1258,16 @@ _quest_guide_runtime = r'''func _update_quest_guide() -> void:
 	if quest_hint_label == null or guide_hint_label == null:
 		return
 	if int(relationships.get("王大爷", 0)) <= 0 or int(relationships.get("方婶", 0)) <= 0:
-		quest_hint_label.text = "主线·初来乍到\\n去居民大院认识王大爷和方婶，听听街坊们的近况。\\n\\n支线·熟悉清河\\n有空去集市找刘大爷聊聊。"
+		quest_hint_label.text = "主线·初来乍到\n去居民大院认识王大爷和方婶，听听街坊们的近况。\n\n支线·熟悉清河\n有空去集市找刘大爷聊聊。"
 	elif int(relationships.get("刘大爷", 0)) <= 0:
-		quest_hint_label.text = "主线·街坊邻里\\n去县城集市认识刘大爷，了解清河的日常。"
+		quest_hint_label.text = "主线·街坊邻里\n去县城集市认识刘大爷，了解清河的日常。"
 	elif int(relationships.get("赵师傅", 0)) <= 0:
-		quest_hint_label.text = "主线·厂区的故事\\n前往青河机械厂，认识赵师傅，问问临时帮工的事。"
+		quest_hint_label.text = "主线·厂区的故事\n前往青河机械厂，认识赵师傅，问问临时帮工的事。"
 	elif not factory_shift_done:
-		quest_hint_label.text = "主线·站稳脚跟\\n在机械厂生活菜单中接一份零工，挣到第一笔工钱。"
+		quest_hint_label.text = "主线·站稳脚跟\n在机械厂生活菜单中接一份零工，挣到第一笔工钱。"
 	else:
-		quest_hint_label.text = "主线·新的日子\\n今天的零工已经完成。回到街坊中生活，继续认识清河的人。"
-	guide_hint_label.text = "左下摇杆移动；靠近人物后点击互动。\\n右下按钮可打开地图、背包、生活菜单和记忆册。"
+		quest_hint_label.text = "主线·新的日子\n今天的零工已经完成。回到街坊中生活，继续认识清河的人。"
+	guide_hint_label.text = "左下摇杆移动；靠近人物后点击互动。\n右下按钮可打开地图、背包、生活菜单和记忆册。"
 '''
 
 _quest_log_runtime = r'''func _open_quest_log() -> void:
@@ -1327,11 +1327,11 @@ for _name, _body in [
     src = _replace_generated_function(src, _name, _body)
 
 if "func _open_memory_book() -> void:" not in src:
-    src = src.replace("func _open_quest_log() -> void:", _memory_book_runtime + "\\nfunc _open_quest_log() -> void:", 1)
+    src = src.replace("func _open_quest_log() -> void:", _memory_book_runtime + "\nfunc _open_quest_log() -> void:", 1)
 
-src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\\n\\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
+src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\n\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
 src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories}')
-src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\\n\\trecorded_memories.clear()\\n\\tfor memory in data.get("recorded_memories", []):\\n\\t\\tif memory is Dictionary:\\n\\t\\t\\trecorded_memories.append(memory.duplicate(true))')
+src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\n\trecorded_memories.clear()\n\tfor memory in data.get("recorded_memories", []):\n\t\tif memory is Dictionary:\n\t\t\trecorded_memories.append(memory.duplicate(true))')
 src = src.replace('player.position.distance_to(Vector2(835,850)) < 180', 'player.position.distance_to(Vector2(950,620)) < 145')
 
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
