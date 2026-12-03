@@ -1,163 +1,164 @@
 extends RefCounted
+## 数据驱动的居民日程适配器。
+## 当前 JSON 使用本项目既有场景的 world pixel 坐标；并非目标游戏原始日程格式。
+## 保留 state_for(npc_name, minute_of_day) 作为旧主场景的兼容 API。
 
 const DAY_MINUTES := 24 * 60
+const INDEX_PATH := "res://data/npc/schedules/index.json"
+const STRINGS_PATH := "res://data/strings/zh_CN.json"
+const VALID_LOCATIONS := ["street", "home", "school", "market", "factory"]
 
-const ROUTINES := {
-	"王大爷": [
-		{"from": 0, "to": 360, "at": Vector2(510, 465), "activity": "在家休息"},
-		{"from": 360, "to": 480, "at": Vector2(535, 465), "activity": "街口晨练"},
-		{"from": 480, "to": 660, "at": Vector2(565, 465), "activity": "街口下棋"},
-		{"from": 660, "to": 780, "at": Vector2(510, 465), "activity": "回家吃饭"},
-		{"from": 780, "to": 900, "at": Vector2(565, 465), "activity": "街口下棋"},
-		{"from": 900, "to": 1020, "at": Vector2(565, 465), "activity": "街口看报"},
-		{"from": 1020, "to": 1320, "at": Vector2(510, 465), "activity": "回院里休息"},
-		{"from": 1320, "to": 1440, "at": Vector2(510, 465), "activity": "在家休息"}
-	],
-	"方婶": [
-		{"from": 0, "to": 360, "at": Vector2(430, 500), "activity": "在家休息"},
-		{"from": 360, "to": 480, "at": Vector2(485, 500), "activity": "去街口买菜"},
-		{"from": 480, "to": 660, "at": Vector2(430, 500), "activity": "在家忙活"},
-		{"from": 660, "to": 780, "at": Vector2(485, 500), "activity": "准备午饭"},
-		{"from": 780, "to": 1020, "at": Vector2(520, 510), "activity": "街坊串门"},
-		{"from": 1020, "to": 1260, "at": Vector2(430, 500), "activity": "准备晚饭"},
-		{"from": 1260, "to": 1440, "at": Vector2(430, 500), "activity": "在家休息"}
-	],
-	"小明": [
-		{"from": 0, "to": 360, "at": Vector2(1020, 470), "activity": "睡觉"},
-		{"from": 360, "to": 450, "at": Vector2(980, 490), "activity": "准备上学"},
-		{"from": 450, "to": 720, "at": Vector2(1080, 470), "activity": "在学校上课"},
-		{"from": 720, "to": 780, "at": Vector2(1020, 470), "activity": "回家吃饭"},
-		{"from": 780, "to": 1020, "at": Vector2(1080, 470), "activity": "下午上课"},
-		{"from": 1020, "to": 1200, "at": Vector2(980, 490), "activity": "放学后玩耍"},
-		{"from": 1200, "to": 1440, "at": Vector2(1020, 470), "activity": "回家写作业"}
-	],
-	"刘大爷": [
-		{"from": 0, "to": 360, "at": Vector2(1450, 455), "activity": "在家休息"},
-		{"from": 360, "to": 480, "at": Vector2(1500, 455), "activity": "整理摊位", "location": "market"},
-		{"from": 480, "to": 540, "at": Vector2(1450, 455), "activity": "集市摆摊", "location": "street"},
-		{"from": 540, "to": 1020, "at": Vector2(1100, 520), "activity": "集市摆摊", "location": "market"},
-		{"from": 1020, "to": 1140, "at": Vector2(1500, 455), "activity": "收摊回家", "location": "home"},
-		{"from": 1140, "to": 1440, "at": Vector2(1450, 455), "activity": "在家休息"}
-	],
-	"小女孩": [
-		{"from": 0, "to": 360, "at": Vector2(850, 480), "activity": "在家休息"},
-		{"from": 360, "to": 480, "at": Vector2(900, 500), "activity": "上学路上"},
-		{"from": 480, "to": 720, "at": Vector2(900, 500), "activity": "在学校上课"},
-		{"from": 720, "to": 840, "at": Vector2(850, 480), "activity": "回家吃饭"},
-		{"from": 840, "to": 1020, "at": Vector2(900, 500), "activity": "下午上课"},
-		{"from": 1020, "to": 1200, "at": Vector2(850, 480), "activity": "街口玩耍"},
-		{"from": 1200, "to": 1440, "at": Vector2(850, 480), "activity": "回家休息"}
-	],
-	"邮递员": [
-		{"from": 0, "to": 360, "at": Vector2(1220, 460), "activity": "休息"},
-		{"from": 360, "to": 480, "at": Vector2(1270, 460), "activity": "整理邮件"},
-		{"from": 480, "to": 720, "at": Vector2(1220, 460), "activity": "沿街送信"},
-		{"from": 720, "to": 840, "at": Vector2(1270, 460), "activity": "午间歇脚"},
-		{"from": 840, "to": 1020, "at": Vector2(1220, 460), "activity": "继续送信"},
-		{"from": 1020, "to": 1440, "at": Vector2(1220, 460), "activity": "回邮局整理"}
-	],
-	"赵师傅": [
-		{"from": 0, "to": 360, "at": Vector2(900, 520), "activity": "在家休息", "location": "home"},
-		{"from": 360, "to": 480, "at": Vector2(900, 520), "activity": "早班前准备", "location": "factory"},
-		{"from": 480, "to": 720, "at": Vector2(900, 520), "activity": "在车间检修", "location": "factory"},
-		{"from": 720, "to": 780, "at": Vector2(900, 520), "activity": "回家吃饭", "location": "home"},
-		{"from": 780, "to": 1020, "at": Vector2(900, 520), "activity": "在车间带徒弟", "location": "factory"},
-		{"from": 1020, "to": 1260, "at": Vector2(900, 520), "activity": "收工回家", "location": "home"},
-		{"from": 1260, "to": 1440, "at": Vector2(900, 520), "activity": "在家休息", "location": "home"}
-	]
-}
+static var _load_state := 0
+static var _load_error := ""
+static var _routines: Dictionary = {}
+static var _names_to_ids: Dictionary = {}
+static var _activity_strings: Dictionary = {}
 
 static func state_for(npc_name: String, minute_of_day: int) -> Dictionary:
+	_ensure_loaded()
 	var minute := posmod(minute_of_day, DAY_MINUTES)
-	var routine: Array = ROUTINES.get(npc_name, [])
-	for entry in routine:
-		if minute >= int(entry.from) and minute < int(entry.to):
-			var activity := str(entry.activity)
-			var location := str(entry.get("location", _location_for_activity(npc_name, activity)))
+	var npc_id := str(_names_to_ids.get(npc_name, ""))
+	var routine: Array = _routines.get(npc_id, [])
+	for entry_variant in routine:
+		if not (entry_variant is Dictionary):
+			continue
+		var entry: Dictionary = entry_variant
+		if minute >= int(entry.get("from_minute", -1)) and minute < int(entry.get("to_minute", -1)):
+			var target_data: Array = entry.get("target_world_px", [])
+			if target_data.size() != 2:
+				break
+			var activity_key := str(entry.get("activity_key", ""))
 			return {
-				"target": _target_for_location(npc_name, location, entry.at),
-				"activity": activity,
-				"location": location,
+				"target": Vector2(float(target_data[0]), float(target_data[1])),
+				"activity": str(_activity_strings.get(activity_key, "在附近活动")),
+				"activity_key": activity_key,
+				"location": str(entry.get("map_id", "street")),
+				"pose": str(entry.get("pose", "idle")),
+				"facing": str(entry.get("facing", "down")),
 				"present": true
 			}
-	return {"target": Vector2.ZERO, "activity": "在附近活动", "location": "street", "present": true}
-
-static func _location_for_activity(npc_name: String, activity: String) -> String:
-	match npc_name:
-		"王大爷":
-			return "home" if activity in ["在家休息", "回家吃饭", "回院里休息"] else "street"
-		"方婶":
-			return "home" if activity in ["在家休息", "在家忙活", "准备午饭", "准备晚饭"] else "street"
-		"小明":
-			if activity in ["在学校上课", "下午上课"]:
-				return "school"
-			if activity in ["睡觉", "准备上学", "回家吃饭", "回家写作业"]:
-				return "home"
-			return "street"
-		"刘大爷":
-			return "home" if activity == "在家休息" else "street"
-		"小女孩":
-			if activity in ["在学校上课", "下午上课"]:
-				return "school"
-			if activity in ["在家休息", "回家吃饭", "回家休息"]:
-				return "home"
-			return "street"
-		"邮递员":
-			return "street"
-		"赵师傅":
-			return "home" if activity in ["在家休息", "回家吃饭", "收工回家"] else "factory"
-	return "street"
-
-static func _target_for_location(npc_name: String, location: String, street_target: Vector2) -> Vector2:
-	if location == "street":
-		return street_target
-	match location:
-		"home":
-			match npc_name:
-				"王大爷":
-					return Vector2(1120, 520)
-				"方婶":
-					return Vector2(700, 520)
-				"小明":
-					return Vector2(900, 520)
-				"刘大爷":
-					return Vector2(830, 520)
-				"小女孩":
-					return Vector2(1050, 520)
-				"邮递员":
-					return Vector2(600, 520)
-		"school":
-			return Vector2(760, 520) if npc_name == "小明" else Vector2(930, 520)
-		"market":
-			if npc_name == "刘大爷":
-				return Vector2(1100, 520)
-			if npc_name == "方婶":
-				return Vector2(700, 520)
-			return street_target
-		"factory":
-			return Vector2(900, 520) if npc_name == "赵师傅" else street_target
-	return street_target
+	return {"target": Vector2.ZERO, "activity": "在附近活动", "activity_key": "npc.activity.unscheduled", "location": "street", "pose": "idle", "facing": "down", "present": true}
 
 static func validate_routines() -> bool:
-	const VALID_LOCATIONS := ["street", "home", "school", "market", "factory"]
-	for npc_name in ROUTINES:
-		var routine: Array = ROUTINES[npc_name]
-		if routine.is_empty() or int(routine[0].from) != 0 or int(routine[routine.size() - 1].to) != DAY_MINUTES:
+	_ensure_loaded()
+	if _load_state != 2 or _routines.size() != 7:
+		return false
+	for npc_id in _routines:
+		var routine: Array = _routines[npc_id]
+		if routine.is_empty():
+			return false
+		if int(routine[0].get("from_minute", -1)) != 0:
+			return false
+		if int(routine[routine.size() - 1].get("to_minute", -1)) != DAY_MINUTES:
 			return false
 		for index in range(routine.size()):
 			var entry: Dictionary = routine[index]
-			var start_minute := int(entry.get("from", -1))
-			var end_minute := int(entry.get("to", -1))
+			var start_minute := int(entry.get("from_minute", -1))
+			var end_minute := int(entry.get("to_minute", -1))
 			if start_minute < 0 or end_minute > DAY_MINUTES or end_minute <= start_minute:
 				return false
-			if not (entry.get("at") is Vector2) or str(entry.get("activity", "")).is_empty():
+			if index > 0 and start_minute != int(routine[index - 1].get("to_minute", -1)):
 				return false
-			var schedule_target: Vector2 = entry.get("at")
-			if not schedule_target.is_finite():
+			if str(entry.get("map_id", "")) not in VALID_LOCATIONS:
 				return false
-			var resolved_location := str(entry.get("location", _location_for_activity(npc_name, str(entry.get("activity", "")))))
-			if resolved_location not in VALID_LOCATIONS:
+			var target_data: Variant = entry.get("target_world_px", null)
+			if not (target_data is Array) or target_data.size() != 2:
 				return false
-			if index < routine.size() - 1 and end_minute != int(routine[index + 1].get("from", -1)):
+			if typeof(target_data[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(target_data[1]) not in [TYPE_INT, TYPE_FLOAT]:
+				return false
+			if not Vector2(float(target_data[0]), float(target_data[1])).is_finite():
+				return false
+			var activity_key := str(entry.get("activity_key", ""))
+			if activity_key.is_empty() or not _activity_strings.has(activity_key):
+				return false
+			if str(entry.get("pose", "")).is_empty() or str(entry.get("facing", "")) not in ["down", "up", "left", "right"]:
 				return false
 	return true
+
+static func npc_ids() -> Array:
+	_ensure_loaded()
+	return _routines.keys()
+
+static func load_error() -> String:
+	_ensure_loaded()
+	return _load_error
+
+static func _ensure_loaded() -> void:
+	if _load_state != 0:
+		return
+	_load_state = 1
+	var strings_data: Variant = _read_json(STRINGS_PATH)
+	if not (strings_data is Dictionary):
+		_fail("本地化文件无效：" + STRINGS_PATH)
+		return
+	var strings_value: Variant = strings_data.get("strings", null)
+	if not (strings_value is Dictionary):
+		_fail("本地化文件缺少 strings 对象：" + STRINGS_PATH)
+		return
+	_activity_strings = strings_value
+
+	var index_data: Variant = _read_json(INDEX_PATH)
+	if not (index_data is Dictionary):
+		_fail("居民日程索引无效：" + INDEX_PATH)
+		return
+	if str(index_data.get("time_unit", "")) != "minute_of_day" or str(index_data.get("coordinate_space", "")) != "world_px":
+		_fail("居民日程索引的时间或坐标单位不受支持。")
+		return
+	var npc_entries: Variant = index_data.get("npcs", null)
+	if not (npc_entries is Array) or npc_entries.is_empty():
+		_fail("居民日程索引缺少 npcs 数组。")
+		return
+
+	for npc_entry_variant in npc_entries:
+		if not (npc_entry_variant is Dictionary):
+			_fail("居民日程索引包含非对象条目。")
+			return
+		var npc_entry: Dictionary = npc_entry_variant
+		var npc_id := str(npc_entry.get("id", ""))
+		var display_name := str(npc_entry.get("display_name", ""))
+		var schedule_path := str(npc_entry.get("schedule_file", ""))
+		if npc_id.is_empty() or display_name.is_empty() or schedule_path.is_empty():
+			_fail("居民日程索引存在缺少 id、display_name 或 schedule_file 的条目。")
+			return
+		if _names_to_ids.has(display_name) or _routines.has(npc_id):
+			_fail("居民日程索引存在重复名称或 ID：" + npc_id)
+			return
+		var schedule_data: Variant = _read_json(schedule_path)
+		if not (schedule_data is Dictionary):
+			_fail("居民日程文件无效：" + schedule_path)
+			return
+		if str(schedule_data.get("npc_id", "")) != npc_id:
+			_fail("居民日程文件 ID 与索引不一致：" + schedule_path)
+			return
+		if str(schedule_data.get("display_name", "")) != display_name:
+			_fail("居民日程文件姓名与索引不一致：" + schedule_path)
+			return
+		if str(schedule_data.get("time_unit", "")) != "minute_of_day" or str(schedule_data.get("coordinate_space", "")) != "world_px":
+			_fail("居民日程文件的单位声明不一致：" + schedule_path)
+			return
+		var segments: Variant = schedule_data.get("segments", null)
+		if not (segments is Array):
+			_fail("居民日程文件缺少 segments 数组：" + schedule_path)
+			return
+		_routines[npc_id] = segments
+		_names_to_ids[display_name] = npc_id
+
+	_load_state = 2
+
+static func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		_fail("找不到数据文件：" + path)
+		return null
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		_fail("无法读取数据文件：" + path)
+		return null
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	if data == null:
+		_fail("JSON 解析失败：" + path)
+	return data
+
+static func _fail(message: String) -> void:
+	_load_error = message
+	_load_state = 2
+	push_error(message)
