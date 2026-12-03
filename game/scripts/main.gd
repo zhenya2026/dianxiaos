@@ -198,7 +198,13 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
-		if force or str(item.get("activity", "")) != str(state.activity):
+		var should_be_visible := bool(state.get("present", true))
+		if force or str(item.get("activity", "")) != str(state.activity) or body.visible != should_be_visible:
+			if body.visible != should_be_visible:
+				body.visible = should_be_visible
+				body.position = state.target
+				body.collision_layer = 2 if should_be_visible else 0
+				body.collision_mask = 1 if should_be_visible else 0
 			npc_data[index]["target"] = state.target
 			npc_data[index]["activity"] = state.activity
 			var activity_label: Label = item.activity_label
@@ -395,6 +401,8 @@ func _interact() -> void:
 	var best := 105.0
 	for item in npc_data:
 		var body: CharacterBody2D = item.node
+		if not body.visible:
+			continue
 		var distance := player.position.distance_to(body.position)
 		if distance < best and _is_facing_target(body.position) and _has_clear_line_of_sight(body.position):
 			best = distance
@@ -419,6 +427,7 @@ func _interact() -> void:
 		relation["last_talk_day"] = day
 	relationships[npc_key] = relation
 	var text := _npc_dialogue(body.name, first_meeting)
+	text += "\n（这会儿正在%s。）" % str(nearest.get("activity", "街上走走"))
 	_show_dialogue(body.name, text)
 	_add_neighbor_gift_action(npc_key, body.name)
 	_update_hud()
@@ -530,6 +539,8 @@ func _update_interaction_hint() -> void:
 	var nearest_distance := 105.0
 	for item in npc_data:
 		var body: CharacterBody2D = item.node
+		if not body.visible:
+			continue
 		var distance := player.position.distance_to(body.position)
 		if distance < nearest_distance:
 			nearest_distance = distance
