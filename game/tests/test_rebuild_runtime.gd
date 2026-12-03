@@ -164,6 +164,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["closeness"]) == 4, "Save/load should restore closeness from a gift.")
 	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
 	assert(game.daily_work_day == game.day, "Save/load should preserve the daily work limit.")
+	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
 	assert(game.ring_toss_day == game.day, "Save/load should preserve the daily ring-toss limit.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
@@ -171,6 +172,38 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("王大爷提起了多年前的老棋友"), "Save/load should preserve resident story memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 	print("Direct save/load checks passed.")
+
+	game._travel_to_location("home")
+	assert(game.current_location == "home", "Travel should switch to the residential courtyard.")
+	assert(game.background_sprite.texture.resource_path.ends_with("scene-home.jpg"), "The courtyard should use its supplied pixel-art background.")
+	game._interact_location()
+	assert(game.dialogue_text.text.contains("居民大院"), "The courtyard should provide a location-specific interaction.")
+	game._travel_to_location("school")
+	assert(game.current_location == "school", "Travel should switch to the school.")
+	game._interact_location()
+	assert(game.memories.has("看了清河小学的春季公告"), "Reading the school notice should create a memory.")
+	game._travel_to_location("market")
+	assert(game.current_location == "market", "Travel should switch to the market scene.")
+	game._interact_location()
+	assert(game.dialogue_actions.get_child_count() == 5, "The market scene should provide access to the supply shop.")
+	game.dialogue_panel.visible = false
+	game._travel_to_location("factory")
+	assert(game.current_location == "factory", "Travel should switch to the machinery factory.")
+	game._interact_location()
+	var factory_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text.begins_with("整理工具"):
+			factory_button = action
+	assert(factory_button != null, "The factory should offer a daily paid work activity.")
+	var factory_cash_before: float = game.cash
+	var factory_energy_before: int = game.energy
+	factory_button.emit_signal("pressed")
+	assert(is_equal_approx(game.cash, factory_cash_before + 2.00), "Factory work should pay the listed wage.")
+	assert(game.energy == factory_energy_before - 20, "Factory work should consume energy.")
+	assert(game.factory_work_day == game.day, "Factory work should be limited to once per day.")
+	game._travel_to_location("street")
+	assert(game.current_location == "street", "The player should be able to return to the old street.")
+	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
 
 	var day_before_rollover: int = game.day
 	game.minutes = 23 * 60 + 30
@@ -198,6 +231,8 @@ func _run_runtime_checks() -> void:
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 4, "A fresh game instance should restore relationship dimensions.")
 	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
+	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
+	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
 	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
 	print("Fresh-instance resume checks passed.")
 
