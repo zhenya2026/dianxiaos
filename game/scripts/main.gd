@@ -90,6 +90,9 @@ func _build_world() -> void:
 	_add_collision(Vector2(1110, 485), Vector2(520, 170))
 	_add_collision(Vector2(620, 570), Vector2(390, 124))
 	_add_collision(Vector2(0, 620), Vector2(580, 74))
+	_add_collision(Vector2(0, 205), Vector2(18, 489))
+	_add_collision(Vector2(1654, 205), Vector2(18, 489))
+	_add_collision(Vector2(0, 680), Vector2(1672, 14))
 
 	_add_npc("王大爷", "王大爷", Vector2(510, 465), Vector2(565, 465), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
 	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
