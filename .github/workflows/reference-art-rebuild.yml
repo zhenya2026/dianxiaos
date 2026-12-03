@@ -69,6 +69,9 @@ jobs:
           grep -q 'func _refresh_story_stage' game/scripts/main.gd
           grep -q 'func _rest_for_hour' game/scripts/main.gd
           grep -q 'func _update_world_lighting' game/scripts/main.gd
+          grep -q 'func _start_ring_toss' game/scripts/main.gd
+          grep -q 'func _throw_ring' game/scripts/main.gd
+          grep -q 'func _finish_ring_toss' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
           grep -q '1982年·清河' game/scripts/main.gd
           grep -q 'cfg.set_value("shop", "stock", shop_stock)' game/scripts/main.gd
