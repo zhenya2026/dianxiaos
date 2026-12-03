@@ -1387,8 +1387,41 @@ _relationships_runtime = r'''func _open_relationships() -> void:
 		box.add_child(label)
 	_add_modal_close(box)'''
 
+const _nearby_hint_runtime = r'''func _update_nearby_hint() -> void:
+	var npc := _nearest_npc()
+	if npc != null:
+		var def: Dictionary = npc.get_meta("definition", {})
+		hint_label.text = "附近：%s · %s" % [str(def.get("name", npc.name)), str(def.get("job", "街坊"))]
+		return
+	match current_zone:
+		"factory":
+			if player.position.distance_to(Vector2(950, 620)) < 145:
+				hint_label.text = "附近：机械厂出口 · 点击互动返回县城"
+			else:
+				hint_label.text = "青河机械厂 · 找赵师傅聊聊工作"
+		"courtyard":
+			if player.position.distance_to(Vector2(650, 390)) < 150:
+				hint_label.text = "附近：院里的棋桌 · 可以看看旧棋盘"
+			else:
+				hint_label.text = "居民大院 · 听听街坊的家常"
+		"market":
+			hint_label.text = "县城集市 · 靠近菜摊可以买些食材"
+		"school":
+			hint_label.text = "青河县学校 · 下课后可以找小明聊聊"
+		_:
+			if player.position.distance_to(Vector2(690, 300)) < 180:
+				hint_label.text = "附近：供销社 · 点击互动购买日用品"
+			elif player.position.distance_to(Vector2(1180, 300)) < 170:
+				hint_label.text = "附近：百货商店 · 日用百货"
+			elif player.position.distance_to(Vector2(1370, 540)) < 170:
+				hint_label.text = "附近：县城集市 · 点击互动买菜"
+			else:
+				hint_label.text = "自由探索 · 青河县主街"
+'''
+
 for _name, _body in [
     ("_interact", _interact_runtime),
+    ("_update_nearby_hint", _nearby_hint_runtime),
     ("_open_nearby_store", _open_nearby_store_runtime),
     ("_open_life_menu", _life_menu_runtime),
     ("_enter_factory", _enter_factory_runtime),
