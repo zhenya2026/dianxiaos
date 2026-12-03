@@ -1105,6 +1105,235 @@ if _npc_defs_count != 1:
 src = src.replace('var relationships: Dictionary = {"小芳": 0, "老周": 0, "王师傅": 0, "陈大爷": 0, "赵班长": 0}', 'var relationships: Dictionary = {"王大爷": 0, "方婶": 0, "小明": 0, "赵师傅": 0, "刘大爷": 0}\nvar recorded_memories: Array[Dictionary] = []')
 src = src.replace('const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")', 'const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")\nconst NPC_INTERACTION_CATALOG = preload("res://scripts/systems/npc_interaction_catalog.gd")')
 
+
+# Connect the authored resident data to the actual first-version interaction loop.
+def _replace_generated_function(source, function_name, replacement):
+    pattern = rf"(?ms)^func {re.escape(function_name)}\\(.*?(?=^func |\\Z)"
+    updated, count = re.subn(pattern, lambda _m: replacement.strip() + "\\n", source, count=1)
+    if count != 1:
+        raise SystemExit(f"Could not replace generated function: {function_name}")
+    return updated
+
+_interact_runtime = r'''func _interact() -> void:
+	var npc := _nearest_npc()
+	if npc != null:
+		current_npc = npc
+		var def: Dictionary = npc.get_meta("definition", {})
+		var npc_name: String = str(def.get("name", npc.name))
+		var id_by_name := {"王大爷":"wang", "方婶":"fang", "小明":"xiaoming", "赵师傅":"zhao", "刘大爷":"laoliu"}
+		var npc_id: String = str(id_by_name.get(npc_name, ""))
+		var first_meeting := int(relationships.get(npc_name, 0)) <= 0
+		var activity_name: String = str(npc.get_meta("activity_name", "default"))
+		var interaction: Dictionary = NPC_INTERACTION_CATALOG.get_interaction(npc_id, activity_name, first_meeting)
+		if interaction.is_empty():
+			interaction = NPC_INTERACTION_CATALOG.get_interaction(npc_id, "default", first_meeting)
+		if interaction.is_empty():
+			_say(npc_name, "对方暂时没有想说的话。")
+			return
+		_say(npc_name + " · " + str(def.get("job", "街坊")), str(interaction.get("text", "")))
+		if first_meeting:
+			relationships[npc_name] = 1
+			var memory_id: String = str(interaction.get("memory_id", ""))
+			if not memory_id.is_empty():
+				var already_recorded := false
+				for memory in recorded_memories:
+					if str(memory.get("id", "")) == memory_id:
+						already_recorded = true
+						break
+				if not already_recorded:
+					recorded_memories.append({
+						"id": memory_id,
+						"title": "初识" + npc_name,
+						"description": str(interaction.get("text", "")),
+						"day": day,
+						"month": month,
+						"year": year,
+						"zone": current_zone
+					})
+					_show_toast("记忆册新增：初识" + npc_name)
+			if relationships.get("王大爷", 0) > 0 and relationships.get("方婶", 0) > 0 and relationships.get("刘大爷", 0) > 0:
+				quest_stage = maxi(quest_stage, 1)
+			if npc_name == "赵师傅":
+				quest_stage = maxi(quest_stage, 2)
+		_update_quest_guide()
+		return
+	if current_zone == "factory":
+		if player.position.distance_to(Vector2(950, 620)) < 145:
+			_leave_factory()
+		else:
+			_say("青河机械厂", "车间里机器轰鸣。走近赵师傅，和他聊聊今天的活儿。")
+	elif current_zone == "street":
+		if player.position.distance_to(Vector2(690, 300)) < 190:
+			_open_shop()
+		elif player.position.distance_to(Vector2(1180, 300)) < 170:
+			_say("百货商店", "柜台里摆着布料、暖水瓶、搪瓷盆和日用品。店员正在整理货架。")
+		elif player.position.distance_to(Vector2(1370, 540)) < 190:
+			_open_market()
+		elif player.position.distance_to(Vector2(1570, 470)) < 180:
+			_enter_factory()
+		else:
+			_say("提示", "附近没有可以互动的人或商铺。走近一些再试试。")
+	elif current_zone == "courtyard":
+		if player.position.distance_to(Vector2(650, 390)) < 150:
+			_say("院里的棋桌", "石桌上摆着一副旧象棋。棋子被摸得发亮，像是有很多人曾在这里坐过。")
+		elif player.position.distance_to(Vector2(404, 220)) < 130:
+			_say("居民大院", "晾衣绳轻轻晃着，水龙头滴答作响。院子里有种熟悉的烟火气。")
+		else:
+			_say("居民大院", "院里有人家正在做饭，远处传来收音机的声音。")
+	elif current_zone == "market":
+		if player.position.distance_to(Vector2(420, 410)) < 230:
+			_open_market()
+		else:
+			_say("县城集市", "摊贩们正忙着招呼客人，空气里混着蔬菜和煤炉的味道。")
+	elif current_zone == "school":
+		_say("青河县学校", "下课铃声刚刚响过，操场上还有孩子们的说笑声。")
+'''
+
+_enter_factory_runtime = r'''func _enter_factory() -> void:
+	if current_zone != "street":
+		return
+	current_zone = "factory"
+	world_sprite.texture = FACTORY_TEX
+	player.position = Vector2(950, 452)
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(WORLD_SIZE.x)
+	camera.limit_bottom = int(WORLD_SIZE.y)
+	for npc in npc_nodes:
+		npc.visible = npc.name == "赵师傅"
+		if npc.name == "赵师傅":
+			npc.position = Vector2(1010, 405)
+			npc.set_meta("activity_key", "")
+	_rebuild_world_colliders()
+	_say("青河机械厂", "你走进了机械厂大门。赵师傅正在车间门口检查工具。")
+	_show_toast("新区域：青河机械厂")
+'''
+
+_leave_factory_runtime = r'''func _leave_factory() -> void:
+	current_zone = "street"
+	world_sprite.texture = WORLD_TEX
+	player.position = Vector2(1570, 470)
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(WORLD_SIZE.x)
+	camera.limit_bottom = int(WORLD_SIZE.y)
+	for npc in npc_nodes:
+		npc.visible = true
+		npc.position = npc.get_meta("origin", npc.position)
+		npc.set_meta("activity_key", "")
+	_rebuild_world_colliders()
+	_say("青河县主街", "你回到了县城主街。街坊们仍在忙碌，集市上叫卖声不断。")
+'''
+
+_work_runtime = r'''func _work() -> void:
+	if int(relationships.get("赵师傅", 0)) <= 0:
+		_say("生活", "你还没有在厂里认识人。先去机械厂找赵师傅聊聊。")
+		_close_modal()
+		return
+	if current_zone != "factory":
+		_say("赵师傅", "想接厂里的零工，先到机械厂来找我。")
+		_close_modal()
+		return
+	if minutes < 420.0 or minutes > 1020.0:
+		_say("赵师傅", "现在不是上工时间。早上七点到下午五点之间再来吧。")
+		_close_modal()
+		return
+	if factory_shift_done:
+		_say("赵师傅", "今天的活已经干完了，明天再来吧。")
+		_close_modal()
+		return
+	minutes += 180.0
+	cash += 2.50
+	factory_shift_done = true
+	stamina = maxf(8.0, stamina - 28.0)
+	hunger = minf(100.0, hunger + 12.0)
+	_say("赵师傅", "今天干得不错，这是两块五工钱。工具记得归位，明天还可以接着来。")
+	_show_toast("机械厂零工完成：+¥2.50")
+	_update_hud()
+	_update_quest_guide()
+	_close_modal()
+'''
+
+_quest_guide_runtime = r'''func _update_quest_guide() -> void:
+	if quest_hint_label == null or guide_hint_label == null:
+		return
+	if int(relationships.get("王大爷", 0)) <= 0 or int(relationships.get("方婶", 0)) <= 0:
+		quest_hint_label.text = "主线·初来乍到\\n去居民大院认识王大爷和方婶，听听街坊们的近况。\\n\\n支线·熟悉清河\\n有空去集市找刘大爷聊聊。"
+	elif int(relationships.get("刘大爷", 0)) <= 0:
+		quest_hint_label.text = "主线·街坊邻里\\n去县城集市认识刘大爷，了解清河的日常。"
+	elif int(relationships.get("赵师傅", 0)) <= 0:
+		quest_hint_label.text = "主线·厂区的故事\\n前往青河机械厂，认识赵师傅，问问临时帮工的事。"
+	elif not factory_shift_done:
+		quest_hint_label.text = "主线·站稳脚跟\\n在机械厂生活菜单中接一份零工，挣到第一笔工钱。"
+	else:
+		quest_hint_label.text = "主线·新的日子\\n今天的零工已经完成。回到街坊中生活，继续认识清河的人。"
+	guide_hint_label.text = "左下摇杆移动；靠近人物后点击互动。\\n右下按钮可打开地图、背包、生活菜单和记忆册。"
+'''
+
+_quest_log_runtime = r'''func _open_quest_log() -> void:
+	_show_modal("人生任务 · 1982年春")
+	var box := _modal_box()
+	var entries := [
+		"主线：在青河县安顿下来。",
+		"① 认识王大爷：%s" % ("已完成" if int(relationships.get("王大爷", 0)) > 0 else "未完成"),
+		"② 认识方婶：%s" % ("已完成" if int(relationships.get("方婶", 0)) > 0 else "未完成"),
+		"③ 认识刘大爷：%s" % ("已完成" if int(relationships.get("刘大爷", 0)) > 0 else "未完成"),
+		"④ 在机械厂认识赵师傅：%s" % ("已完成" if int(relationships.get("赵师傅", 0)) > 0 else "未完成"),
+		"⑤ 完成一次机械厂零工：%s" % ("已完成" if factory_shift_done else "未完成"),
+		"记忆册：已记录 %d 段生活片段。" % recorded_memories.size()
+	]
+	for entry in entries:
+		var label := Label.new()
+		label.text = entry
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(label)
+	_add_modal_close(box)
+'''
+
+_memory_book_runtime = r'''func _open_memory_book() -> void:
+	_show_modal("记忆册 · 平凡日子里的相遇")
+	var box := _modal_box()
+	if recorded_memories.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "这里还空着。去认识街坊、一起做些事情，生活会慢慢留下值得记住的片段。"
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(empty_label)
+	else:
+		for memory in recorded_memories:
+			var entry := VBoxContainer.new()
+			box.add_child(entry)
+			var title := Label.new()
+			title.text = str(memory.get("title", "一段日子"))
+			title.add_theme_color_override("font_color", Color("efce68"))
+			entry.add_child(title)
+			var date_label := Label.new()
+			date_label.text = "%d年%d月%d日" % [int(memory.get("year", year)), int(memory.get("month", month)), int(memory.get("day", day))]
+			entry.add_child(date_label)
+			var body := Label.new()
+			body.text = str(memory.get("description", ""))
+			body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			entry.add_child(body)
+	_add_modal_close(box)
+'''
+
+for _name, _body in [
+    ("_interact", _interact_runtime),
+    ("_enter_factory", _enter_factory_runtime),
+    ("_leave_factory", _leave_factory_runtime),
+    ("_work", _work_runtime),
+    ("_update_quest_guide", _quest_guide_runtime),
+    ("_open_quest_log", _quest_log_runtime),
+]:
+    src = _replace_generated_function(src, _name, _body)
+
+if "func _open_memory_book() -> void:" not in src:
+    src = src.replace("func _open_quest_log() -> void:", _memory_book_runtime + "\\nfunc _open_quest_log() -> void:", 1)
+
+src = src.replace('_add_icon_button(actions, "☷", "任务日志", _open_quest_log)', '_add_icon_button(actions, "☷", "任务日志", _open_quest_log)\\n\\t_add_icon_button(actions, "📖", "记忆册", _open_memory_book)')
+src = src.replace('"factory_shift_done": factory_shift_done, "zone": current_zone}', '"factory_shift_done": factory_shift_done, "zone": current_zone, "recorded_memories": recorded_memories}')
+src = src.replace('factory_shift_done = bool(data.get("factory_shift_done", false))', 'factory_shift_done = bool(data.get("factory_shift_done", false))\\n\\trecorded_memories.clear()\\n\\tfor memory in data.get("recorded_memories", []):\\n\\t\\tif memory is Dictionary:\\n\\t\\t\\trecorded_memories.append(memory.duplicate(true))')
+src = src.replace('player.position.distance_to(Vector2(835,850)) < 180', 'player.position.distance_to(Vector2(950,620)) < 145')
+
 # Remove duplicate top-level GDScript function definitions created by repeated patch passes.
 # Keep the first implementation of each function and retain all following unique methods.
 _func_matches = list(re.finditer(r"(?m)^func ([A-Za-z_][A-Za-z0-9_]*)\(", src))
