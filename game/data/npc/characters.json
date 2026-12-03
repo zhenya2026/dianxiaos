@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "coordinate_space": "world_px",
+  "notes": [
+    "本项目自定义角色主表；只保存清河居民资料，不复用目标游戏角色或剧情。",
+    "schedule_id 对应 game/data/npc/schedules/index.json 中的居民 ID。",
+    "spawn_world_px 与 initial_target_world_px 沿用当前场景像素坐标，后续地图瓦片化时统一迁移。"
+  ],
+  "characters": [
+    {
+      "id": "wang",
+      "display_name": "王大爷",
+      "role": "王大爷",
+      "schedule_id": "wang",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        510,
+        465
+      ],
+      "initial_target_world_px": [
+        565,
+        465
+      ],
+      "sprite_path": "res://assets/migration/walk-wang.png",
+      "cell_px": [
+        322,
+        372
+      ],
+      "display_width_px": 70,
+      "display_height_px": 110
+    },
+    {
+      "id": "fang",
+      "display_name": "方婶",
+      "role": "方婶",
+      "schedule_id": "fang",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        430,
+        500
+      ],
+      "initial_target_world_px": [
+        485,
+        500
+      ],
+      "sprite_path": "res://assets/migration/walk-girl.png",
+      "cell_px": [
+        323,
+        384
+      ],
+      "display_width_px": 50,
+      "display_height_px": 104
+    },
+    {
+      "id": "xiaoming",
+      "display_name": "小明",
+      "role": "小明",
+      "schedule_id": "xiaoming",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        1020,
+        470
+      ],
+      "initial_target_world_px": [
+        1080,
+        470
+      ],
+      "sprite_path": "res://assets/migration/walk-xiaoming.png",
+      "cell_px": [
+        282,
+        339
+      ],
+      "display_width_px": 55,
+      "display_height_px": 106
+    },
+    {
+      "id": "laoliu",
+      "display_name": "刘大爷",
+      "role": "集市摊主",
+      "schedule_id": "laoliu",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        1450,
+        455
+      ],
+      "initial_target_world_px": [
+        1500,
+        455
+      ],
+      "sprite_path": "res://assets/migration/walk-man.png",
+      "cell_px": [
+        369,
+        402
+      ],
+      "display_width_px": 64,
+      "display_height_px": 112
+    },
+    {
+      "id": "girl",
+      "display_name": "小女孩",
+      "role": "街坊孩子",
+      "schedule_id": "girl",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        850,
+        480
+      ],
+      "initial_target_world_px": [
+        900,
+        480
+      ],
+      "sprite_path": "res://assets/migration/walk-girl.png",
+      "cell_px": [
+        323,
+        384
+      ],
+      "display_width_px": 50,
+      "display_height_px": 104
+    },
+    {
+      "id": "postman",
+      "display_name": "邮递员",
+      "role": "邮递员",
+      "schedule_id": "postman",
+      "movement": "scheduled",
+      "spawn_world_px": [
+        1220,
+        460
+      ],
+      "initial_target_world_px": [
+        1270,
+        460
+      ],
+      "sprite_path": "res://assets/migration/walk-boy.png",
+      "cell_px": [
+        207,
+        270
+      ],
+      "display_width_px": 69,
+      "display_height_px": 92
+    },
+    {
+      "id": "zhao",
+      "display_name": "赵师傅",
+      "role": "机械厂师傅",
+      "schedule_id": "zhao",
+      "movement": "static",
+      "spawn_world_px": [
+        900,
+        520
+      ],
+      "initial_target_world_px": [
+        900,
+        520
+      ],
+      "sprite_path": "res://assets/migration/npc-laoren.png",
+      "display_width_px": 62,
+      "display_height_px": 108
+    }
+  ]
+}
