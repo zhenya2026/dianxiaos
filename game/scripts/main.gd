@@ -4,6 +4,7 @@ const WORLD_SIZE := Vector2(1672.0, 694.0)
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
+const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头"}
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var player: CharacterBody2D
@@ -445,13 +446,16 @@ func _interact() -> void:
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
 	var relation: Dictionary = relationships.get(npc_key, {})
-	if int(bag.get("窝头", 0)) <= 0 or int(relation.get("last_gift_day", 0)) == day:
+	if int(relation.get("last_gift_day", 0)) == day:
 		return
-	var gift_button := Button.new()
-	gift_button.text = "送一个窝头"
-	gift_button.custom_minimum_size = Vector2(140, 38)
-	gift_button.pressed.connect(func() -> void: _give_wotou_to_neighbor(npc_key, npc_name))
-	dialogue_actions.add_child(gift_button)
+	for item_name in ["窝头", "白菜", "玉米面", "鸡蛋", "土豆"]:
+		if int(bag.get(item_name, 0)) <= 0:
+			continue
+		var gift_button := Button.new()
+		gift_button.text = "送一个" + item_name
+		gift_button.custom_minimum_size = Vector2(140, 38)
+		gift_button.pressed.connect(func() -> void: _give_item_to_neighbor(npc_key, npc_name, item_name))
+		dialogue_actions.add_child(gift_button)
 
 func _add_market_work_action() -> void:
 	if daily_work_day == day:
@@ -476,22 +480,31 @@ func _do_market_work() -> void:
 	_show_dialogue("刘大爷", "辛苦你了！这点工钱拿着，干活也得记得歇口气。")
 	_update_hud()
 
-func _give_wotou_to_neighbor(npc_key: String, npc_name: String) -> void:
-	if int(bag.get("窝头", 0)) <= 0:
+func _give_item_to_neighbor(npc_key: String, npc_name: String, item_name: String) -> void:
+	if int(bag.get(item_name, 0)) <= 0:
 		return
 	var relation: Dictionary = relationships.get(npc_key, {"familiarity":0,"trust":0,"closeness":0,"respect":0,"last_talk_day":day,"last_gift_day":0})
 	if int(relation.get("last_gift_day", 0)) == day:
 		return
-	bag["窝头"] = int(bag["窝头"]) - 1
-	relation["familiarity"] = mini(100, int(relation.get("familiarity", 0)) + 2)
-	relation["trust"] = mini(100, int(relation.get("trust", 0)) + 2)
-	relation["closeness"] = mini(100, int(relation.get("closeness", 0)) + 3)
+	bag[item_name] = int(bag[item_name]) - 1
+	var is_favorite := str(NPC_GIFT_PREFERENCES.get(npc_key, "")) == item_name
+	var familiarity_gain := 3 if is_favorite else 1
+	var trust_gain := 3 if is_favorite else 1
+	var closeness_gain := 4 if is_favorite else 1
+	var respect_gain := 1 if is_favorite else 0
+	relation["familiarity"] = mini(100, int(relation.get("familiarity", 0)) + familiarity_gain)
+	relation["trust"] = mini(100, int(relation.get("trust", 0)) + trust_gain)
+	relation["closeness"] = mini(100, int(relation.get("closeness", 0)) + closeness_gain)
+	relation["respect"] = mini(100, int(relation.get("respect", 0)) + respect_gain)
 	relation["last_gift_day"] = day
 	relationships[npc_key] = relation
-	var memory_text := "给%s送了一个窝头" % npc_name
+	var memory_text := "给%s送了一个%s" % [npc_name, item_name]
 	if not memories.has(memory_text):
 		memories.append(memory_text)
-	_show_dialogue(npc_name, "你把窝头递过去，对方接在手里，笑着说：这份心意我记下了。")
+	var response := "你把%s递过去，对方接在手里，笑着说：这份心意我记下了。" % item_name
+	if is_favorite:
+		response = "你送的正合对方心意。%s高兴地收下了%s，还特意向你道了谢。" % [npc_name, item_name]
+	_show_dialogue(npc_name, response)
 	_update_hud()
 
 func _npc_key(npc_name: String) -> String:
