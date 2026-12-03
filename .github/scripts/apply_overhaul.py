@@ -1098,9 +1098,9 @@ if _leave_factory_count != 1:
 _npc_defs_patch = '''var npc_defs := [
 	{"name":"王大爷", "job":"退休工人", "pos":Vector2(930, 475), "tint":Color(0.78,0.70,0.57), "schedule":"wang", "lines":["棋盘就在这儿。你要是不赶时间，陪我坐一会儿。"]},
 	{"name":"方婶", "job":"街坊邻居", "pos":Vector2(510, 465), "tint":Color(0.82,0.66,0.58), "schedule":"fang", "lines":["刚忙完手头的活。进屋坐坐吧，水还热着。"]},
-	{"name":"小明", "job":"街坊家的孩子", "pos":Vector2(1090, 650), "tint":Color(0.55,0.68,0.82), "schedule":"xiaoming", "lines":["你来啦！我刚才在院子里转了一圈。"]},
+	{"name":"小明", "job":"街坊家的孩子", "pos":Vector2(1150, 500), "tint":Color(0.55,0.68,0.82), "schedule":"xiaoming", "lines":["你来啦！我刚才在院子里转了一圈。"]},
 	{"name":"赵师傅", "job":"国营机械厂老工人", "pos":Vector2(1280, 470), "tint":Color(0.55,0.68,0.76), "schedule":"zhao", "lines":["做事别毛躁。先看清楚问题，再动手。"]},
-	{"name":"刘大爷", "job":"自由市场摊主", "pos":Vector2(690, 300), "tint":Color(0.76,0.63,0.46), "schedule":"laoliu", "lines":["看看有什么需要的？熟客我给你算实在价。"]}
+	{"name":"刘大爷", "job":"自由市场摊主", "pos":Vector2(1550, 500), "tint":Color(0.76,0.63,0.46), "schedule":"laoliu", "lines":["看看有什么需要的？熟客我给你算实在价。"]}
 ]
 '''
 src, _npc_defs_count = re.subn(r'(?ms)^var npc_defs := \[.*?^\]', lambda _m: _npc_defs_patch, src, count=1)
@@ -1455,7 +1455,7 @@ _switch_extra_zone_runtime = r'''func _switch_extra_zone(zone_name: String) -> v
 			current_zone = "street"
 			world_sprite.texture = WORLD_TEX
 			player.position = Vector2(890, 512)
-			var street_positions := [Vector2(930,475), Vector2(510,465), Vector2(1090,650), Vector2(1280,470), Vector2(1370,540)]
+			var street_positions := [Vector2(930,475), Vector2(510,465), Vector2(1150,500), Vector2(1280,470), Vector2(1550,500)]
 			for street_index in range(mini(npc_nodes.size(), street_positions.size())):
 				npc_nodes[street_index].position = street_positions[street_index]
 		"courtyard":
