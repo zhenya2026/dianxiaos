@@ -90,6 +90,9 @@ func load_map(map_id: String) -> bool:
 	ground_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground_sprite.z_index = -10
 	add_child(ground_sprite)
+	var collision_root := Node2D.new()
+	collision_root.name = "MapCollision"
+	add_child(collision_root)
 	var object_root := Node2D.new()
 	object_root.name = "WorldObjects"
 	object_root.y_sort_enabled = true
@@ -122,10 +125,7 @@ func load_map(map_id: String) -> bool:
 		if tile_index == 48 or tile_index == 52:
 			_animated_objects.append({"node": sprite, "phase": float((tile_x * 7 + tile_y * 13) % 31) * 0.13, "base": sprite.rotation})
 		if tile_index in TREE_BLOCKERS:
-			_add_collision(Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
-	var collision_root := Node2D.new()
-	collision_root.name = "MapCollision"
-	add_child(collision_root)
+			_add_collision_to(collision_root, Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
 	for blocked_variant in data.get("blocked", []):
 		if not (blocked_variant is Dictionary):
 			continue
