@@ -168,6 +168,7 @@ func _run_runtime_checks() -> void:
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
 	assert(game.memories.has("给王大爷送了一个窝头"), "Save/load should restore gift memories.")
+	assert(game.memories.has("王大爷提起了多年前的老棋友"), "Save/load should preserve resident story memories.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 	print("Direct save/load checks passed.")
 
