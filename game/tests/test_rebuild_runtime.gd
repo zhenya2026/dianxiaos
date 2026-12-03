@@ -151,7 +151,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("在清河老街认识了街坊"), "Completing the opening chapter should record a real memory.")
 	var ring_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text == "玩套圈":
+		if action is Button and _action_caption(action) == "玩套圈":
 			ring_button = action
 	assert(ring_button != null, "The market stall should offer a playable ring-toss challenge.")
 	var cash_before_game: float = game.cash
@@ -172,7 +172,7 @@ func _run_runtime_checks() -> void:
 	for action in game.dialogue_actions.get_children():
 		if action is Button and _action_caption(action).begins_with("帮刘大爷搬货"):
 			work_button = action
-		if action is Button and action.text == "玩套圈":
+		if action is Button and _action_caption(action) == "玩套圈":
 			repeated_ring_button = action
 	assert(work_button != null, "The market stall should offer a daily paid work activity.")
 	assert(repeated_ring_button == null, "The ring-toss game should be limited to once per day.")
@@ -251,7 +251,7 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_text.text.contains("居民大院"), "The courtyard should provide a location-specific interaction.")
 	var cook_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("蒸一笼窝头"):
+		if action is Button and _action_caption(action).begins_with("蒸一笼窝头"):
 			cook_button = action
 	assert(cook_button != null, "The home courtyard should offer a cooking recipe when cornmeal is available.")
 	var cornmeal_before: int = int(game.bag.get("玉米面", 0))
@@ -272,7 +272,7 @@ func _run_runtime_checks() -> void:
 	var egg_pancake_button: Button
 	var egg_cooking_time_before: int = game.minutes
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("做鸡蛋饼"):
+		if action is Button and _action_caption(action).begins_with("做鸡蛋饼"):
 			egg_pancake_button = action
 	assert(egg_pancake_button != null, "The home kitchen should offer an egg pancake when ingredients are available.")
 	egg_pancake_button.emit_signal("pressed")
@@ -283,7 +283,7 @@ func _run_runtime_checks() -> void:
 	var stew_button: Button
 	var stew_cooking_time_before: int = game.minutes
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("炖白菜土豆"):
+		if action is Button and _action_caption(action).begins_with("炖白菜土豆"):
 			stew_button = action
 	assert(stew_button != null, "The home kitchen should offer cabbage-potato stew when ingredients are available.")
 	stew_button.emit_signal("pressed")
@@ -312,7 +312,7 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_actions.get_child_count() == 7, "The market should provide five supply-shop actions and two sell actions for carried food.")
 	var sell_wotou_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("卖出一份窝头"):
+		if action is Button and _action_caption(action).begins_with("卖出一份窝头"):
 			sell_wotou_button = action
 	assert(sell_wotou_button != null, "The market should offer a price for carried home-cooked food.")
 	var sale_cash_before: float = game.cash
@@ -336,7 +336,7 @@ func _run_runtime_checks() -> void:
 	assert(game.story_stage == 4, "Meeting Zhao master should complete the opening chapter introduction chain.")
 	var puzzle_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text == "跟赵师傅学检修":
+		if action is Button and _action_caption(action) == "跟赵师傅学检修":
 			puzzle_button = action
 	assert(puzzle_button != null, "Zhao master should offer a mechanical repair puzzle.")
 	var repair_cash_before: float = game.cash
@@ -349,7 +349,7 @@ func _run_runtime_checks() -> void:
 	game._talk_to_npc(zhao_entry)
 	var retry_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text == "跟赵师傅学检修":
+		if action is Button and _action_caption(action) == "跟赵师傅学检修":
 			retry_button = action
 	assert(retry_button != null, "A failed repair attempt should allow another try.")
 	retry_button.emit_signal("pressed")
@@ -365,12 +365,12 @@ func _run_runtime_checks() -> void:
 	game._talk_to_npc(zhao_entry)
 	var replay_puzzle_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text == "跟赵师傅学检修":
+		if action is Button and _action_caption(action) == "跟赵师傅学检修":
 			replay_puzzle_button = action
 	assert(replay_puzzle_button == null, "The repair puzzle should be limited to once per day.")
 	var factory_button: Button
 	for action in game.dialogue_actions.get_children():
-		if action is Button and action.text.begins_with("整理工具"):
+		if action is Button and _action_caption(action).begins_with("整理工具"):
 			factory_button = action
 	assert(factory_button != null, "The factory should offer a daily paid work activity.")
 	var factory_cash_before: float = game.cash
@@ -462,7 +462,7 @@ func _has_visible_npc(game, npc_name: String) -> bool:
 func _choose_repair_option(game, option: String) -> void:
 	var option_button: Button
 	for child in game.dialogue_actions.get_children():
-		if child is Button and child.text == option:
+		if child is Button and _action_caption(child) == option:
 			option_button = child
 	assert(option_button != null, "The repair puzzle should offer the expected next operation.")
 	option_button.emit_signal("pressed")
