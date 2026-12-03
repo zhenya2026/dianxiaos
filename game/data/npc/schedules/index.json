@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "time_unit": "minute_of_day",
+  "coordinate_space": "world_px",
+  "npcs": [
+    {
+      "id": "wang",
+      "display_name": "王大爷",
+      "schedule_file": "res://data/npc/schedules/npc_wang.json"
+    },
+    {
+      "id": "fang",
+      "display_name": "方婶",
+      "schedule_file": "res://data/npc/schedules/npc_fang.json"
+    },
+    {
+      "id": "xiaoming",
+      "display_name": "小明",
+      "schedule_file": "res://data/npc/schedules/npc_xiaoming.json"
+    },
+    {
+      "id": "laoliu",
+      "display_name": "刘大爷",
+      "schedule_file": "res://data/npc/schedules/npc_laoliu.json"
+    },
+    {
+      "id": "girl",
+      "display_name": "小女孩",
+      "schedule_file": "res://data/npc/schedules/npc_girl.json"
+    },
+    {
+      "id": "postman",
+      "display_name": "邮递员",
+      "schedule_file": "res://data/npc/schedules/npc_postman.json"
+    },
+    {
+      "id": "zhao",
+      "display_name": "赵师傅",
+      "schedule_file": "res://data/npc/schedules/npc_zhao.json"
+    }
+  ],
+  "notes": [
+    "本项目自定义格式，不是对目标游戏原始文件格式的复制。",
+    "当前坐标保留现有场景 world pixel，避免迁移时改变 NPC 既有落点。",
+    "未来地图 TileMap 化时由数据迁移工具统一换算，不在运行时混用单位。"
+  ]
+}
