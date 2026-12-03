@@ -21,7 +21,7 @@ func _run_checks() -> void:
 		assert(not str(gift_profile.get("favorite_item", "")).is_empty(), "NPC favorite gift should be data-driven.")
 		assert(not str(gift_profile.get("memory", "")).is_empty(), "NPC gift memory should be data-driven.")
 		assert(not str(gift_profile.get("response", "")).is_empty(), "NPC gift response should be data-driven.")
-	assert(Catalog.character_for_id("zhao").get("movement") == "static", "Zhao should remain a static scheduled resident.")
+	assert(Catalog.character_for_id("zhao").get("movement") == "scheduled", "Zhao should use his own animated daily schedule.")
 	assert(Catalog.character_for_id("wang").get("movement") == "scheduled", "Wang should remain schedule-driven.")
 	print("Data-driven NPC catalog tests passed.")
 	quit()
