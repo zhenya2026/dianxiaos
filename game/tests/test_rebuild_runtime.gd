@@ -11,6 +11,15 @@ func _run_runtime_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	assert(game.npc_data.size() == 6, "The rebuilt street should spawn six distinct residents.")
+	game.minutes = 23 * 60
+	game._update_world_lighting()
+	var night_tint: Color = game.world_modulate.color
+	game.minutes = 12 * 60
+	game._update_world_lighting()
+	var day_tint: Color = game.world_modulate.color
+	assert(night_tint.r < day_tint.r, "The street should be darker at night than at noon.")
+	game.minutes = 8 * 60 + 30
+	game._update_world_lighting()
 	assert(game.dialogue_text.text.contains("1982年·清河"), "A new game should show the arrival prologue.")
 	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
 	assert(ScheduleScript.validate_routines(), "Every resident routine should cover the full day without gaps.")
