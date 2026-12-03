@@ -63,7 +63,7 @@ func _build_world() -> void:
 	background.texture = load("res://assets/migration/reference-scene-live.jpg")
 	background.centered = false
 	background.position = Vector2.ZERO
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(background)
 
 	actors = Node2D.new()
@@ -128,6 +128,12 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	collider.shape = capsule
 	collider.position = Vector2(0, -14)
 	body.add_child(collider)
+	var shadow := Polygon2D.new()
+	shadow.name = "FootShadow"
+	shadow.color = Color(0.10, 0.08, 0.06, 0.32)
+	shadow.polygon = _ellipse_points(14.0, 5.0, 18)
+	shadow.position = Vector2(0, -1)
+	body.add_child(shadow)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
 	sprite.position = Vector2(0, -height * 0.5)
@@ -137,6 +143,13 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(sprite)
 	actors.add_child(body)
 	npc_data.append({"node":body, "target":target, "origin":start, "phase":randf_range(0.0, 2.0), "role":role})
+
+func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(segments):
+		var angle := TAU * float(index) / float(segments)
+		points.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+	return points
 
 func _make_npc_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var result := SpriteFrames.new()
