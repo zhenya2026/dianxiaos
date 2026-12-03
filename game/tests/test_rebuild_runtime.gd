@@ -195,10 +195,12 @@ func _run_runtime_checks() -> void:
 	var cornmeal_before: int = int(game.bag.get("玉米面", 0))
 	var buns_before: int = int(game.bag.get("窝头", 0))
 	var cooking_energy_before: int = game.energy
+	var wotou_cooking_time_before: int = game.minutes
 	cook_button.emit_signal("pressed")
 	assert(int(game.bag.get("玉米面", 0)) == cornmeal_before - 1, "Cooking should consume one cornmeal.")
 	assert(int(game.bag.get("窝头", 0)) == buns_before + 2, "Cooking should produce two steamed buns.")
 	assert(game.energy == cooking_energy_before - 5, "Cooking should consume a little energy.")
+	assert(game.minutes == wotou_cooking_time_before + 5, "Cooking should take five in-game minutes.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Cooking should create a real memory.")
 	game.bag["玉米面"] = 1
 	game.bag["鸡蛋"] = 1
@@ -206,6 +208,7 @@ func _run_runtime_checks() -> void:
 	game.bag["土豆"] = 1
 	game._interact_location()
 	var egg_pancake_button: Button
+	var egg_cooking_time_before: int = game.minutes
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("做鸡蛋饼"):
 			egg_pancake_button = action
@@ -213,8 +216,10 @@ func _run_runtime_checks() -> void:
 	egg_pancake_button.emit_signal("pressed")
 	assert(int(game.bag.get("鸡蛋饼", 0)) == 1, "The egg pancake recipe should produce one dish.")
 	assert(int(game.bag.get("玉米面", 0)) == 0 and int(game.bag.get("鸡蛋", 0)) == 0, "The egg pancake recipe should consume its ingredients.")
+	assert(game.minutes == egg_cooking_time_before + 5, "The egg pancake should take five in-game minutes.")
 	game._interact_location()
 	var stew_button: Button
+	var stew_cooking_time_before: int = game.minutes
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("炖白菜土豆"):
 			stew_button = action
@@ -222,6 +227,7 @@ func _run_runtime_checks() -> void:
 	stew_button.emit_signal("pressed")
 	assert(int(game.bag.get("白菜炖土豆", 0)) == 1, "The stew recipe should produce one dish.")
 	assert(int(game.bag.get("白菜", 0)) == 0 and int(game.bag.get("土豆", 0)) == 0, "The stew recipe should consume its ingredients.")
+	assert(game.minutes == stew_cooking_time_before + 5, "The stew should take five in-game minutes.")
 	var eating_energy_before: int = game.energy
 	game.health = 90
 	game._eat_food("鸡蛋饼")
