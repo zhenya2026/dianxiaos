@@ -67,6 +67,7 @@ var quest_label: Label
 var minimap: TextureRect
 var interaction_hint: Label
 var cjk_ui_font: Font
+var cjk_ui_theme: Theme
 var map_panel: Control
 var route_destination := ""
 var school_flag: Polygon2D
@@ -325,8 +326,8 @@ func _build_bicycle_rigs() -> void:
 		var rider := AnimatedSprite2D.new()
 		rider.name = "CyclingRider"
 		rider.sprite_frames = _make_npc_frames(load("res://assets/migration/walk-man.png"), Vector2i(369, 402))
-		rider.scale = Vector2.ONE * 0.48
-		rider.position = Vector2(0, -45)
+		rider.scale = Vector2.ONE * 0.20
+		rider.position = Vector2(0, -40)
 		rider.play("walk_right")
 		rig.add_child(rider)
 		actors.add_child(rig)
@@ -341,7 +342,7 @@ func _build_school_flag() -> void:
 	pole.width = 5.0
 	pole.default_color = Color("#6d5940")
 	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, 112)])
-	flag_layer.position = Vector2(700, 170)
+	flag_layer.position = Vector2(888, 170)
 	flag_layer.add_child(pole)
 	school_flag = Polygon2D.new()
 	school_flag.name = "WavingRedFlag"
@@ -427,7 +428,7 @@ func _update_foreground_animation(delta: float) -> void:
 		for wheel in item.wheels:
 			wheel.rotation += delta * 3.6
 		var rider: AnimatedSprite2D = item.rider
-		rider.position.y = -45.0 + sin(world_animation_time * 7.2 + phase) * 1.8
+		rider.position.y = -40.0 + sin(world_animation_time * 7.2 + phase) * 1.4
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
@@ -900,9 +901,9 @@ func _build_hud() -> void:
 	# Use a bundled Simplified Chinese font so HUD and dialogue render on every platform.
 	var cjk_font_path := "res://assets/fonts/NotoSansSC-VF.ttf"
 	if ResourceLoader.exists(cjk_font_path):
-		var ui_theme := Theme.new()
-		ui_theme.default_font = _get_cjk_ui_font()
-		root.theme = ui_theme
+		cjk_ui_theme = Theme.new()
+		cjk_ui_theme.default_font = _get_cjk_ui_font()
+		root.theme = cjk_ui_theme
 	hud.add_child(root)
 
 	var status := PanelContainer.new()
@@ -1510,6 +1511,7 @@ func _show_travel_menu() -> void:
 	map_panel.name = "QingheRouteMap"
 	map_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	map_panel.theme = cjk_ui_theme
 	hud.add_child(map_panel)
 	var shade := ColorRect.new()
 	shade.color = Color(0.035, 0.03, 0.025, 0.88)
@@ -1577,13 +1579,11 @@ func _show_travel_menu() -> void:
 	canvas.add_child(close)
 
 func _add_map_road(parent: Control, start: Vector2, finish: Vector2) -> void:
-	var road := ColorRect.new()
-	var delta := finish - start
-	road.color = Color("#9a896d")
-	road.size = Vector2(delta.length(), 12)
-	road.position = start + Vector2(0, -6)
-	road.rotation = delta.angle()
-	road.pivot_offset = Vector2(0, 6)
+	var road := Line2D.new()
+	road.width = 12.0
+	road.default_color = Color("#9a896d")
+	road.points = PackedVector2Array([start, finish])
+	road.z_index = -1
 	parent.add_child(road)
 
 func _travel_to_location(location_key: String) -> void:
