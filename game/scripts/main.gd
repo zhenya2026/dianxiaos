@@ -1524,9 +1524,14 @@ func _check_relationship_milestone(npc_key: String) -> String:
 	var result: Dictionary = relationship_system.check(npc_key, int(relation.get("closeness", 0)), unlocked.keys())
 	var event_texts: Array = result.get("event_texts", [])
 	var event_keys: Array = result.get("event_keys", [])
+	var event_rewards: Array = result.get("event_rewards", [])
 	for index in range(event_keys.size()):
 		memories.append(str(event_keys[index]))
 		memories.append(str(event_texts[index]))
+		var reward_item := str(event_rewards[index]) if index < event_rewards.size() else ""
+		if not reward_item.is_empty():
+			bag[reward_item] = int(bag.get(reward_item, 0)) + 1
+			memories.append("珍藏了%s送来的%s" % [npc_key, reward_item])
 	return str(event_texts.back()) if not event_texts.is_empty() else ""
 
 func _npc_key(npc_name: String) -> String:
