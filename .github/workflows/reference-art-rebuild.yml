@@ -39,7 +39,7 @@ jobs:
           unzip -q "1982场景与人物素材迁移包.zip" -d /tmp/migration
           test -d /tmp/migration/migration_source/assets
           cp -a /tmp/migration/migration_source/assets/. game/assets/migration/
-          for asset in reference-scene-live.jpg walk-player.png walk-wang.png walk-xiaoming.png walk-girl.png walk-man.png; do
+          for asset in reference-scene-live.jpg scene-home.jpg scene-school.jpg scene-market.jpg scene-factory.jpg walk-player.png walk-wang.png walk-xiaoming.png walk-girl.png walk-man.png; do
             test -s "game/assets/migration/$asset"
           done
           python3 - <<'PY'
@@ -101,6 +101,11 @@ jobs:
           grep -q 'func _start_ring_toss' game/scripts/main.gd
           grep -q 'func _throw_ring' game/scripts/main.gd
           grep -q 'func _finish_ring_toss' game/scripts/main.gd
+          grep -q 'func _show_travel_menu' game/scripts/main.gd
+          grep -q 'func _travel_to_location' game/scripts/main.gd
+          grep -q 'func _interact_location' game/scripts/main.gd
+          grep -q 'func _do_factory_work' game/scripts/main.gd
+          grep -q 'LOCATION_DATA' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
           grep -q '1982年·清河' game/scripts/main.gd
           grep -q 'cfg.set_value("shop", "stock", shop_stock)' game/scripts/main.gd
