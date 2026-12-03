@@ -71,7 +71,11 @@ func _test_npc_data() -> void:
 	for npc in npcs:
 		assert(not str(npc.get("id", "")).is_empty(), "Every NPC needs a stable id.")
 		assert(not npc.get("schedule", []).is_empty(), "Every major NPC needs a daily schedule.")
-		var current: Dictionary = resolver.resolve_activity(npc["schedule"], 600, 2, "summer", "clear", {"location": npc.get("home_location", "")})
+		var schedule: Array[Dictionary] = []
+		for item in npc.get("schedule", []):
+			if item is Dictionary:
+				schedule.append(item.duplicate(true))
+		var current: Dictionary = resolver.resolve_activity(schedule, 600, 2, "summer", "clear", {"location": npc.get("home_location", "")})
 		assert(not str(current.get("location", "")).is_empty(), "Schedule resolution must return a location.")
 
 func _test_navigation_grid() -> void:
