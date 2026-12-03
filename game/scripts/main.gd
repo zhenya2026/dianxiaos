@@ -76,6 +76,7 @@ var school_flag_base_points := PackedVector2Array()
 var cycling_rigs: Array[Dictionary] = []
 var market_lantern_layer: Node2D
 var market_lanterns: Array[Dictionary] = []
+var market_crowd: Array[Dictionary] = []
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -219,6 +220,7 @@ func _build_world() -> void:
 	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
 	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
 	_add_static_npc("赵师傅", "机械厂师傅", Vector2(900, 520), "res://assets/migration/npc-laoren.png", 62, 108)
+	_add_market_crowd()
 	_build_bicycle_rigs()
 
 func _add_collision(position: Vector2, dimensions: Vector2) -> void:
@@ -284,6 +286,32 @@ func _build_street_foreground() -> void:
 	leaf_particles.color = Color(1.0, 0.92, 0.76, 0.82)
 	leaf_particles.emitting = true
 	foreground_layers.add_child(leaf_particles)
+
+func _add_market_crowd() -> void:
+	var residents := [
+		{"name":"集市顾客·小伙","position":Vector2(60, 500),"sheet":"res://assets/migration/walk-boy.png","cell":Vector2i(207, 270),"height":96.0},
+		{"name":"集市顾客·师傅","position":Vector2(165, 500),"sheet":"res://assets/migration/walk-man.png","cell":Vector2i(369, 402),"height":110.0}
+	]
+	for resident in residents:
+		var body := Node2D.new()
+		body.name = str(resident.name)
+		body.position = resident.position
+		body.visible = false
+		var shadow := Polygon2D.new()
+		shadow.color = Color(0.10, 0.08, 0.06, 0.28)
+		shadow.polygon = _ellipse_points(13.0, 4.5, 16)
+		shadow.position = Vector2(0, -1)
+		body.add_child(shadow)
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.sprite_frames = _make_npc_frames(load(str(resident.sheet)), resident.cell)
+		var height := float(resident.height)
+		sprite.scale = Vector2.ONE * (height / float(resident.cell.y))
+		sprite.position = Vector2(0, -height * 0.5)
+		sprite.play("idle_up")
+		body.add_child(sprite)
+		actors.add_child(body)
+		market_crowd.append({"node":body, "sprite":sprite, "base_position":sprite.position, "base_scale":sprite.scale, "phase":randf_range(0.0, TAU)})
 
 func _build_market_lanterns() -> void:
 	market_lantern_layer = Node2D.new()
@@ -457,6 +485,14 @@ func _update_foreground_animation(delta: float) -> void:
 	for item in market_lanterns:
 		var lantern: Node2D = item.node
 		lantern.rotation = sin(world_animation_time * 1.8 + float(item.phase)) * deg_to_rad(3.4)
+	for item in market_crowd:
+		var body: Node2D = item.node
+		body.visible = current_location == "market"
+		var sprite: AnimatedSprite2D = item.sprite
+		if body.visible:
+			var breathe := (sin(world_animation_time * TAU / 3.2 + float(item.phase)) + 1.0) * 0.5
+			sprite.position = item.base_position + Vector2(0, 1.3 * breathe)
+			sprite.scale = Vector2(item.base_scale.x, item.base_scale.y * (1.0 + 0.014 * breathe))
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
