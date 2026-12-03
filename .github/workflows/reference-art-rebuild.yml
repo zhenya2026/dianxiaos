@@ -88,7 +88,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/godot-smoke.log
           godot --headless --path game --script res://tests/test_gameplay_systems.gd 2>&1 | tee build/audit/gameplay-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/gameplay-tests.log
-          godot --headless --path game --script res://tests/test_rebuild_runtime.gd 2>&1 | tee build/audit/rebuild-runtime-tests.log
+          timeout 60s godot --headless --path game --script res://tests/test_rebuild_runtime.gd 2>&1 | tee build/audit/rebuild-runtime-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
           grep -q "Rebuild runtime interaction and save tests passed." build/audit/rebuild-runtime-tests.log
 
