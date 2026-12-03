@@ -867,12 +867,18 @@ func _travel_to_location(location_key: String) -> void:
 func _interact_location() -> void:
 	match current_location:
 		"home":
-			_show_dialogue("居民大院", "院子里安静下来，你可以在背风处歇一会儿。")
+			_show_dialogue("居民大院", "院子里安静下来。你可以在灶台蒸些窝头，也可以在背风处歇一会儿。")
 			var rest_action := Button.new()
 			rest_action.text = "在院子里歇一小时"
 			rest_action.custom_minimum_size = Vector2(180, 38)
 			rest_action.pressed.connect(_rest_for_hour)
 			dialogue_actions.add_child(rest_action)
+			if int(bag.get("玉米面", 0)) > 0:
+				var cook_action := Button.new()
+				cook_action.text = "蒸一笼窝头（1份玉米面）"
+				cook_action.custom_minimum_size = Vector2(210, 38)
+				cook_action.pressed.connect(_cook_wotou)
+				dialogue_actions.add_child(cook_action)
 		"school":
 			_show_dialogue("清河小学公告栏", "春季劳动课安排已经贴出来了：周五下午打扫操场，记得带上自己的小扫帚。")
 			var notice_memory := "看了清河小学的春季公告"
@@ -885,6 +891,22 @@ func _interact_location() -> void:
 			_add_factory_work_action()
 		_:
 			_show_dialogue("街巷", "这里暂时没有可以互动的地点。")
+
+func _cook_wotou() -> void:
+	if int(bag.get("玉米面", 0)) <= 0:
+		_show_dialogue("灶台", "玉米面用完了，得先去供销社买一些。")
+		return
+	if energy < 5:
+		_show_dialogue("灶台", "今天有些累了，先歇一会儿再忙活吧。")
+		return
+	bag["玉米面"] = int(bag["玉米面"]) - 1
+	bag["窝头"] = int(bag.get("窝头", 0)) + 2
+	energy -= 5
+	var cooking_memory := "在家蒸了一笼窝头（第%d天）" % day
+	if not memories.has(cooking_memory):
+		memories.append(cooking_memory)
+	_show_dialogue("灶台", "玉米面揉好上锅，蒸出两只热乎窝头。屋里也渐渐有了粮食的香气。")
+	_update_hud()
 
 func _add_factory_work_action() -> void:
 	if factory_work_day == day:
