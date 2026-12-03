@@ -1581,7 +1581,7 @@ func _add_map_road(parent: Control, start: Vector2, finish: Vector2) -> void:
 	var delta := finish - start
 	road.color = Color("#9a896d")
 	road.size = Vector2(delta.length(), 12)
-	road.position = start + Vector2(41, 41)
+	road.position = start + Vector2(0, -6)
 	road.rotation = delta.angle()
 	road.pivot_offset = Vector2(0, 6)
 	parent.add_child(road)
