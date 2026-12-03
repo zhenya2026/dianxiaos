@@ -229,9 +229,11 @@ jobs:
           grep -q '_test_navigation_no_route' tests/test_gameplay_systems.gd
           test -s scripts/systems/npc_schedule.gd
           test -s scripts/systems/npc_activity_catalog.gd
+          test -s scripts/systems/npc_interaction_catalog.gd
           grep -q 'ActivityLabel' scripts/main.gd
           grep -q 'NPC_ACTIVITY_CATALOG.activity_label' scripts/main.gd
           grep -q '_test_npc_activity_catalog' tests/test_gameplay_systems.gd
+          grep -q '_test_npc_interaction_catalog' tests/test_gameplay_systems.gd
           test -s data/npcs/major_npcs.json
           echo "Migration art, authored NPC schedules, and obstacle-aware NPC navigation are wired into the runtime game script."
           cp scripts/main.gd build/audit/main.gd
