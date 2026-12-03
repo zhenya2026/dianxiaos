@@ -213,7 +213,7 @@ func _run_runtime_checks() -> void:
 			zhao_entry = item
 	assert(zhao_entry.size() > 0 and _has_visible_npc(game, "赵师傅"), "Zhao master should appear in the factory during his shift.")
 	game._talk_to_npc(zhao_entry)
-	assert(game.dialogue_text.text.contains("机器要爱惜"), "Zhao master should have his own dialogue.")
+	assert(game.dialogue_text.text.contains("我姓赵"), "Zhao master should have his own dialogue.")
 	var factory_button: Button
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("整理工具"):
