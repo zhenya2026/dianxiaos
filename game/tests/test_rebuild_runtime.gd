@@ -306,7 +306,7 @@ func _run_runtime_checks() -> void:
 	game._apply_location("market", true)
 	game._update_foreground_animation(0.1)
 	assert(game.current_location == "market", "Travel should switch to the market scene.")
-	assert(game.market_lanterns.size() == 4 and game.market_lantern_layer.visible, "Market red lanterns should sway in the market scene.")
+	assert(game.market_lanterns.size() == 6 and game.market_lantern_layer.visible, "Market red lanterns should sway in the market scene.")
 	assert(game.cycling_rigs[0].node.visible, "The market bicycle should animate in the market scene.")
 	assert(game.market_crowd.size() == 2 and game.market_crowd[0].node.visible and game.market_crowd[1].node.visible, "The market crowd should have breathing idle animations.")
 	assert(_has_visible_npc(game, "刘大爷"), "Liu should be present at his market stall during market hours.")
