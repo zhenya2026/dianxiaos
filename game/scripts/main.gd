@@ -324,7 +324,7 @@ func _update_hud() -> void:
 	var minute := minutes % 60
 	status_label.text = "林建国  18岁\n♥ %d/100    ⚡ %d/100\n◉ %.2f元" % [health, energy, cash]
 	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d 上午" % [day, (day - 1) % 7 + 1, hour, minute]
-	quest_label.text = "主线任务\n去供销社买些生活用品"
+	quest_label.text = "主线任务\n" + ("已完成：买到白菜" if first_shop_purchase_done else "去供销社买些生活用品")
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
