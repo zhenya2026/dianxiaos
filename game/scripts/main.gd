@@ -13,6 +13,7 @@ const FOOD_EFFECTS := {
 	"鸡蛋饼": {"energy":25, "health":3, "memory":"吃了一张热乎鸡蛋饼"},
 	"白菜炖土豆": {"energy":32, "health":5, "memory":"吃了一碗白菜炖土豆"}
 }
+const DEPARTMENT_GOODS := {"肥皂":0.25, "火柴":0.05, "搪瓷缸":1.20, "暖水瓶":3.50}
 const MARKET_SELL_PRICES := {
 	"白菜":0.12,
 	"玉米面":0.18,
@@ -1108,6 +1109,9 @@ func _interact() -> void:
 		if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
 			_buy_from_supply_coop()
 			return
+		if player.position.distance_to(Vector2(1180, 390)) < 125.0 and _is_facing_target(Vector2(1180, 390)):
+			_enter_department_store()
+			return
 		var building_target := _building_entry_near_player()
 		if not building_target.is_empty():
 			_travel_to_location(building_target)
@@ -1120,6 +1124,30 @@ func _interact() -> void:
 		_interact_location()
 		return
 	_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
+
+func _enter_department_store() -> void:
+	_show_dialogue("百货商店", "你推开玻璃门走进百货商店。柜台里摆着肥皂、火柴、搪瓷缸和暖水瓶，售货员招呼你慢慢挑。")
+	for item_name in DEPARTMENT_GOODS:
+		var price := float(DEPARTMENT_GOODS[item_name])
+		var buy_button := Button.new()
+		buy_button.text = "买%s（%.2f元）" % [item_name, price]
+		buy_button.pressed.connect(_buy_department_good.bind(str(item_name)))
+		dialogue_actions.add_child(buy_button)
+
+func _buy_department_good(item_name: String) -> void:
+	if not DEPARTMENT_GOODS.has(item_name):
+		return
+	var price := float(DEPARTMENT_GOODS[item_name])
+	if cash < price:
+		_show_dialogue("百货商店", "钱不够，先把需要的东西记下来，下回再买。")
+		return
+	cash = snappedf(cash - price, 0.01)
+	bag[item_name] = int(bag.get(item_name, 0)) + 1
+	var memory := "在百货商店买了%s" % item_name
+	if not memories.has(memory):
+		memories.append(memory)
+	_update_hud()
+	_enter_department_store()
 
 func _building_entry_near_player() -> String:
 	var p := player.position
