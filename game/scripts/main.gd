@@ -297,8 +297,8 @@ func _add_market_crowd() -> void:
 		body.position = resident.position
 		body.visible = false
 		var shadow := Polygon2D.new()
-		shadow.color = Color(0.10, 0.08, 0.06, 0.28)
-		shadow.polygon = _ellipse_points(13.0, 4.5, 16)
+		shadow.color = Color(0.10, 0.08, 0.06, 0.15)
+		shadow.polygon = _ellipse_points(10.5, 3.4, 24)
 		shadow.position = Vector2(0, 0)
 		body.add_child(shadow)
 		var sprite := AnimatedSprite2D.new()
@@ -336,7 +336,8 @@ func _build_market_lanterns() -> void:
 func _build_bicycle_rigs() -> void:
 	var rig := Node2D.new()
 	rig.name = "CyclingResident_Market"
-	rig.position = Vector2(1485, 220)
+	# Keep the animated bicycle in the open lower lane, away from the cyclist already painted into the market backdrop.
+	rig.position = Vector2(1450, 485)
 	rig.z_index = 4
 	var wheels: Array[Node2D] = []
 	for wheel_x in [-45.0, 45.0]:
@@ -429,7 +430,7 @@ func _update_foreground_animation(delta: float) -> void:
 		item.phase = phase
 		var direction := float(item.direction)
 		var base: Vector2 = item.base_position
-		var travel := sin(phase) * 92.0
+		var travel := sin(phase) * 64.0
 		rig.position = base + Vector2(travel, 0)
 		rider.flip_h = cos(phase) < 0.0
 		rider.position.y = -58.0 + sin(phase * 8.0) * 2.0
