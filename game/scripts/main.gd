@@ -400,7 +400,7 @@ func _build_hud() -> void:
 	memory_button.pressed.connect(_show_memories)
 	var relation_button := _make_button(root, "街坊", Vector2(730, 615), Vector2(120, 82))
 	relation_button.pressed.connect(_show_relationships)
-	var map_button := _make_button(root, "地点", Vector2(595, 520), Vector2(120, 82))
+	var map_button := _make_button(root, "地点", Vector2(290, 132), Vector2(120, 72))
 	map_button.pressed.connect(_show_travel_menu)
 	var rest_button := _make_button(root, "歇一小时", Vector2(595, 615), Vector2(120, 82))
 	rest_button.pressed.connect(_rest_for_hour)
