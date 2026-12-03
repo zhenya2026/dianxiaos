@@ -66,6 +66,7 @@ var status_label: Label
 var quest_label: Label
 var minimap: TextureRect
 var interaction_hint: Label
+var cjk_ui_font: Font
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -474,7 +475,7 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	activity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	activity_label.add_theme_font_size_override("font_size", 12)
 	if ResourceLoader.exists("res://assets/fonts/NotoSansSC-VF.ttf"):
-		activity_label.add_theme_font_override("font", load("res://assets/fonts/NotoSansSC-VF.ttf"))
+		activity_label.add_theme_font_override("font", _get_cjk_ui_font())
 	activity_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
 	activity_label.add_theme_color_override("font_outline_color", Color(0.10, 0.08, 0.06, 1.0))
 	activity_label.add_theme_constant_override("outline_size", 3)
@@ -538,6 +539,19 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 		body.add_child(action_prop)
 	actors.add_child(body)
 	npc_data.append({"node":body, "target":position, "origin":position, "phase":0.0, "role":role, "activity":"在车间工作", "activity_label":activity_label, "static":true, "sprite_base_position":sprite.position, "sprite_base_scale":sprite.scale, "action_prop":action_prop})
+
+
+func _get_cjk_ui_font() -> Font:
+	if cjk_ui_font != null:
+		return cjk_ui_font
+	var font_path := "res://assets/fonts/NotoSansSC-VF.ttf"
+	if not ResourceLoader.exists(font_path):
+		return null
+	var variation := FontVariation.new()
+	variation.base_font = load(font_path)
+	variation.variation_opentype = {"wght": 500.0}
+	cjk_ui_font = variation
+	return cjk_ui_font
 
 func _ellipse_points(radius_x: float, radius_y: float, segments: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -675,7 +689,7 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.add_theme_font_size_override("font_size", 13)
 		if ResourceLoader.exists("res://assets/fonts/NotoSansSC-VF.ttf"):
-			words.add_theme_font_override("font", load("res://assets/fonts/NotoSansSC-VF.ttf"))
+			words.add_theme_font_override("font", _get_cjk_ui_font())
 		words.add_theme_color_override("font_color", Color("#fff0c8"))
 		words.add_theme_color_override("font_outline_color", Color("#35251b"))
 		words.add_theme_constant_override("outline_size", 4)
@@ -746,7 +760,7 @@ func _build_hud() -> void:
 	var cjk_font_path := "res://assets/fonts/NotoSansSC-VF.ttf"
 	if ResourceLoader.exists(cjk_font_path):
 		var ui_theme := Theme.new()
-		ui_theme.default_font = load(cjk_font_path)
+		ui_theme.default_font = _get_cjk_ui_font()
 		root.theme = ui_theme
 	hud.add_child(root)
 
@@ -804,6 +818,7 @@ func _build_hud() -> void:
 	root.add_child(quest)
 	quest_label = Label.new()
 	quest_label.text = "主线任务\n去供销社买些生活用品"
+	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_label.add_theme_font_size_override("font_size", 17)
 	quest.add_child(quest_label)
 
