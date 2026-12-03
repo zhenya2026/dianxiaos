@@ -132,7 +132,7 @@ func _make_npc_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 	var result := SpriteFrames.new()
 	var dirs := ["down", "up", "right", "left"]
 	for row in range(4):
-		var walk := "walk_" + dirs[row]
+		var walk: String = "walk_" + dirs[row]
 		result.add_animation(walk)
 		result.set_animation_speed(walk, 7.0)
 		result.set_animation_loop(walk, true)
@@ -141,7 +141,7 @@ func _make_npc_frames(texture: Texture2D, cell: Vector2i) -> SpriteFrames:
 			frame.atlas = texture
 			frame.region = Rect2(Vector2i(col * cell.x, row * cell.y), cell)
 			result.add_frame(walk, frame)
-		var idle := "idle_" + dirs[row]
+		var idle: String = "idle_" + dirs[row]
 		result.add_animation(idle)
 		result.set_animation_loop(idle, true)
 		var frame_idle := AtlasTexture.new()
