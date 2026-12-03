@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "tile_size": 32,
+  "atlas_path": "res://assets/world/qinghe_tileset.svg",
+  "maps": [
+    {
+      "id": "street",
+      "name": "清河老街",
+      "path": "res://data/maps/street.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "home",
+      "name": "居民大院",
+      "path": "res://data/maps/home.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "market",
+      "name": "清河集市",
+      "path": "res://data/maps/market.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "school",
+      "name": "清河小学",
+      "path": "res://data/maps/school.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "factory",
+      "name": "红星机械厂",
+      "path": "res://data/maps/factory.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "riverside",
+      "name": "清河河岸与郊外",
+      "path": "res://data/maps/riverside.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "station",
+      "name": "清河火车站",
+      "path": "res://data/maps/station.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "interior_home",
+      "name": "主角家室内",
+      "path": "res://data/maps/interior_home.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "interior_factory",
+      "name": "机械厂维修车间",
+      "path": "res://data/maps/interior_factory.json",
+      "width": 128,
+      "height": 56
+    },
+    {
+      "id": "interior_school",
+      "name": "清河小学教室",
+      "path": "res://data/maps/interior_school.json",
+      "width": 128,
+      "height": 56
+    }
+  ]
+}
