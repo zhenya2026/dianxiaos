@@ -125,3 +125,23 @@ Muse Issue #3 提供的是 APK 结构盘点与关键数据文件抽样的经验�
 **验证状态：**已提交 JSON 加载器、数据文件、回归测试和 CI 调用步骤。当前 GitHub Actions 在 runner 分配阶段即结束，job 返回 `steps: []`、`runner_id: 0`，没有执行 Godot 导入或脚本测试；因此本轮尚不能标记为运行验证通过。
 
 **APK 直接解析状态：**用户上传的 `xx.apk` 为 428,734,744 字节，容量换算约 408.87 MiB，与 Issue #3 记载的样本体积一致。当前分析执行环境无法访问 materialize 后的本地二进制文件，Files 文本读取也无法解析 APK；所以本轮未声称从该文件新提取出 Manifest、DEX 或资源清单。Issue #3 的结构观察仍按 Muse 报告引用，等待可运行的二进制分析环境后再补充一手核验。
+
+
+## 七、APK 一手拆解进展（2026-12-04，覆盖上一节旧状态）
+
+上一节关于“本地二进制无法访问、尚未提取 Manifest/资源清单”的状态已被本轮实际分析覆盖。现在已经成功从 Library 取回原始 `xx.apk` 并在本地解包，具体证据与完整目录/类型清单见 [APK_FIRST_HAND_ANALYSIS.md](APK_FIRST_HAND_ANALYSIS.md)。
+
+本轮直接核验到：
+
+- Manifest 包名 `com.chucklefish.stardewvalley`，版本 `1.6.15.1`，versionCode 243，minSdk 21，targetSdk 35。
+- ZIP 条目 3,707 个；3,550 个 XNB；93 个 native .so；解压总大小 432,380,269 bytes。
+- Native AOT 运行库中存在 StardewValley、StardewValley.GameData、MonoGame.Framework、xTile 的原生程序集产物。
+- Data 根目录归并语言变体后正好 69 个逻辑数据表。
+- 33 份 NPC 日程文件成功解码，共 421 个日程条件变体，并统计到 71 处 GOTO。
+- Events 有 529 个 XNB；归并语言后缀后 45 个地点文件名。事件值为斜杠分隔命令流，已抽样识别常见演出命令。
+- Festivals 有 108 个 XNB，归并语言后缀后 9 个逻辑文件；FestivalDates 样本含 8 个日期映射。
+- Maps 有 563 个 XNB，归并语言后缀后 375 个逻辑名称；样本确认 xTile/TBIN、日夜图层、季节对象层、Warp 出口与多种 Tile 属性。
+
+**本轮工程落地：**新增 `game/data/npc/characters.json`、`game/scripts/npc_catalog.gd` 和 `game/tests/test_npc_catalog.gd`；`main.gd` 的居民生成改为读取主表；CI 加入新测试并更新硬编码数量检查。以上是我们自己的字段结构与代码，不包含原游戏人物、剧情、路线、对白或素材。
+
+**尚未完成：**完整 C# 逻辑反编译、所有 69 张表的每个字段名/默认值、全部事件条件优先级，以及 Godot runner 真正执行后的测试结果。APK 分析报告对这些边界均已单独标注，不能把类型读取器列表误称为完整字段 schema。
