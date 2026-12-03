@@ -445,6 +445,18 @@ func _run_runtime_checks() -> void:
 	assert(game.foreground_layers.visible, "Street foreground overlays should return with the old-street scene.")
 	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "邮递员"), "Street residents should return to their scheduled old-street positions.")
 	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
+	assert(game.fishing_system.is_valid(), "The integrated fishing catalog should load in the live game.")
+	game._show_fishing_menu("西岸钓鱼点")
+	assert(game.dialogue_text.text.contains("钓鱼熟练度"), "The riverside fishing interaction should expose its skill and catch status.")
+	var fishing_action_found := false
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "抛竿试试":
+			fishing_action_found = true
+	assert(fishing_action_found, "The fishing menu should provide a cast action.")
+	game._show_relationships()
+	assert(game.dialogue_text.text.contains("赵师傅"), "The relationship journal should list every resident, including Zhao.")
+	game.fishing_skill = 2
+	game.fish_caught_total = 6
 	saved_position = game.player.position
 	game._save_game()
 
@@ -463,6 +475,7 @@ func _run_runtime_checks() -> void:
 	assert(game.repair_puzzle_day == game.day, "Save/load should preserve the daily repair puzzle limit.")
 	assert(game.story_stage == 5, "Save/load should preserve the completed opening chapter introduction.")
 	assert(game.zhao_repair_learned, "Save/load should preserve the factory repair skill milestone.")
+	assert(game.fishing_skill == 2 and game.fish_caught_total == 6, "Save/load should preserve fishing skill progression.")
 	assert(game.current_location == "street", "Save/load should restore the saved location.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Save/load should preserve cooking memories.")
 	assert(game.memories.has("吃了一张热乎鸡蛋饼"), "Save/load should preserve cooked-food memories.")
@@ -482,6 +495,7 @@ func _run_runtime_checks() -> void:
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 4, "A fresh game instance should restore relationship dimensions.")
 	assert(resumed_game.story_stage == 5, "A fresh game instance should resume the completed opening chapter introduction.")
 	assert(resumed_game.zhao_repair_learned, "A fresh game instance should restore the factory repair skill milestone.")
+	assert(resumed_game.fishing_skill == 2 and resumed_game.fish_caught_total == 6, "A fresh game instance should restore fishing progression.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
 	assert(resumed_game.repair_puzzle_day == resumed_game.day, "A fresh game instance should restore the daily repair puzzle limit.")
