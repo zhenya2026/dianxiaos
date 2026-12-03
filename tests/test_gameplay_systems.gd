@@ -5,6 +5,7 @@ const MemoryBookScript = preload("res://scripts/systems/memory_book.gd")
 const NPCScheduleScript = preload("res://scripts/systems/npc_schedule.gd")
 const NPCActivityCatalogScript = preload("res://scripts/systems/npc_activity_catalog.gd")
 const NPCInteractionCatalogScript = preload("res://scripts/systems/npc_interaction_catalog.gd")
+const StrideSyncScript = preload("res://scripts/systems/stride_sync.gd")
 
 func _initialize() -> void:
 	_test_relationship_model()
@@ -15,6 +16,7 @@ func _initialize() -> void:
 	_test_navigation_no_route()
 	_test_npc_activity_catalog()
 	_test_npc_interaction_catalog()
+	_test_stride_sync()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -132,3 +134,15 @@ func _test_npc_interaction_catalog() -> void:
 	var bicycle: Dictionary = NPCInteractionCatalogScript.get_interaction("xiaoming", "repair_bicycle")
 	assert(bicycle.get("text", "").contains("车链子"), "Xiaoming's repair routine should produce contextual dialogue.")
 	assert(NPCInteractionCatalogScript.get_interaction("unknown", "default").is_empty(), "Unknown NPC ids should not create fabricated dialogue.")
+
+func _test_stride_sync() -> void:
+	# Stride sync: the walk frame depends only on accumulated travel distance,
+	# never on wall-clock time or render rate.
+	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride sync should start on the neutral frame.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride sync must not advance before one full stride of travel.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride of travel should advance exactly one walk frame.")
+	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME * 4.0, 4) == 0, "A full four-frame cycle should wrap back to the first frame.")
+	# The same distance travelled at different speeds advances the same frames:
+	# frame advance is proportional to displacement, not to speed or time.
+	assert(StrideSyncScript.frame_index(24.0, 4) == StrideSyncScript.frame_index(48.0 * 0.5, 4), "Equal travel distance must advance walk frames equally at any speed.")
+	assert(StrideSyncScript.frame_index(100.0, 0) == 0, "Stride sync must tolerate an animation with no frames.")

@@ -935,7 +935,13 @@ if _collider_patch_count != 1:
 _npc_schedule_code = r"""
 const NPC_SCHEDULE_SCRIPT = preload("res://scripts/systems/npc_schedule.gd")
 const NPC_ACTIVITY_CATALOG = preload("res://scripts/systems/npc_activity_catalog.gd")
+const STRIDE_SYNC_SCRIPT = preload("res://scripts/systems/stride_sync.gd")
 var npc_schedule_resolver = NPC_SCHEDULE_SCRIPT.new()
+# Stride-sync state for the player: accumulated travel distance (px) driving
+# walk frames, plus the last observed player position. See stride_sync.gd.
+var _player_stride_distance := 0.0
+var _player_stride_last_pos := Vector2.ZERO
+var _player_stride_pos_valid := false
 # 1982-03-01 is Monday; advance the weekday as the in-game clock crosses midnight.
 var npc_schedule_weekday: int = 1
 var npc_schedule_last_minute: int = -1
@@ -1001,7 +1007,34 @@ func _npc_position_for_location(location: String, home: Vector2) -> Vector2:
 func _npc_idle_animation_for_activity(activity_name: String) -> String:
 	return NPC_ACTIVITY_CATALOG.facing_animation(activity_name)
 
+func _sync_player_stride() -> void:
+	# The base project picks player_anim's animation elsewhere; this hook only
+	# advances the walk frame from the distance actually travelled this frame.
+	# Stopping (animation back to a non-walk one) clears the accumulated
+	# distance so the next step starts from the neutral frame, while changing
+	# direction mid-walk keeps the distance and therefore the phase.
+	if player == null or player_anim == null or player_anim.sprite_frames == null:
+		return
+	var current_pos: Vector2 = player.position
+	if not _player_stride_pos_valid:
+		_player_stride_last_pos = current_pos
+		_player_stride_pos_valid = true
+		return
+	var travelled := current_pos.distance_to(_player_stride_last_pos)
+	_player_stride_last_pos = current_pos
+	var current_animation := String(player_anim.animation)
+	if current_animation.begins_with("walk_"):
+		if travelled > 0.001:
+			_player_stride_distance += travelled
+			player_anim.frame = STRIDE_SYNC_SCRIPT.frame_index(_player_stride_distance, player_anim.sprite_frames.get_frame_count(current_animation))
+		# Freeze on the distance-driven frame; if the player is pushing
+		# against an obstacle (no travel), the frame must not advance.
+		player_anim.pause()
+	else:
+		_player_stride_distance = 0.0
+
 func _update_npc_ai(delta: float) -> void:
+	_sync_player_stride()
 	var resolver = npc_schedule_resolver
 	var minute_of_day: int = posmod(int(minutes), 1440)
 	if npc_schedule_last_minute >= 0 and npc_schedule_last_minute - minute_of_day > 720:
@@ -1045,19 +1078,38 @@ func _update_npc_ai(delta: float) -> void:
 		if path_index < path.size():
 			var next_point: Vector2 = path[path_index]
 			var movement: Vector2 = next_point - npc.position
+			var position_before: Vector2 = npc.position
 			npc.position = npc.position.move_toward(next_point, 24.0 * delta)
 			npc.position.x = clampf(npc.position.x, 24.0, WORLD_SIZE.x - 24.0)
 			npc.position.y = clampf(npc.position.y, 150.0, WORLD_SIZE.y - 28.0)
+			# Stride sync (anti foot-sliding): the walk frame advances only
+			# with the distance actually travelled, one frame per
+			# STRIDE_PX_PER_FRAME pixels, instead of the fixed 7 fps rate
+			# baked into the SpriteFrames. Changing direction keeps the
+			# accumulated distance, so the phase is not reset mid-stride.
+			var stride_distance: float = float(npc.get_meta("stride_distance", 0.0)) + npc.position.distance_to(position_before)
+			npc.set_meta("stride_distance", stride_distance)
+			var walk_animation := "walk_down"
 			if absf(movement.x) > absf(movement.y):
-				sprite.play("walk_right" if movement.x >= 0 else "walk_left")
+				walk_animation = "walk_right" if movement.x >= 0 else "walk_left"
 			else:
-				sprite.play("walk_down" if movement.y >= 0 else "walk_up")
+				walk_animation = "walk_down" if movement.y >= 0 else "walk_up"
+			if sprite.animation != walk_animation:
+				sprite.animation = walk_animation
+			sprite.frame = STRIDE_SYNC_SCRIPT.frame_index(stride_distance, sprite.sprite_frames.get_frame_count(walk_animation))
+			sprite.pause()
 		else:
 			var idle_animation := _npc_idle_animation_for_activity(str(npc.get_meta("activity_name", "")))
+			var was_walking := sprite.animation != idle_animation
 			if sprite.animation != idle_animation or sprite.is_playing():
 				sprite.play(idle_animation)
 				if idle_animation != "idle":
 					sprite.stop()
+			if was_walking:
+				# Stopped: return to the neutral frame and clear the stride
+				# phase so the next departure starts from the neutral frame.
+				npc.set_meta("stride_distance", 0.0)
+				sprite.frame = 0
 """
 src, _npc_schedule_count = re.subn(
     r'(?ms)^func _update_npc_ai\(delta: float\) -> void:.*?(?=^func |\Z)',

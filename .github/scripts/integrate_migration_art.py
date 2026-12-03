@@ -56,6 +56,9 @@ func _make_frames(_row: int) -> SpriteFrames:
 	for row_index in range(4):
 		var animation_name: String = "walk_" + directions[row_index]
 		frames.add_animation(animation_name)
+		# Fixed rate only as a fallback: at runtime the walk frames are
+		# advanced by travel distance (see scripts/systems/stride_sync.gd,
+		# wired in by apply_overhaul.py), not by this speed.
 		frames.set_animation_speed(animation_name, 8.0)
 		frames.set_animation_loop(animation_name, true)
 		for col in range(1, 5):
@@ -95,6 +98,8 @@ func _make_npc_frames(sheet: Texture2D, cell: Vector2i) -> SpriteFrames:
 	for row_index in range(4):
 		var animation_name: String = "walk_" + directions[row_index]
 		frames.add_animation(animation_name)
+		# Same fallback note as the player sheet: runtime walk frames are
+		# distance-driven via stride_sync.gd, not this fixed rate.
 		frames.set_animation_speed(animation_name, 7.0)
 		frames.set_animation_loop(animation_name, true)
 		for col in range(1, 5):
