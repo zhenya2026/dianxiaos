@@ -11,6 +11,7 @@ var camera: Camera2D
 var hud: CanvasLayer
 var dialogue_panel: PanelContainer
 var dialogue_text: Label
+var dialogue_actions: HBoxContainer
 var clock_label: Label
 var status_label: Label
 var quest_label: Label
@@ -22,6 +23,7 @@ var cash := 20.0
 var health := 100
 var energy := 100
 var bag: Dictionary = {"玉米面": 1, "白菜": 1}
+var shop_stock: Dictionary = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10}
 var memories: Array[String] = []
 var npc_data: Array[Dictionary] = []
 var elapsed := 0.0
@@ -295,7 +297,7 @@ func _build_hud() -> void:
 	dialogue_panel.anchor_bottom = 1
 	dialogue_panel.offset_left = -330
 	dialogue_panel.offset_right = 330
-	dialogue_panel.offset_top = -178
+	dialogue_panel.offset_top = -230
 	dialogue_panel.offset_bottom = -18
 	dialogue_panel.visible = false
 	_style_panel(dialogue_panel)
@@ -308,6 +310,9 @@ func _build_hud() -> void:
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_text.add_theme_font_size_override("font_size", 22)
 	dialogue_content.add_child(dialogue_text)
+	dialogue_actions = HBoxContainer.new()
+	dialogue_actions.add_theme_constant_override("separation", 8)
+	dialogue_content.add_child(dialogue_actions)
 	var close_dialogue := Button.new()
 	close_dialogue.text = "收起对话"
 	close_dialogue.custom_minimum_size = Vector2(120, 36)
@@ -452,18 +457,44 @@ func _update_interaction_hint() -> void:
 	interaction_hint.text = "靠近 " + nearest_name + "  ·  点击「对话」" if not nearest_name.is_empty() else "在街巷中走走，靠近街坊后可以交谈"
 
 func _buy_from_supply_coop() -> void:
-	if cash < 0.2:
-		_show_dialogue("供销社售货员", "同志，白菜两毛钱一斤，你身上的钱不够了。")
+	_show_dialogue("供销社售货员", "同志，想买点什么？白菜、玉米面、鸡蛋和土豆今天都有货。")
+	_add_shop_action("白菜", 0.20)
+	_add_shop_action("玉米面", 0.35)
+	_add_shop_action("鸡蛋", 0.50)
+	_add_shop_action("土豆", 0.15)
+
+func _add_shop_action(item_name: String, price: float) -> void:
+	if int(shop_stock.get(item_name, 0)) <= 0:
 		return
-	cash -= 0.2
-	bag["白菜"] = int(bag.get("白菜", 0)) + 1
-	energy = mini(100, energy + 1)
+	var button := Button.new()
+	button.text = "%s  %.2f元" % [item_name, price]
+	button.custom_minimum_size = Vector2(112, 38)
+	button.add_theme_font_size_override("font_size", 16)
+	button.pressed.connect(func() -> void: _purchase_shop_item(item_name, price))
+	dialogue_actions.add_child(button)
+
+func _purchase_shop_item(item_name: String, price: float) -> void:
+	if cash + 0.0001 < price:
+		_show_dialogue("供销社售货员", "同志，钱不够了。先买些便宜的，或者改天再来。")
+		return
+	if int(shop_stock.get(item_name, 0)) <= 0:
+		_show_dialogue("供销社售货员", "这个今天卖完了，明天再来看看吧。")
+		return
+	cash = snappedf(cash - price, 0.01)
+	shop_stock[item_name] = int(shop_stock[item_name]) - 1
+	bag[item_name] = int(bag.get(item_name, 0)) + 1
 	if not first_shop_purchase_done:
 		first_shop_purchase_done = true
-		quest_label.text = "主线任务已完成\n买到了今天要用的白菜"
-		memories.append("第一次到供销社买菜")
-	_show_dialogue("供销社售货员", "白菜给你装好了，一共两毛钱。慢走啊！")
+		memories.append("第一次到供销社买东西")
+	_show_shop("买到了%s，一共%.2f元。还想看看别的吗？" % [item_name, price])
 	_update_hud()
+
+func _show_shop(message: String) -> void:
+	_show_dialogue("供销社售货员", message)
+	_add_shop_action("白菜", 0.20)
+	_add_shop_action("玉米面", 0.35)
+	_add_shop_action("鸡蛋", 0.50)
+	_add_shop_action("土豆", 0.15)
 
 func _save_and_notify() -> void:
 	_save_game()
@@ -471,6 +502,9 @@ func _save_and_notify() -> void:
 
 func _show_dialogue(speaker: String, text: String) -> void:
 	dialogue_text.text = speaker + "\n" + text
+	for child in dialogue_actions.get_children():
+		dialogue_actions.remove_child(child)
+		child.queue_free()
 	dialogue_panel.visible = true
 	interaction_cooldown = 0.35
 
@@ -514,6 +548,7 @@ func _save_game() -> void:
 	cfg.set_value("player", "energy", energy)
 	cfg.set_value("player", "position", player.position)
 	cfg.set_value("player", "bag", bag)
+	cfg.set_value("shop", "stock", shop_stock)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.set_value("story", "met_npcs", met_npcs)
@@ -531,6 +566,7 @@ func _load_game() -> void:
 	energy = int(cfg.get_value("player", "energy", energy))
 	player.position = cfg.get_value("player", "position", player.position)
 	bag = cfg.get_value("player", "bag", bag)
+	shop_stock = cfg.get_value("shop", "stock", shop_stock)
 	var saved_memories: Array = cfg.get_value("story", "memories", memories)
 	memories.clear()
 	for saved_memory in saved_memories:
