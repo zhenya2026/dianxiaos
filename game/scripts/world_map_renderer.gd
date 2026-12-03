@@ -345,7 +345,7 @@ func _draw() -> void:
 		if int(plot.get("watered_day", -1)) >= int(plot.get("planted_day", 0)):
 			draw_rect(Rect2(rect.position + Vector2(3, 7), rect.size - Vector2(6, 10)), Color(0.20, 0.30, 0.31, 0.72))
 		var ready := bool(plot.get("ready", false))
-		var progress := clampf(float(plot.get("growth_days", 0)) / maxf(1.0, float(plot.get("required_days", 5))), 0.0, 1.0)
+		var progress := clampf(float(plot.get("growth", 0)) / 6.0, 0.0, 1.0)
 		var plant_color := Color(0.34, 0.54, 0.25) if not ready else Color(0.72, 0.68, 0.30)
 		var plant_count := 3 if progress < 0.35 else 5
 		for plant_index in range(plant_count):
