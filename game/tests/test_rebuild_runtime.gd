@@ -28,6 +28,8 @@ func _run_runtime_checks() -> void:
 	assert(ScheduleScript.state_for("小明", 10 * 60).location == "school", "Xiaoming should move to the school during class hours.")
 	assert(ScheduleScript.state_for("小明", 17 * 60).location == "street", "Xiaoming should return to the street after school.")
 	assert(ScheduleScript.state_for("王大爷", 14 * 60).present, "Wang should be visible at the chess corner in the afternoon.")
+	assert(ScheduleScript.state_for("刘大爷", 8 * 60 + 30).location == "street", "Liu should be at his street stall during the opening errand.")
+	assert(ScheduleScript.state_for("刘大爷", 10 * 60).location == "market", "Liu should move to the dedicated market later in the morning.")
 	assert(ScheduleScript.state_for("王大爷", 14 * 60).activity == "街口下棋", "Wang should return to the chess corner in the afternoon.")
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
@@ -198,6 +200,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("看了清河小学的春季公告"), "Reading the school notice should create a memory.")
 	game._travel_to_location("market")
 	assert(game.current_location == "market", "Travel should switch to the market scene.")
+	assert(_has_visible_npc(game, "刘大爷"), "Liu should be present at his market stall during market hours.")
 	game._interact_location()
 	assert(game.dialogue_actions.get_child_count() == 5, "The market scene should provide access to the supply shop.")
 	game.dialogue_panel.visible = false
@@ -217,7 +220,7 @@ func _run_runtime_checks() -> void:
 	assert(game.factory_work_day == game.day, "Factory work should be limited to once per day.")
 	game._travel_to_location("street")
 	assert(game.current_location == "street", "The player should be able to return to the old street.")
-	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "刘大爷"), "Street residents should return to their scheduled old-street positions.")
+	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "邮递员"), "Street residents should return to their scheduled old-street positions.")
 	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
 	saved_position = game.player.position
 	game._save_game()
