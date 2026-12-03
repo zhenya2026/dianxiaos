@@ -735,6 +735,10 @@ func _advance_time(minutes_to_add: int) -> void:
 		day += 1
 		energy = 100
 		health = mini(100, health + 5)
+		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
+		var morning_memory := "第%d天的清河清晨" % day
+		if not memories.has(morning_memory):
+			memories.append(morning_memory)
 
 func _rest_for_hour() -> void:
 	_advance_time(60)
