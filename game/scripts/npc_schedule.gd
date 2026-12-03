@@ -150,9 +150,12 @@ static func validate_routines() -> bool:
 			var end_minute := int(entry.get("to", -1))
 			if start_minute < 0 or end_minute > DAY_MINUTES or end_minute <= start_minute:
 				return false
-			if not entry.get("at") is Vector2 or str(entry.get("activity", "")).is_empty():
+			if not (entry.get("at") is Vector2) or str(entry.get("activity", "")).is_empty():
 				return false
-			var resolved_location := str(entry.get("location", _location_for_activity(npc_name, str(entry.activity))))
+			var schedule_target: Vector2 = entry.get("at")
+			if not schedule_target.is_finite():
+				return false
+			var resolved_location := str(entry.get("location", _location_for_activity(npc_name, str(entry.get("activity", "")))))
 			if resolved_location not in VALID_LOCATIONS:
 				return false
 			if index < routine.size() - 1 and end_minute != int(routine[index + 1].get("from", -1)):
