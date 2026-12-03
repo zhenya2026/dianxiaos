@@ -1255,6 +1255,23 @@ _work_runtime = r'''func _work() -> void:
 	minutes += 180.0
 	cash += 2.50
 	factory_shift_done = true
+	var work_day_id: int = year * 10000 + month * 100 + day
+	relationship_model.apply_interaction("zhao", "kept_promise", 1.0, "zhao_first_shift", work_day_id)
+	var shift_memory_exists := false
+	for memory in recorded_memories:
+		if str(memory.get("id", "")) == "zhao_first_shift":
+			shift_memory_exists = true
+			break
+	if not shift_memory_exists:
+		recorded_memories.append({
+			"id": "zhao_first_shift",
+			"title": "在机械厂挣到第一份工钱",
+			"description": "赵师傅把两块五工钱交到你手里。你第一次觉得，自己在清河的日子开始有了着落。",
+			"day": day,
+			"month": month,
+			"year": year,
+			"zone": "factory"
+		})
 	stamina = maxf(8.0, stamina - 28.0)
 	hunger = minf(100.0, hunger + 12.0)
 	_say("赵师傅", "今天干得不错，这是两块五工钱。工具记得归位，明天还可以接着来。")
