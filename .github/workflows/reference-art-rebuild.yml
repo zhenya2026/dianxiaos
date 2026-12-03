@@ -61,6 +61,8 @@ jobs:
           grep -q 'cfg.set_value("story", "relationships", relationships)' game/scripts/main.gd
           grep -q 'cfg.set_value("story", "met_npcs", met_npcs)' game/scripts/main.gd
           grep -q 'func _npc_dialogue' game/scripts/main.gd
+          grep -q 'func _purchase_shop_item' game/scripts/main.gd
+          grep -q 'cfg.set_value("shop", "stock", shop_stock)' game/scripts/main.gd
           grep -q 'walk_' game/scripts/player.gd
 
       - name: Install gameplay systems and tests into the Godot project
