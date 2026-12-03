@@ -1072,6 +1072,8 @@ func _update_hud() -> void:
 		2:
 			quest_text = "到集市向刘大爷问问近况"
 		3:
+			quest_text = "去红星机械厂拜访赵师傅"
+		4:
 			quest_text = "第一天的街坊都认识了，继续探索清河"
 	quest_label.text = "第一章·回到清河\n" + quest_text
 	_update_world_lighting()
@@ -1153,6 +1155,8 @@ func _refresh_story_stage() -> void:
 			next_stage = 2
 		if met_npcs.has("wang") and met_npcs.has("laoliu"):
 			next_stage = 3
+		if met_npcs.has("wang") and met_npcs.has("laoliu") and met_npcs.has("zhao"):
+			next_stage = 4
 	story_stage = next_stage
 	if story_stage == 3 and not memories.has("在清河老街认识了街坊"):
 		memories.append("在清河老街认识了街坊")
