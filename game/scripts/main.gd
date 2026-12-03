@@ -282,7 +282,7 @@ func _build_street_foreground() -> void:
 	foreground_layers.add_child(leaf_particles)
 
 func _build_bicycle_rigs() -> void:
-	var bicycle_positions := [Vector2(1230, 275), Vector2(1600, 570)]
+	var bicycle_positions := [Vector2(1230, 210), Vector2(1600, 455)]
 	for index in range(bicycle_positions.size()):
 		var rig := Node2D.new()
 		rig.name = "CyclingResident_%d" % index
@@ -326,8 +326,8 @@ func _build_bicycle_rigs() -> void:
 		var rider := AnimatedSprite2D.new()
 		rider.name = "CyclingRider"
 		rider.sprite_frames = _make_npc_frames(load("res://assets/migration/walk-man.png"), Vector2i(369, 402))
-		rider.scale = Vector2.ONE * 0.20
-		rider.position = Vector2(0, -40)
+		rider.scale = Vector2.ONE * 0.16
+		rider.position = Vector2(0, -30)
 		rider.play("walk_right")
 		rig.add_child(rider)
 		actors.add_child(rig)
@@ -342,7 +342,7 @@ func _build_school_flag() -> void:
 	pole.width = 5.0
 	pole.default_color = Color("#6d5940")
 	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, 112)])
-	flag_layer.position = Vector2(888, 170)
+	flag_layer.position = Vector2(842, 170)
 	flag_layer.add_child(pole)
 	school_flag = Polygon2D.new()
 	school_flag.name = "WavingRedFlag"
@@ -420,7 +420,7 @@ func _update_foreground_animation(delta: float) -> void:
 		blade.rotation = sin(world_animation_time * 2.2 + phase) * deg_to_rad(18.0)
 	for item in cycling_rigs:
 		var rig: Node2D = item.node
-		rig.visible = current_location == "street"
+		rig.visible = current_location == "market"
 		if not rig.visible:
 			continue
 		var phase := float(item.phase)
@@ -428,7 +428,7 @@ func _update_foreground_animation(delta: float) -> void:
 		for wheel in item.wheels:
 			wheel.rotation += delta * 3.6
 		var rider: AnimatedSprite2D = item.rider
-		rider.position.y = -40.0 + sin(world_animation_time * 7.2 + phase) * 1.4
+		rider.position.y = -30.0 + sin(world_animation_time * 7.2 + phase) * 1.2
 
 func _build_weather_layer() -> void:
 	weather_layer = Node2D.new()
@@ -1583,7 +1583,7 @@ func _add_map_road(parent: Control, start: Vector2, finish: Vector2) -> void:
 	road.width = 12.0
 	road.default_color = Color("#9a896d")
 	road.points = PackedVector2Array([start, finish])
-	road.z_index = -1
+	road.z_index = 0
 	parent.add_child(road)
 
 func _travel_to_location(location_key: String) -> void:
