@@ -10,7 +10,7 @@ func _run_runtime_checks() -> void:
 	var game = MainScript.new()
 	root.add_child(game)
 	await process_frame
-	assert(game.npc_data.size() == 6, "The rebuilt street should spawn six distinct residents.")
+	assert(game.npc_data.size() == 7, "The rebuilt world should spawn seven distinct residents, including Zhao master.")
 	game.minutes = 23 * 60
 	game._update_world_lighting()
 	var night_tint: Color = game.world_modulate.color
@@ -30,6 +30,7 @@ func _run_runtime_checks() -> void:
 	assert(ScheduleScript.state_for("王大爷", 14 * 60).present, "Wang should be visible at the chess corner in the afternoon.")
 	assert(ScheduleScript.state_for("刘大爷", 8 * 60 + 30).location == "street", "Liu should be at his street stall during the opening errand.")
 	assert(ScheduleScript.state_for("刘大爷", 10 * 60).location == "market", "Liu should move to the dedicated market later in the morning.")
+	assert(ScheduleScript.state_for("赵师傅", 10 * 60).location == "factory", "Zhao master should be at the factory during the morning shift.")
 	assert(ScheduleScript.state_for("王大爷", 14 * 60).activity == "街口下棋", "Wang should return to the chess corner in the afternoon.")
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
@@ -206,7 +207,13 @@ func _run_runtime_checks() -> void:
 	game.dialogue_panel.visible = false
 	game._travel_to_location("factory")
 	assert(game.current_location == "factory", "Travel should switch to the machinery factory.")
-	game._interact_location()
+	var zhao_entry: Dictionary
+	for item in game.npc_data:
+		if item.node.name == "赵师傅":
+			zhao_entry = item
+	assert(zhao_entry.size() > 0 and _has_visible_npc(game, "赵师傅"), "Zhao master should appear in the factory during his shift.")
+	game._talk_to_npc(zhao_entry)
+	assert(game.dialogue_text.text.contains("机器要爱惜"), "Zhao master should have his own dialogue.")
 	var factory_button: Button
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("整理工具"):
@@ -218,6 +225,7 @@ func _run_runtime_checks() -> void:
 	assert(is_equal_approx(game.cash, factory_cash_before + 2.00), "Factory work should pay the listed wage.")
 	assert(game.energy == factory_energy_before - 20, "Factory work should consume energy.")
 	assert(game.factory_work_day == game.day, "Factory work should be limited to once per day.")
+	assert(game.memories.has("初次认识：赵师傅"), "Meeting Zhao master should be recorded in the memory album.")
 	game._travel_to_location("street")
 	assert(game.current_location == "street", "The player should be able to return to the old street.")
 	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "邮递员"), "Street residents should return to their scheduled old-street positions.")
@@ -255,6 +263,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
+	assert(resumed_game.met_npcs.has("zhao"), "A fresh game instance should restore the relationship with Zhao master.")
 	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
 	assert(resumed_game.memories.has("在家蒸了一笼窝头（第1天）"), "A fresh game instance should restore cooking memories.")
 	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
