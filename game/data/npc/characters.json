@@ -14,12 +14,12 @@
       "schedule_id": "wang",
       "movement": "scheduled",
       "spawn_world_px": [
-        510,
-        465
+        1275,
+        1162.5
       ],
       "initial_target_world_px": [
-        565,
-        465
+        1412.5,
+        1162.5
       ],
       "sprite_path": "res://assets/migration/walk-wang.png",
       "cell_px": [
@@ -41,12 +41,12 @@
       "schedule_id": "fang",
       "movement": "scheduled",
       "spawn_world_px": [
-        430,
-        500
+        1075,
+        1250
       ],
       "initial_target_world_px": [
-        485,
-        500
+        1212.5,
+        1250
       ],
       "sprite_path": "res://assets/migration/walk-girl.png",
       "cell_px": [
@@ -68,12 +68,12 @@
       "schedule_id": "xiaoming",
       "movement": "scheduled",
       "spawn_world_px": [
-        1020,
-        470
+        2550,
+        1175
       ],
       "initial_target_world_px": [
-        1080,
-        470
+        2700,
+        1175
       ],
       "sprite_path": "res://assets/migration/walk-xiaoming.png",
       "cell_px": [
@@ -95,12 +95,12 @@
       "schedule_id": "laoliu",
       "movement": "scheduled",
       "spawn_world_px": [
-        1450,
-        455
+        3625,
+        1137.5
       ],
       "initial_target_world_px": [
-        1500,
-        455
+        3750,
+        1137.5
       ],
       "sprite_path": "res://assets/migration/walk-man.png",
       "cell_px": [
@@ -122,12 +122,12 @@
       "schedule_id": "girl",
       "movement": "scheduled",
       "spawn_world_px": [
-        850,
-        480
+        2125,
+        1200
       ],
       "initial_target_world_px": [
-        900,
-        480
+        2250,
+        1200
       ],
       "sprite_path": "res://assets/migration/walk-girl.png",
       "cell_px": [
@@ -149,12 +149,12 @@
       "schedule_id": "postman",
       "movement": "scheduled",
       "spawn_world_px": [
-        1220,
-        460
+        3050,
+        1150
       ],
       "initial_target_world_px": [
-        1270,
-        460
+        3175,
+        1150
       ],
       "sprite_path": "res://assets/migration/walk-boy.png",
       "cell_px": [
@@ -176,12 +176,12 @@
       "schedule_id": "zhao",
       "movement": "static",
       "spawn_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "initial_target_world_px": [
-        900,
-        520
+        2250,
+        1300
       ],
       "sprite_path": "res://assets/migration/npc-laoren.png",
       "display_width_px": 62,
