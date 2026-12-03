@@ -379,6 +379,25 @@ func _build_bicycle_rigs() -> void:
 	actors.add_child(rig)
 	cycling_rigs.append({"node":rig, "wheels":wheels, "phase":0.0, "base_position":rig.position})
 
+func _add_soft_actor_patch(texture_path: String, region: Rect2, phase: float) -> void:
+	if not ResourceLoader.exists(texture_path):
+		return
+	var patch := Sprite2D.new()
+	patch.name = "BreathingSceneNPC"
+	patch.texture = load(texture_path)
+	patch.centered = false
+	patch.position = region.position
+	patch.scale = Vector2(region.size.x / patch.texture.get_width(), region.size.y / patch.texture.get_height())
+	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	patch.z_index = 40
+	var mask_shader := Shader.new()
+	mask_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 source = texture(TEXTURE, UV);\n vec2 ellipse_uv = (UV - vec2(0.5, 0.46)) / vec2(0.52, 0.52);\n float radius = length(ellipse_uv);\n float mask = 1.0 - smoothstep(0.58, 0.76, radius);\n COLOR = vec4(source.rgb, source.a * mask);\n}"
+	var mask_material := ShaderMaterial.new()
+	mask_material.shader = mask_shader
+	patch.material = mask_material
+	foreground_layers.add_child(patch)
+	foreground_patches.append({"node":patch, "base_position":patch.position, "base_scale":patch.scale, "phase":phase, "kind":"breathe_patch"})
+
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = background_sprite.texture
