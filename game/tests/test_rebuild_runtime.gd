@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MainScript = preload("res://scripts/main.gd")
+const ScheduleScript = preload("res://scripts/npc_schedule.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_runtime_checks")
@@ -12,6 +13,10 @@ func _run_runtime_checks() -> void:
 	assert(game.npc_data.size() == 6, "The rebuilt street should spawn six distinct residents.")
 	assert(game.dialogue_text.text.contains("1982年·清河"), "A new game should show the arrival prologue.")
 	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
+	assert(ScheduleScript.validate_routines(), "Every resident routine should cover the full day without gaps.")
+	assert(game.npc_data[0].activity == "街口下棋", "Wang should follow his morning street routine at 08:30.")
+	assert(ScheduleScript.state_for("小明", 10 * 60).activity == "在学校上课", "Xiaoming should be at school during the morning.")
+	assert(ScheduleScript.state_for("王大爷", 14 * 60).activity == "街口下棋", "Wang should return to the chess corner in the afternoon.")
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
 	print("Prologue checks passed.")
