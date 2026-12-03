@@ -58,6 +58,10 @@ var day := 1
 var calendar_year := 1982
 var calendar_month := 3
 var calendar_day := 1
+var weather := "晴"
+var weather_layer: Node2D
+var rain_particles: CPUParticles2D
+var snow_particles: CPUParticles2D
 var minutes := 8 * 60 + 30
 var cash := 20.0
 var health := 100
@@ -139,6 +143,7 @@ func _build_world() -> void:
 	foreground_layers.z_index = 40
 	add_child(foreground_layers)
 	_build_street_foreground()
+	_build_weather_layer()
 
 	player = PLAYER_SCRIPT.new()
 	player.name = "林建国"
@@ -268,6 +273,89 @@ func _update_foreground_animation(delta: float) -> void:
 		else:
 			node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 			node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
+
+func _build_weather_layer() -> void:
+	weather_layer = Node2D.new()
+	weather_layer.name = "WeatherLayer"
+	weather_layer.z_index = 30
+	add_child(weather_layer)
+	var rain_image := Image.create(1, 5, false, Image.FORMAT_RGBA8)
+	rain_image.fill(Color(0, 0, 0, 0))
+	for y in range(5):
+		rain_image.set_pixel(0, y, Color(0.55, 0.72, 0.92, 0.9))
+	rain_particles = CPUParticles2D.new()
+	rain_particles.name = "SpringRain"
+	rain_particles.position = Vector2(836, -8)
+	rain_particles.texture = ImageTexture.create_from_image(rain_image)
+	rain_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_particles.emission_rect_extents = Vector2(835, 18)
+	rain_particles.amount = 48
+	rain_particles.lifetime = 2.4
+	rain_particles.direction = Vector2(0, 1)
+	rain_particles.spread = 5.0
+	rain_particles.gravity = Vector2(0, 0)
+	rain_particles.initial_velocity_min = 280.0
+	rain_particles.initial_velocity_max = 340.0
+	rain_particles.scale_amount_min = 0.8
+	rain_particles.scale_amount_max = 1.0
+	rain_particles.color = Color(0.82, 0.91, 1.0, 0.62)
+	rain_particles.emitting = false
+	weather_layer.add_child(rain_particles)
+
+	var snow_image := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	snow_image.fill(Color(0, 0, 0, 0))
+	for point in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2)]:
+		snow_image.set_pixel(point.x, point.y, Color(0.95, 0.97, 1.0, 1.0))
+	snow_particles = CPUParticles2D.new()
+	snow_particles.name = "WinterSnow"
+	snow_particles.position = Vector2(836, -8)
+	snow_particles.texture = ImageTexture.create_from_image(snow_image)
+	snow_particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	snow_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	snow_particles.emission_rect_extents = Vector2(835, 18)
+	snow_particles.amount = 24
+	snow_particles.lifetime = 5.0
+	snow_particles.direction = Vector2(0, 1)
+	snow_particles.spread = 18.0
+	snow_particles.gravity = Vector2(0, 10)
+	snow_particles.initial_velocity_min = 14.0
+	snow_particles.initial_velocity_max = 25.0
+	snow_particles.angular_velocity_min = -24.0
+	snow_particles.angular_velocity_max = 24.0
+	snow_particles.scale_amount_min = 0.8
+	snow_particles.scale_amount_max = 1.1
+	snow_particles.color = Color(1.0, 1.0, 1.0, 0.82)
+	snow_particles.emitting = false
+	weather_layer.add_child(snow_particles)
+
+func _update_weather() -> void:
+	var cycle := posmod(calendar_day - 1, 7)
+	if calendar_month == 12 or calendar_month <= 2:
+		if cycle == 2 or cycle == 5:
+			weather = "小雪"
+		elif cycle == 1 or cycle == 6:
+			weather = "阴"
+		else:
+			weather = "晴"
+	elif calendar_month >= 6 and calendar_month <= 8:
+		if cycle == 3 or cycle == 6:
+			weather = "阵雨"
+		elif cycle == 1 or cycle == 4:
+			weather = "多云"
+		else:
+			weather = "晴"
+	else:
+		if cycle == 3:
+			weather = "小雨"
+		elif cycle == 1 or cycle == 5:
+			weather = "多云"
+		else:
+			weather = "晴"
+	if rain_particles != null:
+		rain_particles.emitting = weather == "小雨" or weather == "阵雨"
+	if snow_particles != null:
+		snow_particles.emitting = weather == "小雪"
 
 func _build_location_collision_groups() -> void:
 	var original_location := current_location
