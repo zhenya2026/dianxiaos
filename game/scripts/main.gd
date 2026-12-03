@@ -1500,13 +1500,13 @@ func _travel_to_location(location_key: String) -> void:
 	if current_location == "street":
 		match location_key:
 			"home":
-				route = [Vector2(130, 500), Vector2(10, 500)]
+				route = [Vector2(350, 550), Vector2(130, 550), Vector2(10, 550)]
 			"market":
-				route = [Vector2(1540, 500), Vector2(1662, 500)]
+				route = [Vector2(1030, 450), Vector2(1435, 450), Vector2(1662, 450)]
 			"school":
-				route = [Vector2(700, 360), Vector2(700, 130), Vector2(700, 10)]
+				route = [Vector2(315, 550), Vector2(315, 170), Vector2(700, 170), Vector2(700, 10)]
 			"factory":
-				route = [Vector2(1000, 360), Vector2(1000, 130), Vector2(1000, 10)]
+				route = [Vector2(1030, 450), Vector2(1030, 170), Vector2(1000, 10)]
 	else:
 		match current_location:
 			"home":
