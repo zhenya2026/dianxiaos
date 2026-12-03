@@ -141,6 +141,11 @@ jobs:
           grep -q 'GAME_CATALOG' game/scripts/main.gd
           grep -q 'CATALOG_PATH' game/scripts/game_catalog.gd
           test -s game/data/economy/catalog.json
+          test -s game/assets/world/qinghe_tileset.svg
+          test -s game/data/maps/index.json
+          test "$(find game/data/maps -maxdepth 1 -name '*.json' | wc -l)" -eq 11
+          grep -q 'WORLD_MAP_RENDERER' game/scripts/main.gd
+          grep -q '4096.0, 1792.0' game/scripts/main.gd
           grep -q 'func _refresh_npc_schedules' game/scripts/main.gd
           grep -q 'func _refresh_story_stage' game/scripts/main.gd
           grep -q 'func _rest_for_hour' game/scripts/main.gd
@@ -216,6 +221,9 @@ jobs:
           godot --headless --path game --script res://tests/test_game_catalog.gd 2>&1 | tee build/audit/game-catalog-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/game-catalog-tests.log
           grep -q "Data-driven gameplay catalog tests passed." build/audit/game-catalog-tests.log
+          godot --headless --path game --script res://tests/test_world_maps.gd 2>&1 | tee build/audit/world-map-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-map-tests.log
+          grep -q "Qinghe large-map data and renderer tests passed." build/audit/world-map-tests.log
 
       - name: Capture real game screenshots
         continue-on-error: true
