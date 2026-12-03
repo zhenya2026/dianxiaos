@@ -1476,7 +1476,7 @@ func _show_travel_menu() -> void:
 	_add_map_road(canvas, Vector2(465, 280), Vector2(465, 425))
 	var places := [
 		{"key":"home","name":"居民大院","icon":"▣","pos":Vector2(135,235)},
-		{"key":"street","name":"清河老街","icon":"⌖","pos":Vector2(425,235)},
+		{"key":"street","name":"清河老街","icon":"◎","pos":Vector2(425,235)},
 		{"key":"market","name":"清河集市","icon":"▧","pos":Vector2(715,235)},
 		{"key":"school","name":"清河小学","icon":"★","pos":Vector2(425,90)},
 		{"key":"factory","name":"红星机械厂","icon":"⚙","pos":Vector2(425,380)}
