@@ -1608,11 +1608,13 @@ func _show_travel_menu() -> void:
 	canvas.add_child(close)
 
 func _add_map_road(parent: Control, start: Vector2, finish: Vector2) -> void:
-	var road := Line2D.new()
-	road.width = 12.0
-	road.default_color = Color("#9a896d")
-	road.points = PackedVector2Array([start, finish])
-	road.z_index = 0
+	var road := ColorRect.new()
+	var delta := finish - start
+	road.color = Color("#9a896d")
+	road.size = Vector2(delta.length(), 12)
+	road.position = start + Vector2(0, -6)
+	road.rotation = delta.angle()
+	road.pivot_offset = Vector2(0, 6)
 	parent.add_child(road)
 
 func _travel_to_location(location_key: String) -> void:
