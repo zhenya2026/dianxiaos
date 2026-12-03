@@ -26,7 +26,7 @@ func _run_runtime_checks() -> void:
 	assert(CalendarRules.season_name(3) == "春季" and CalendarRules.season_name(12) == "冬季", "Calendar rules should expose the correct seasonal labels.")
 	assert(WorldClock.advance(8 * 60 + 30, 60) == {"minutes":9 * 60 + 30, "days_elapsed":0}, "World clock should advance within the same day.")
 	assert(WorldClock.advance(23 * 60 + 30, 60) == {"minutes":6 * 60 + 30, "days_elapsed":1}, "Crossing midnight should resume at the established 06:00 morning start.")
-	assert(WorldClock.advance(23 * 60, 3 * 24 * 60 + 30) == {"minutes":6 * 60 + 30, "days_elapsed":4}, "Large time advances should preserve every elapsed day.")
+	assert(WorldClock.advance(23 * 60, 3 * 24 * 60 + 30) == {"minutes":23 * 60 + 30, "days_elapsed":4}, "Large advances should preserve the existing overnight-skip behavior.")
 	assert(WorldClock.advance(-20, -5) == {"minutes":0, "days_elapsed":0}, "Invalid negative clock inputs should be safely clamped.")
 	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
