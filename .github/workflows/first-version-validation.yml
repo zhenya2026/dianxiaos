@@ -46,6 +46,8 @@ jobs:
           unzip -q "./1982场景与人物素材迁移包.zip" -d /tmp/hutong-art
           cp -a /tmp/hutong-art/migration_source/assets/. assets/migration/
           python3 .github/scripts/integrate_migration_art.py
+          test -s scripts/systems/npc_interaction_catalog.gd
+          grep -q 'NPCInteractionCatalogScript' tests/test_gameplay_systems.gd
           cp scripts/main.gd build/validation/generated-main.gd
           cp project.godot build/validation/project.godot
 
