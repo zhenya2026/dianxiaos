@@ -28,6 +28,18 @@ func _run_runtime_checks() -> void:
 	game.calendar_year = 1982
 	game.calendar_month = 3
 	game.calendar_day = 1
+	assert(game.weather == "晴", "March 1 should begin with clear spring weather.")
+	assert(game.weather_layer != null and game.rain_particles != null and game.snow_particles != null, "Rain and snow weather layers should be available.")
+	game.calendar_day = 4
+	game._update_weather()
+	assert(game.weather == "小雨" and game.rain_particles.emitting and not game.snow_particles.emitting, "The spring weather cycle should produce a light rain day.")
+	game.calendar_month = 12
+	game.calendar_day = 3
+	game._update_weather()
+	assert(game.weather == "小雪" and game.snow_particles.emitting and not game.rain_particles.emitting, "The winter weather cycle should produce a snow day.")
+	game.calendar_month = 3
+	game.calendar_day = 1
+	game._update_weather()
 	assert(game.npc_data.size() == 7, "The rebuilt world should spawn seven distinct residents, including Zhao master.")
 	for npc in game.npc_data:
 		assert(npc.has("sprite_base_position") and npc.has("sprite_base_scale"), "Every resident should retain a stable sprite transform for idle breathing.")
