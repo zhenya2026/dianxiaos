@@ -22,8 +22,8 @@ var minutes := 8 * 60 + 30
 var cash := 20.0
 var health := 100
 var energy := 100
-var bag: Dictionary = {"玉米面": 1, "白菜": 1}
-var shop_stock: Dictionary = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10}
+var bag: Dictionary = {"玉米面": 1, "白菜": 1, "窝头": 1}
+var shop_stock: Dictionary = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
 var memories: Array[String] = []
 var npc_data: Array[Dictionary] = []
 var elapsed := 0.0
@@ -496,6 +496,7 @@ func _buy_from_supply_coop() -> void:
 	_add_shop_action("玉米面", 0.35)
 	_add_shop_action("鸡蛋", 0.50)
 	_add_shop_action("土豆", 0.15)
+	_add_shop_action("窝头", 0.10)
 
 func _add_shop_action(item_name: String, price: float) -> void:
 	if int(shop_stock.get(item_name, 0)) <= 0:
@@ -529,6 +530,7 @@ func _show_shop(message: String) -> void:
 	_add_shop_action("玉米面", 0.35)
 	_add_shop_action("鸡蛋", 0.50)
 	_add_shop_action("土豆", 0.15)
+	_add_shop_action("窝头", 0.10)
 
 func _save_and_notify() -> void:
 	_save_game()
@@ -547,6 +549,24 @@ func _show_bag() -> void:
 	for key in bag.keys():
 		lines.append(str(key) + " × " + str(bag[key]))
 	_show_dialogue("背包", "\n".join(lines) if not lines.is_empty() else "背包里暂时没有物品。")
+	if int(bag.get("窝头", 0)) > 0:
+		var eat_button := Button.new()
+		eat_button.text = "吃一个窝头"
+		eat_button.custom_minimum_size = Vector2(140, 38)
+		eat_button.pressed.connect(_eat_wotou)
+		dialogue_actions.add_child(eat_button)
+
+func _eat_wotou() -> void:
+	if int(bag.get("窝头", 0)) <= 0:
+		_show_bag()
+		return
+	bag["窝头"] = int(bag["窝头"]) - 1
+	energy = mini(100, energy + 18)
+	health = mini(100, health + 2)
+	if not memories.has("在街边吃了一个热乎窝头"):
+		memories.append("在街边吃了一个热乎窝头")
+	_update_hud()
+	_show_bag()
 
 func _show_memories() -> void:
 	_show_dialogue("记忆册", "\n".join(memories) if not memories.is_empty() else "还没有值得记下的回忆，慢慢来吧。")
