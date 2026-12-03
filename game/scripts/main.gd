@@ -5,6 +5,8 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头"}
+const RING_TARGETS := [30, 55, 78]
+const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var player: CharacterBody2D
@@ -35,6 +37,9 @@ var current_dialogue := ""
 var first_shop_purchase_done := false
 var story_stage := 0
 var daily_work_day := 0
+var ring_toss_day := 0
+var ring_round := 0
+var ring_score := 0
 var relationships: Dictionary = {}
 var met_npcs: Array = []
 
@@ -442,6 +447,7 @@ func _interact() -> void:
 	_add_neighbor_gift_action(npc_key, body.name)
 	if npc_key == "laoliu" and str(nearest.get("activity", "")) == "集市摆摊":
 		_add_market_work_action()
+		_add_ring_toss_action()
 	_update_hud()
 
 func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
@@ -456,6 +462,77 @@ func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
 		gift_button.custom_minimum_size = Vector2(140, 38)
 		gift_button.pressed.connect(_give_item_to_neighbor.bind(npc_key, npc_name, item_name))
 		dialogue_actions.add_child(gift_button)
+
+func _add_ring_toss_action() -> void:
+	if ring_toss_day == day:
+		return
+	var game_button := Button.new()
+	game_button.text = "玩套圈"
+	game_button.custom_minimum_size = Vector2(120, 38)
+	game_button.pressed.connect(_start_ring_toss)
+	dialogue_actions.add_child(game_button)
+
+func _start_ring_toss() -> void:
+	if ring_toss_day == day:
+		return
+	ring_round = 0
+	ring_score = 0
+	_prepare_ring_toss_round("规则：一共三投。力度越接近目标所需力度，越容易套中；每投结束都会告诉你结果。")
+
+func _prepare_ring_toss_round(previous_result: String = "") -> void:
+	var targets := ["近处的红圈", "中间的蓝圈", "远处的木圈"]
+	var wind := ["风很轻", "侧风稍稍往右", "迎风有些吃力"]
+	var message := "第%d投：%s。%s\n拖动下方力度条，再按「投掷」。" % [ring_round + 1, targets[ring_round], wind[ring_round]]
+	if not previous_result.is_empty():
+		message = previous_result + "\n" + message
+	_show_dialogue("集市套圈", message)
+	var power_label := Label.new()
+	power_label.text = "力度"
+	power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dialogue_actions.add_child(power_label)
+	var power_slider := HSlider.new()
+	power_slider.min_value = 0
+	power_slider.max_value = 100
+	power_slider.step = 1
+	power_slider.value = 50
+	power_slider.custom_minimum_size = Vector2(220, 34)
+	dialogue_actions.add_child(power_slider)
+	var throw_button := Button.new()
+	throw_button.text = "投掷"
+	throw_button.custom_minimum_size = Vector2(100, 38)
+	throw_button.pressed.connect(func() -> void: _throw_ring(float(power_slider.value)))
+	dialogue_actions.add_child(throw_button)
+
+func _throw_ring(power: float) -> void:
+	if ring_round < 0 or ring_round >= RING_TARGETS.size():
+		return
+	var required_power := float(RING_TARGETS[ring_round] + RING_WIND[ring_round])
+	var difference := absf(power - required_power)
+	var points := 0
+	var result := "这一圈没套中，差了一点。"
+	if difference <= 6.0:
+		points = 2
+		result = "漂亮！正好套中圈心，得2分。"
+	elif difference <= 14.0:
+		points = 1
+		result = "擦着圈边套中了，得1分。"
+	ring_score += points
+	ring_round += 1
+	if ring_round >= RING_TARGETS.size():
+		_finish_ring_toss()
+	else:
+		_prepare_ring_toss_round(result)
+
+func _finish_ring_toss() -> void:
+	ring_toss_day = day
+	var reward := 1.00 if ring_score >= 5 else (0.30 if ring_score >= 3 else 0.0)
+	cash = snappedf(cash + reward, 0.01)
+	var memory_text := "在集市玩套圈，三投得%d分" % ring_score
+	if not memories.has(memory_text):
+		memories.append(memory_text)
+	var reward_text := "赢得%.2f元。" % reward if reward > 0.0 else "这回没赢到奖钱，下次再来练练。"
+	_show_dialogue("集市套圈", "三投结束，得分：%d/6。%s%s今天已经玩过一轮了。" % [ring_score, reward_text, "街坊们给你鼓了鼓掌。" if ring_score >= 5 else ""])
+	_update_hud()
 
 func _add_market_work_action() -> void:
 	if daily_work_day == day:
@@ -772,6 +849,7 @@ func _save_game() -> void:
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.set_value("story", "story_stage", story_stage)
 	cfg.set_value("world", "daily_work_day", daily_work_day)
+	cfg.set_value("world", "ring_toss_day", ring_toss_day)
 	cfg.set_value("story", "met_npcs", met_npcs)
 	cfg.set_value("story", "relationships", relationships)
 	cfg.save(SAVE_PATH)
@@ -795,6 +873,7 @@ func _load_game() -> void:
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
 	story_stage = int(cfg.get_value("story", "story_stage", 0))
 	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
+	ring_toss_day = int(cfg.get_value("world", "ring_toss_day", 0))
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
 	for saved_npc in saved_met:
