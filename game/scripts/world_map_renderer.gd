@@ -37,6 +37,9 @@ func load_map(map_id: String) -> bool:
 		_ready()
 	if atlas == null:
 		return false
+	if atlas_image == null or atlas_image.is_empty() or atlas_image.get_width() != 512 or atlas_image.get_height() != 512:
+		push_error("清河地图图集尺寸无效，要求 512x512。")
+		return false
 	var path := "res://data/maps/" + map_id + ".json"
 	if not FileAccess.file_exists(path):
 		push_error("找不到地图数据：" + path)
