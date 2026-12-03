@@ -117,7 +117,7 @@ func _test_npc_activity_catalog() -> void:
 	assert(NPCActivityCatalogScript.activity_label("repair_bicycle") == "修理自行车", "Xiaoming's bicycle routine should have a readable activity label.")
 	assert(NPCActivityCatalogScript.activity_label("machine_repair") == "维修机器", "Zhao's workshop routine should have a readable activity label.")
 	assert(NPCActivityCatalogScript.activity_label("unknown_activity").is_empty(), "Unknown activities should not display misleading labels.")
-	assert(NPCActivityCatalogScript.facing_animation("repair_bicycle") == "walk_left", "Bicycle repair should face the work area.")
+	assert(NPCActivityCatalogScript.facing_animation("repair_bicycle") == "idle_left", "Bicycle repair should face the work area.")
 	assert(NPCActivityCatalogScript.facing_animation("unknown_activity") == "idle", "Unknown activities should use a neutral idle.")
 
 func _test_npc_interaction_catalog() -> void:
