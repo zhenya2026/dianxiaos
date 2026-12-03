@@ -1456,16 +1456,16 @@ _switch_extra_zone_runtime = r'''func _switch_extra_zone(zone_name: String) -> v
 			world_sprite.texture = WORLD_TEX
 			player.position = Vector2(890, 512)
 			var street_positions := [Vector2(930,475), Vector2(510,465), Vector2(1090,650), Vector2(1280,470), Vector2(1370,540)]
-			for i in range(mini(npc_nodes.size(), street_positions.size())):
-				npc_nodes[i].position = street_positions[i]
+			for street_index in range(mini(npc_nodes.size(), street_positions.size())):
+				npc_nodes[street_index].position = street_positions[street_index]
 		"courtyard":
 			current_zone = "courtyard"
 			world_sprite.texture = HOME_TEX
 			player.position = Vector2(420, 390)
 			var courtyard_positions := [Vector2(650,390), Vector2(300,360), Vector2(600,390), Vector2(200,410), Vector2(470,300)]
-			for i in range(mini(npc_nodes.size(), courtyard_positions.size())):
-				npc_nodes[i].position = courtyard_positions[i]
-				npc_nodes[i].visible = npc_nodes[i].name in ["王大爷", "方婶", "小明"]
+			for courtyard_index in range(mini(npc_nodes.size(), courtyard_positions.size())):
+				npc_nodes[courtyard_index].position = courtyard_positions[courtyard_index]
+				npc_nodes[courtyard_index].visible = npc_nodes[courtyard_index].name in ["王大爷", "方婶", "小明"]
 		"school":
 			current_zone = "school"
 			world_sprite.texture = SCHOOL_TEX
