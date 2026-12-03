@@ -1,0 +1,76 @@
+name: First Version Gameplay Validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install Godot 4.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Restore base Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/hutong-project
+          unzip -q "./Hutong1982_安卓导出准备_v0.3.1.zip" -d /tmp/hutong-project
+          PROJECT_DIR="$(find /tmp/hutong-project -name project.godot -printf '%h\n' | head -n 1)"
+          test -n "$PROJECT_DIR"
+          cp -a "$PROJECT_DIR"/. .
+          test -f project.godot
+          python3 -m pip install --break-system-packages --quiet Pillow
+
+      - name: Apply project and art integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/apply_overhaul.py
+          mkdir -p /tmp/hutong-art assets/migration build/validation
+          unzip -q "./1982场景与人物素材迁移包.zip" -d /tmp/hutong-art
+          cp -a /tmp/hutong-art/migration_source/assets/. assets/migration/
+          python3 .github/scripts/integrate_migration_art.py
+          cp scripts/main.gd build/validation/generated-main.gd
+          cp project.godot build/validation/project.godot
+
+      - name: Import and parse project
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee build/validation/import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" build/validation/import.log; then
+            echo "Godot project import or script parsing failed."
+            exit 1
+          fi
+
+      - name: Run gameplay system tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script tests/test_gameplay_systems.gd 2>&1 | tee build/validation/gameplay-tests.log
+
+      - name: Upload generated runtime and validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hutong1982-First-Version-Validation
+          path: build/validation/*
+          if-no-files-found: warn
+          retention-days: 14
