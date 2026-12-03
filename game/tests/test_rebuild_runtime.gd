@@ -110,6 +110,16 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_text.text.contains("1982年·清河"), "A new game should show the arrival prologue.")
 	assert(game.memories.has("回到清河县"), "The arrival prologue should be recorded as a real memory.")
 	assert(ScheduleScript.validate_routines(), "Every resident routine should cover the full day without gaps.")
+	var resident_names := ["王大爷", "方婶", "小明", "刘大爷", "小女孩", "邮递员", "赵师傅"]
+	for resident_name in resident_names:
+		for minute_of_day in range(0, 24 * 60, 15):
+			var resident_state: Dictionary = ScheduleScript.state_for(resident_name, minute_of_day)
+			assert(resident_state.get("present", false), "Every scheduled resident should resolve to a visible/valid state.")
+			assert(resident_state.get("target") is Vector2, "Every resident schedule entry should resolve to a world target.")
+			assert(not str(resident_state.get("activity", "")).is_empty(), "Every resident schedule state should have an activity.")
+			assert(str(resident_state.get("location", "")) in ["street", "home", "school", "market", "factory"], "Resident schedules must resolve only to known locations.")
+	assert(ScheduleScript.state_for("王大爷", 24 * 60).activity == ScheduleScript.state_for("王大爷", 0).activity, "Schedule lookup should wrap cleanly at midnight.")
+	assert(ScheduleScript.state_for("王大爷", -1).activity == ScheduleScript.state_for("王大爷", 24 * 60 - 1).activity, "Negative schedule minutes should wrap to the previous day's final minute.")
 	assert(game.npc_data[0].activity == "街口下棋", "Wang should follow his morning street routine at 08:30.")
 	assert(ScheduleScript.state_for("小明", 10 * 60).activity == "在学校上课", "Xiaoming should be at school during the morning.")
 	assert(ScheduleScript.state_for("小明", 10 * 60).location == "school", "Xiaoming should move to the school during class hours.")
