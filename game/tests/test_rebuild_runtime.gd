@@ -47,11 +47,9 @@ func _run_runtime_checks() -> void:
 	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	assert(game.foreground_layers.get_node_or_null("HutongFallingLeaves") is CPUParticles2D, "The old street should show subtle falling leaf particles.")
 	assert(game.cycling_rigs.size() == 1, "The market should include one bicycle wheel animation aligned to the baked rider.")
-	assert(game.school_flag != null, "The school scene should include a separate animated flag.")
 	var saved_test_position: Vector2 = game.player.position
 	game._apply_location("school", false)
-	game._update_foreground_animation(0.25)
-	assert((game.school_flag.get_meta("flag_layer") as Node2D).visible, "The school flag should be visible and animated at school.")
+	assert(game.background_sprite.material.get_shader_parameter("animate_school_flag"), "The baked school flag should animate in place without a duplicate overlay.")
 	game._apply_location("street", false)
 	game.player.position = saved_test_position
 	game.minutes = 23 * 60
