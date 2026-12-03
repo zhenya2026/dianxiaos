@@ -11,8 +11,8 @@
       "to_minute": 360,
       "map_id": "home",
       "target_world_px": [
-        1120,
-        520
+        2800,
+        1300
       ],
       "activity_key": "npc.activity.home_rest",
       "pose": "idle",
@@ -23,8 +23,8 @@
       "to_minute": 480,
       "map_id": "street",
       "target_world_px": [
-        535,
-        465
+        1337.5,
+        1162.5
       ],
       "activity_key": "npc.activity.morning_exercise",
       "pose": "exercise",
@@ -35,8 +35,8 @@
       "to_minute": 660,
       "map_id": "street",
       "target_world_px": [
-        565,
-        465
+        1412.5,
+        1162.5
       ],
       "activity_key": "npc.activity.chess",
       "pose": "chess",
@@ -47,8 +47,8 @@
       "to_minute": 780,
       "map_id": "home",
       "target_world_px": [
-        1120,
-        520
+        2800,
+        1300
       ],
       "activity_key": "npc.activity.home_meal",
       "pose": "cooking",
@@ -59,8 +59,8 @@
       "to_minute": 900,
       "map_id": "street",
       "target_world_px": [
-        565,
-        465
+        1412.5,
+        1162.5
       ],
       "activity_key": "npc.activity.chess",
       "pose": "chess",
@@ -71,8 +71,8 @@
       "to_minute": 1020,
       "map_id": "street",
       "target_world_px": [
-        565,
-        465
+        1412.5,
+        1162.5
       ],
       "activity_key": "npc.activity.reading",
       "pose": "reading",
@@ -83,8 +83,8 @@
       "to_minute": 1320,
       "map_id": "home",
       "target_world_px": [
-        1120,
-        520
+        2800,
+        1300
       ],
       "activity_key": "npc.activity.courtyard_rest",
       "pose": "idle",
@@ -95,8 +95,8 @@
       "to_minute": 1440,
       "map_id": "home",
       "target_world_px": [
-        1120,
-        520
+        2800,
+        1300
       ],
       "activity_key": "npc.activity.home_rest",
       "pose": "idle",
