@@ -64,6 +64,7 @@ jobs:
           grep -q 'var scroll := ScrollContainer.new()' scripts/main.gd
           grep -q 'var weekday := 1' scripts/main.gd
           grep -q 'save_version' scripts/main.gd
+          grep -q 'var saved_zone: String' scripts/main.gd
           grep -q 'var npc_defs := \[' scripts/main.gd
           grep -q '王大爷' scripts/main.gd
           grep -q '赵师傅' scripts/main.gd
