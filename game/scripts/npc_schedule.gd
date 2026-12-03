@@ -32,9 +32,10 @@ const ROUTINES := {
 	],
 	"刘大爷": [
 		{"from": 0, "to": 360, "at": Vector2(1450, 455), "activity": "在家休息"},
-		{"from": 360, "to": 480, "at": Vector2(1500, 455), "activity": "整理摊位"},
-		{"from": 480, "to": 1020, "at": Vector2(1450, 455), "activity": "集市摆摊"},
-		{"from": 1020, "to": 1140, "at": Vector2(1500, 455), "activity": "收摊回家"},
+		{"from": 360, "to": 480, "at": Vector2(1500, 455), "activity": "整理摊位", "location": "market"},
+		{"from": 480, "to": 540, "at": Vector2(1450, 455), "activity": "集市摆摊", "location": "street"},
+		{"from": 540, "to": 1020, "at": Vector2(1100, 520), "activity": "集市摆摊", "location": "market"},
+		{"from": 1020, "to": 1140, "at": Vector2(1500, 455), "activity": "收摊回家", "location": "home"},
 		{"from": 1140, "to": 1440, "at": Vector2(1450, 455), "activity": "在家休息"}
 	],
 	"小女孩": [
@@ -62,7 +63,7 @@ static func state_for(npc_name: String, minute_of_day: int) -> Dictionary:
 	for entry in routine:
 		if minute >= int(entry.from) and minute < int(entry.to):
 			var activity := str(entry.activity)
-			var location := _location_for_activity(npc_name, activity)
+			var location := str(entry.get("location", _location_for_activity(npc_name, activity)))
 			return {
 				"target": _target_for_location(npc_name, location, entry.at),
 				"activity": activity,
@@ -115,6 +116,12 @@ static func _target_for_location(npc_name: String, location: String, street_targ
 					return Vector2(600, 520)
 		"school":
 			return Vector2(760, 520) if npc_name == "小明" else Vector2(930, 520)
+		"market":
+			if npc_name == "刘大爷":
+				return Vector2(1100, 520)
+			if npc_name == "方婶":
+				return Vector2(700, 520)
+			return street_target
 	return street_target
 
 static func validate_routines() -> bool:
