@@ -11,6 +11,11 @@ func _run_runtime_checks() -> void:
 	var game = MainScript.new()
 	root.add_child(game)
 	await process_frame
+	assert(game.player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "The top-down player must use floating motion so every collision is treated as a wall.")
+	assert(game.player.collision_layer == 1 and game.player.collision_mask == 3, "Player collision bits must continue to detect world blockers and NPC bodies.")
+	for resident in game.npc_data:
+		var resident_body: CharacterBody2D = resident.node
+		assert(resident_body.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Every top-down resident must use floating motion.")
 	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "A new game should begin on March 1, 1982.")
 	assert(StrideSyncScript.frame_index(0.0, 4) == 0, "Stride animation should begin at frame zero.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME - 0.01, 4) == 0, "Stride animation must not advance before enough movement.")
