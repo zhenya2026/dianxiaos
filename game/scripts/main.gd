@@ -357,7 +357,7 @@ func _on_joystick_changed(value: Vector2) -> void:
 func _interact() -> void:
 	if interaction_cooldown > 0.0 or dialogue_panel.visible:
 		return
-	if player.position.distance_to(Vector2(660, 390)) < 125.0:
+	if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
 		_buy_from_supply_coop()
 		return
 	var nearest: Dictionary = {}
@@ -464,7 +464,7 @@ func _update_interaction_hint() -> void:
 		interaction_hint.text = ""
 		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0:
-		interaction_hint.text = "靠近供销社  ·  点击「对话」购买白菜"
+		interaction_hint.text = "转向供销社再购买" if not _is_facing_target(Vector2(660, 390)) else "靠近供销社  ·  点击「对话」购买日用品"
 		return
 	var nearest_name := ""
 	var nearest_distance := 105.0
