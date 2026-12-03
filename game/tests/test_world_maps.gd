@@ -38,6 +38,10 @@ func _run_checks() -> void:
 				for blocked in renderer.blocked_rects:
 					var rect := Rect2(Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))), Vector2(float(blocked.get("w", 0)), float(blocked.get("h", 0))))
 					assert(not rect.has_point(Vector2(float(tile.x), float(tile.y))), "Doorway must not be blocked: " + map_id + "/" + str(item.get("id", "")))
+	renderer.load_map("home")
+	assert(renderer.get_node_or_null("MapCollision") != null, "Home map collision layer missing.")
+	for bed_cell in [Vector2i(70, 43), Vector2i(74, 43), Vector2i(70, 47), Vector2i(74, 47)]:
+		assert(renderer.navigation_grid.is_point_solid(bed_cell), "Garden bed must block navigation: " + str(bed_cell))
 	renderer.load_map("riverside")
 	assert(renderer.navigation_grid != null, "AStar navigation grid missing.")
 	var river_crossing := renderer.path_between(Vector2(1488, 656), Vector2(1488, 1360))
