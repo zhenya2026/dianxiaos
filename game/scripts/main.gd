@@ -8,6 +8,16 @@ const LOCATION_DATA := {
 	"market": {"name":"清河集市", "texture":"res://assets/migration/scene-market.jpg", "spawn":Vector2(835, 520), "description":"摊位挨着摊位，吆喝声和讨价还价声混在一起。"},
 	"factory": {"name":"红星机械厂", "texture":"res://assets/migration/scene-factory.jpg", "spawn":Vector2(835, 520), "description":"厂门口停着货车，车间里传来机器运转的声音。"}
 }
+const FOOD_EFFECTS := {
+	"窝头": {"energy":18, "health":2, "memory":"在街边吃了一个热乎窝头"},
+	"鸡蛋饼": {"energy":25, "health":3, "memory":"吃了一张热乎鸡蛋饼"},
+	"白菜炖土豆": {"energy":32, "health":5, "memory":"吃了一碗白菜炖土豆"}
+}
+const COOKING_RECIPES := {
+	"wotou": {"ingredients":{"玉米面":1}, "output":"窝头", "count":2, "energy_cost":5, "memory":"在家蒸了一笼窝头（第%d天）", "result":"玉米面揉好上锅，蒸出两只热乎窝头。屋里渐渐有了粮食的香气。"},
+	"egg_pancake": {"ingredients":{"玉米面":1, "鸡蛋":1}, "output":"鸡蛋饼", "count":1, "energy_cost":6, "memory":"在家做了一张鸡蛋饼（第%d天）", "result":"鸡蛋和玉米面搅匀，摊出一张金黄的鸡蛋饼。"},
+	"cabbage_stew": {"ingredients":{"白菜":1, "土豆":1}, "output":"白菜炖土豆", "count":1, "energy_cost":7, "memory":"在家炖了一锅白菜土豆（第%d天）", "result":"白菜和土豆在锅里慢慢炖软，热气里带着家常饭菜的香味。"}
+}
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
@@ -1054,11 +1064,11 @@ func _interact_location() -> void:
 			rest_action.pressed.connect(_rest_for_hour)
 			dialogue_actions.add_child(rest_action)
 			if int(bag.get("玉米面", 0)) > 0:
-				var cook_action := Button.new()
-				cook_action.text = "蒸一笼窝头（1份玉米面）"
-				cook_action.custom_minimum_size = Vector2(210, 38)
-				cook_action.pressed.connect(_cook_wotou)
-				dialogue_actions.add_child(cook_action)
+				_add_cooking_action("wotou", "蒸一笼窝头（1份玉米面）")
+			if int(bag.get("玉米面", 0)) > 0 and int(bag.get("鸡蛋", 0)) > 0:
+				_add_cooking_action("egg_pancake", "做鸡蛋饼（玉米面+鸡蛋）")
+			if int(bag.get("白菜", 0)) > 0 and int(bag.get("土豆", 0)) > 0:
+				_add_cooking_action("cabbage_stew", "炖白菜土豆（白菜+土豆）")
 		"school":
 			_show_dialogue("清河小学公告栏", "春季劳动课安排已经贴出来了：周五下午打扫操场，记得带上自己的小扫帚。")
 			var notice_memory := "看了清河小学的春季公告"
@@ -1072,20 +1082,39 @@ func _interact_location() -> void:
 		_:
 			_show_dialogue("街巷", "这里暂时没有可以互动的地点。")
 
+func _add_cooking_action(recipe_key: String, button_text: String) -> void:
+	var cook_button := Button.new()
+	cook_button.text = button_text
+	cook_button.custom_minimum_size = Vector2(220, 38)
+	cook_button.pressed.connect(_cook_recipe.bind(recipe_key))
+	dialogue_actions.add_child(cook_button)
+
 func _cook_wotou() -> void:
-	if int(bag.get("玉米面", 0)) <= 0:
-		_show_dialogue("灶台", "玉米面用完了，得先去供销社买一些。")
+	_cook_recipe("wotou")
+
+func _cook_recipe(recipe_key: String) -> void:
+	var recipe: Dictionary = COOKING_RECIPES.get(recipe_key, {})
+	if recipe.is_empty():
 		return
-	if energy < 5:
+	var ingredients: Dictionary = recipe.ingredients
+	for ingredient in ingredients:
+		var required := int(ingredients[ingredient])
+		if int(bag.get(ingredient, 0)) < required:
+			_show_dialogue("灶台", "还缺%s，先去供销社买一些吧。" % str(ingredient))
+			return
+	var energy_cost := int(recipe.energy_cost)
+	if energy < energy_cost:
 		_show_dialogue("灶台", "今天有些累了，先歇一会儿再忙活吧。")
 		return
-	bag["玉米面"] = int(bag["玉米面"]) - 1
-	bag["窝头"] = int(bag.get("窝头", 0)) + 2
-	energy -= 5
-	var cooking_memory := "在家蒸了一笼窝头（第%d天）" % day
-	if not memories.has(cooking_memory):
-		memories.append(cooking_memory)
-	_show_dialogue("灶台", "玉米面揉好上锅，蒸出两只热乎窝头。屋里也渐渐有了粮食的香气。")
+	for ingredient in ingredients:
+		bag[ingredient] = int(bag[ingredient]) - int(ingredients[ingredient])
+	var output := str(recipe.output)
+	bag[output] = int(bag.get(output, 0)) + int(recipe.count)
+	energy -= energy_cost
+	var memory := str(recipe.memory) % [day]
+	if not memories.has(memory):
+		memories.append(memory)
+	_show_dialogue("灶台", str(recipe.result))
 	_update_hud()
 
 func _add_factory_work_action() -> void:
@@ -1195,22 +1224,34 @@ func _show_bag() -> void:
 	for key in bag.keys():
 		lines.append(str(key) + " × " + str(bag[key]))
 	_show_dialogue("背包", "\n".join(lines) if not lines.is_empty() else "背包里暂时没有物品。")
-	if int(bag.get("窝头", 0)) > 0:
+	for food_name in FOOD_EFFECTS.keys():
+		if int(bag.get(food_name, 0)) <= 0:
+			continue
 		var eat_button := Button.new()
-		eat_button.text = "吃一个窝头"
-		eat_button.custom_minimum_size = Vector2(140, 38)
-		eat_button.pressed.connect(_eat_wotou)
+		eat_button.text = "吃一个%s" % str(food_name)
+		eat_button.custom_minimum_size = Vector2(150, 38)
+		if str(food_name) == "窝头":
+			eat_button.pressed.connect(_eat_wotou)
+		else:
+			eat_button.pressed.connect(_eat_food.bind(str(food_name)))
 		dialogue_actions.add_child(eat_button)
 
 func _eat_wotou() -> void:
-	if int(bag.get("窝头", 0)) <= 0:
+	_eat_food("窝头")
+
+func _eat_food(food_name: String) -> void:
+	if int(bag.get(food_name, 0)) <= 0:
 		_show_bag()
 		return
-	bag["窝头"] = int(bag["窝头"]) - 1
-	energy = mini(100, energy + 18)
-	health = mini(100, health + 2)
-	if not memories.has("在街边吃了一个热乎窝头"):
-		memories.append("在街边吃了一个热乎窝头")
+	var effect: Dictionary = FOOD_EFFECTS.get(food_name, {})
+	if effect.is_empty():
+		return
+	bag[food_name] = int(bag[food_name]) - 1
+	energy = mini(100, energy + int(effect.get("energy", 0)))
+	health = mini(100, health + int(effect.get("health", 0)))
+	var memory := str(effect.get("memory", "吃了一份家常饭菜"))
+	if not memories.has(memory):
+		memories.append(memory)
 	_update_hud()
 	_show_bag()
 
