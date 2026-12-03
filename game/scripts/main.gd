@@ -2,6 +2,7 @@ extends Node2D
 
 const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
 const CALENDAR_RULES = preload("res://scripts/calendar_rules.gd")
+const WORLD_CLOCK = preload("res://scripts/world_clock.gd")
 
 const WORLD_SIZE := Vector2(1672.0, 694.0)
 const LOCATION_DATA := {
@@ -1545,9 +1546,10 @@ func _show_shop(message: String) -> void:
 	_add_shop_action("窝头", 0.10)
 
 func _advance_time(minutes_to_add: int) -> void:
-	minutes += minutes_to_add
-	while minutes >= 24 * 60:
-		minutes = 6 * 60 + (minutes - 24 * 60)
+	var clock_result: Dictionary = WORLD_CLOCK.advance(minutes, minutes_to_add)
+	minutes = int(clock_result.minutes)
+	var elapsed_days := int(clock_result.days_elapsed)
+	for _day_index in range(elapsed_days):
 		day += 1
 		_advance_calendar_date()
 		_update_weather()
