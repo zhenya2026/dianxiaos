@@ -388,30 +388,48 @@ func _interact() -> void:
 
 func _npc_key(npc_name: String) -> String:
 	match npc_name:
-		"王大爷": return "wang"
-		"方婶": return "fang"
-		"小明": return "xiaoming"
-		"刘大爷": return "laoliu"
-		"小女孩": return "girl"
-		"邮递员": return "postman"
+		"王大爷":
+			return "wang"
+		"方婶":
+			return "fang"
+		"小明":
+			return "xiaoming"
+		"刘大爷":
+			return "laoliu"
+		"小女孩":
+			return "girl"
+		"邮递员":
+			return "postman"
 	return "unknown"
 
 func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
 	if first_meeting:
 		match npc_name:
-			"王大爷": return "我姓王，院里人都叫我王大爷。年轻时在厂里干活，退休后就爱摆弄这副棋。以后得空，过来坐坐。"
-			"方婶": return "刚搬来吧？我是方婶。街坊邻里住得近，有什么缺的少的，别客气。"
-			"小明": return "你好！我叫小明。等我放学了，带你去街口看看，那边可热闹了！"
-			"刘大爷": return "同志，来赶集啊？我这摊子天天在这儿，有需要就过来瞧瞧。"
-		"小女孩": return "叔叔好！我刚从学校回来，正等妈妈买完东西。"
-		"邮递员": return "今天的信件都送到了。街坊之间有话，写封信也挺好。"
+			"王大爷":
+				return "我姓王，院里人都叫我王大爷。年轻时在厂里干活，退休后就爱摆弄这副棋。以后得空，过来坐坐。"
+			"方婶":
+				return "刚搬来吧？我是方婶。街坊邻里住得近，有什么缺的少的，别客气。"
+			"小明":
+				return "你好！我叫小明。等我放学了，带你去街口看看，那边可热闹了！"
+			"刘大爷":
+				return "同志，来赶集啊？我这摊子天天在这儿，有需要就过来瞧瞧。"
+			"小女孩":
+				return "叔叔好！我刚从学校回来，正等妈妈买完东西。"
+			"邮递员":
+				return "今天的信件都送到了。街坊之间有话，写封信也挺好。"
 	match npc_name:
-		"王大爷": return "今天这盘棋还没下完呢。棋啊，急不得，落子前得多想一步。"
-		"方婶": return "家里锅里还热着饭。街坊之间互相照应，日子才过得有滋味。"
-		"小明": return "我今天在学校学了新东西，等有空讲给你听！"
-		"刘大爷": return "今天集上人多，白菜和土豆都新鲜。买东西先看看成色，不用着急。"
-		"小女孩": return "我今天在学校学了新歌，回家要唱给妈妈听。"
-		"邮递员": return "路上风大，信都给收好了。你也慢点走。"
+		"王大爷":
+			return "今天这盘棋还没下完呢。棋啊，急不得，落子前得多想一步。"
+		"方婶":
+			return "家里锅里还热着饭。街坊之间互相照应，日子才过得有滋味。"
+		"小明":
+			return "我今天在学校学了新东西，等有空讲给你听！"
+		"刘大爷":
+			return "今天集上人多，白菜和土豆都新鲜。买东西先看看成色，不用着急。"
+		"小女孩":
+			return "我今天在学校学了新歌，回家要唱给妈妈听。"
+		"邮递员":
+			return "路上风大，信都给收好了。你也慢点走。"
 	return "今儿天气不错，慢慢逛。"
 
 func _update_interaction_hint() -> void:
