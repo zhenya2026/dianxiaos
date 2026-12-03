@@ -1345,6 +1345,9 @@ _memory_book_runtime = r'''func _open_memory_book() -> void:
 
 
 _open_nearby_store_runtime = r'''func _open_nearby_store() -> void:
+	if current_zone == "market":
+		_open_market()
+		return
 	if current_zone == "factory":
 		if player.position.distance_to(Vector2(950, 620)) < 145:
 			_leave_factory()
