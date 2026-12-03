@@ -442,7 +442,7 @@ func _is_facing_target(target: Vector2) -> bool:
 	if direction.length() < 24.0:
 		return true
 	var facing_vector := Vector2.DOWN
-	match player.facing:
+	match str(player.get("facing")):
 		"up":
 			facing_vector = Vector2.UP
 		"left":
