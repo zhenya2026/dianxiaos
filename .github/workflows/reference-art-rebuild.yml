@@ -143,7 +143,7 @@ jobs:
           test -s game/data/economy/catalog.json
           test -s game/assets/world/qinghe_tileset.svg
           test -s game/assets/characters/player.svg
-          test "$(find game/assets/characters -maxdepth 1 -name '*.svg' | wc -l)" -eq 7
+          test "$(find game/assets/characters -maxdepth 1 -name '*.svg' | wc -l)" -eq 8
           grep -q 'assets/characters/player.svg' game/scripts/player.gd
           test -s game/data/maps/index.json
           test "$(find game/data/maps -maxdepth 1 -name '*.json' | wc -l)" -eq 11
