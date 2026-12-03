@@ -972,6 +972,9 @@ func _make_button(parent: Control, caption: String, at: Vector2, dimensions: Vec
 	return button
 
 func _on_joystick_changed(value: Vector2) -> void:
+	if value.length() > 0.05 and not player.auto_route.is_empty():
+		route_destination = ""
+		interaction_hint.text = "已接管方向"
 	player.set_virtual_input(value)
 
 func _interact() -> void:
@@ -1500,11 +1503,11 @@ func _travel_to_location(location_key: String) -> void:
 	if current_location == "street":
 		match location_key:
 			"home":
-				route = [Vector2(350, 550), Vector2(130, 550), Vector2(10, 550)]
+				route = [Vector2(1030, 450), Vector2(350, 450), Vector2(315, 550), Vector2(10, 550)]
 			"market":
 				route = [Vector2(1030, 450), Vector2(1435, 450), Vector2(1662, 450)]
 			"school":
-				route = [Vector2(315, 550), Vector2(315, 170), Vector2(700, 170), Vector2(700, 10)]
+				route = [Vector2(1030, 450), Vector2(315, 450), Vector2(315, 170), Vector2(700, 170), Vector2(700, 10)]
 			"factory":
 				route = [Vector2(1030, 450), Vector2(1030, 170), Vector2(1000, 10)]
 	else:
