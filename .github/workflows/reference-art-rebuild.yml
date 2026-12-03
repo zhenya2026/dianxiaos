@@ -190,6 +190,9 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
           grep -q "Rebuild runtime interaction and save tests passed." build/audit/rebuild-runtime-tests.log
 
+      - name: Install screenshot encoder
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Capture real game screenshots
         continue-on-error: true
         run: |
