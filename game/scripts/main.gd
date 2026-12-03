@@ -1180,16 +1180,10 @@ func _buy_department_good(item_name: String) -> void:
 	_enter_department_store()
 
 func _building_entry_near_player() -> String:
-	var p := player.position
-	if p.x < 90.0 and p.y >= 350.0 and p.y <= 650.0:
-		return "home"
-	if p.x > WORLD_SIZE.x - 90.0 and p.y >= 350.0 and p.y <= 650.0:
-		return "market"
-	if p.y < 105.0 and p.x >= 600.0 and p.x <= 800.0:
-		return "school"
-	if p.y < 105.0 and p.x >= 900.0 and p.x <= 1100.0:
-		return "factory"
-	return ""
+	if world_map_renderer == null:
+		return ""
+	var target: Dictionary = world_map_renderer.interactable_near(player.position, 88.0)
+	return str(target.get("target", "")) if str(target.get("kind", "")) == "door" else ""
 
 func _find_nearest_visible_npc() -> Dictionary:
 	var nearest: Dictionary = {}
