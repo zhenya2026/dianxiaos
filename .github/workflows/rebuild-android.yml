@@ -65,6 +65,12 @@ jobs:
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
           godot --version
 
+      - name: Cache Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hutong1982-rebuild-debug-signing-v1
+
       - name: Prepare stable debug signing
         shell: bash
         run: |
