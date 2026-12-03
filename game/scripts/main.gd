@@ -47,6 +47,7 @@ const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 var player: CharacterBody2D
 var background_sprite: Sprite2D
 var foreground_layers: Node2D
+var ambient_layers: Node2D
 var foreground_patches: Array[Dictionary] = []
 var grass_patches: Array[Dictionary] = []
 var transition_cooldown := 0.0
@@ -146,8 +147,13 @@ func _build_world() -> void:
 	world_modulate.name = "WorldLighting"
 	add_child(world_modulate)
 
+	ambient_layers = Node2D.new()
+	ambient_layers.name = "AmbientAnimationLayer"
+	ambient_layers.z_index = 1
+	add_child(ambient_layers)
 	actors = Node2D.new()
 	actors.name = "ActorsYSort"
+	actors.z_index = 2
 	actors.y_sort_enabled = true
 	add_child(actors)
 	foreground_layers = Node2D.new()
@@ -629,7 +635,7 @@ func _build_ambient_grass() -> void:
 				blade.polygon = PackedVector2Array([Vector2(-1, 0), Vector2(0, -8 - blade_index % 3 * 3), Vector2(2, 0)])
 				blade.position = base + Vector2(blade_index * 3 - 6, 0)
 				blade.z_index = 3
-				add_child(blade)
+				ambient_layers.add_child(blade)
 				grass_patches.append({"node":blade, "location":location_key, "phase":float(blade_index) * 0.7 + base.x * 0.01, "base_rotation":0.0})
 
 func _make_npc_action_prop(npc_name: String) -> Node2D:
@@ -648,16 +654,19 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 		paper.visible = false
 		return paper
 	if npc_name == "刘大爷":
-		var callout := Label.new()
+		var callout := Node2D.new()
 		callout.name = "VendorCall"
-		callout.text = "新鲜菜！来看看！"
-		callout.position = Vector2(-68, -142)
-		callout.size = Vector2(136, 24)
-		callout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		callout.add_theme_font_size_override("font_size", 13)
-		callout.add_theme_color_override("font_color", Color("#fff0c8"))
-		callout.add_theme_color_override("font_outline_color", Color("#35251b"))
-		callout.add_theme_constant_override("outline_size", 4)
+		callout.position = Vector2(0, -142)
+		var words := Label.new()
+		words.text = "新鲜菜！来看看！"
+		words.position = Vector2(-68, 0)
+		words.size = Vector2(136, 24)
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.add_theme_font_size_override("font_size", 13)
+		words.add_theme_color_override("font_color", Color("#fff0c8"))
+		words.add_theme_color_override("font_outline_color", Color("#35251b"))
+		words.add_theme_constant_override("outline_size", 4)
+		callout.add_child(words)
 		callout.visible = false
 		return callout
 	return null
