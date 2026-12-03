@@ -491,7 +491,7 @@ func _nearest_npc_position(npc_name: String) -> Vector2:
 	return player.position
 
 func _buy_from_supply_coop() -> void:
-	_show_dialogue("供销社售货员", "同志，想买点什么？白菜、玉米面、鸡蛋和土豆今天都有货。")
+	_show_dialogue("供销社售货员", "同志，想买点什么？白菜、玉米面、鸡蛋、土豆和窝头今天都有货。")
 	_add_shop_action("白菜", 0.20)
 	_add_shop_action("玉米面", 0.35)
 	_add_shop_action("鸡蛋", 0.50)
