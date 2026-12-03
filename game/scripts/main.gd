@@ -32,7 +32,7 @@ var FOOD_EFFECTS: Dictionary = {}
 var DEPARTMENT_GOODS: Dictionary = {}
 var MARKET_SELL_PRICES: Dictionary = {}
 var COOKING_RECIPES: Dictionary = {}
-var farming_system: RefCounted
+var farming_system
 var farm_plots: Array[Dictionary] = []
 
 var player: CharacterBody2D
@@ -79,7 +79,7 @@ var cash := 20.0
 var health := 100
 var energy := 100
 var bag: Dictionary = {"玉米面": 1, "白菜": 1, "窝头": 1}
-var shop_stock: Dictionary = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
+var shop_stock: Dictionary = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20, "白菜种子": 8, "土豆种": 8, "葱种": 8}
 var memories: Array[String] = []
 var npc_data: Array[Dictionary] = []
 var elapsed := 0.0
