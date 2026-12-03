@@ -64,10 +64,13 @@ func _run_runtime_checks() -> void:
 	assert(is_equal_approx(game.cash, saved_cash), "Save/load should restore cash.")
 	assert(game.player.position == saved_position, "Save/load should restore the player's position.")
 	assert(int(game.bag.get("白菜", 0)) == cabbage_before + 1, "Save/load should restore the bag.")
+	assert(int(game.bag.get("窝头", 0)) == 0, "Save/load should preserve consumed food.")
+	assert(game.energy == 68, "Save/load should restore energy after eating.")
 	assert(game.met_npcs.has("wang"), "Save/load should restore first meetings.")
 	assert(int(game.relationships["wang"]["familiarity"]) == 8, "Save/load should restore neighbor relationships.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
+	assert(game.memories.has("在街边吃了一个热乎窝头"), "Save/load should preserve the eating memory.")
 
 	print("Rebuild runtime interaction and save tests passed.")
 	game.queue_free()
