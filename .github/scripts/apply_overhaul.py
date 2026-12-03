@@ -359,8 +359,8 @@ func _switch_extra_zone(zone_name: String) -> void:
 		for npc in npc_nodes:
 			npc.visible = npc.name == "刘大爷"
 		world_sprite.texture = MARKET_TEX
-		player.position = Vector2(420, 410)
-		var market_positions := [Vector2(130,260),Vector2(310,350),Vector2(700,260),Vector2(600,410),Vector2(480,330)]
+		player.position = Vector2(420, 550)
+		var market_positions := [Vector2(130,260),Vector2(310,350),Vector2(700,260),Vector2(600,410),Vector2(480,520)]
 		for i in range(mini(npc_nodes.size(), market_positions.size())):
 			npc_nodes[i].position = market_positions[i]
 	camera.limit_left = 0
