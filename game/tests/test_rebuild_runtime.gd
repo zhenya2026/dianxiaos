@@ -243,6 +243,7 @@ func _run_runtime_checks() -> void:
 	assert(game.current_location == "street", "Choosing a destination on the map must not teleport the player.")
 	assert(not game.player.auto_route.is_empty(), "Choosing a destination should create a physical walking route.")
 	game.player.cancel_route()
+	game.route_destination = ""
 	game._apply_location("home", true)
 	assert(game.current_location == "home", "The test should enter the residential courtyard after route behavior is verified.")
 	assert(not game.foreground_layers.visible, "Street-only foreground overlays should hide in the courtyard.")
