@@ -159,6 +159,13 @@ func load_map(map_id: String) -> bool:
 		var blocked: Dictionary = blocked_variant
 		_add_collision_to(collision_root, Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))) * TILE_SIZE, Vector2(float(blocked.get("w", 1)), float(blocked.get("h", 1))) * TILE_SIZE)
 	_build_navigation_grid(width, height, data.get("objects", []), rows)
+	if map_id == "home":
+		for bed_position in _farm_bed_positions():
+			var bed_rect := Rect2(bed_position + Vector2(2, 3), Vector2(26, 22))
+			_add_collision_to(collision_root, bed_rect.position, bed_rect.size)
+			var cell := Vector2i(int(floor(bed_position.x / TILE_SIZE)), int(floor(bed_position.y / TILE_SIZE)))
+			if navigation_grid.region.has_point(cell):
+				navigation_grid.set_point_solid(cell, true)
 	return true
 
 func _build_navigation_grid(width: int, height: int, objects: Array, ground_rows: Array) -> void:
@@ -313,6 +320,14 @@ func exit_at(world_position: Vector2) -> Dictionary:
 func map_bounds() -> Rect2:
 	return Rect2(Vector2.ZERO, map_size_px)
 
+func _farm_bed_positions() -> Array[Vector2]:
+	return [
+		Vector2(70 * TILE_SIZE, 43 * TILE_SIZE),
+		Vector2(74 * TILE_SIZE, 43 * TILE_SIZE),
+		Vector2(70 * TILE_SIZE, 47 * TILE_SIZE),
+		Vector2(74 * TILE_SIZE, 47 * TILE_SIZE)
+	]
+
 func set_farm_plots(plots: Array[Dictionary]) -> void:
 	_farm_plot_states.clear()
 	for plot in plots:
@@ -324,12 +339,7 @@ func _draw() -> void:
 		return
 	# Four small raised beds sit in the sunny south-east corner of the courtyard.
 	# Their fixed world positions are independent from crop save data.
-	var bed_positions := [
-		Vector2(57 * TILE_SIZE, 43 * TILE_SIZE),
-		Vector2(60 * TILE_SIZE, 43 * TILE_SIZE),
-		Vector2(57 * TILE_SIZE, 46 * TILE_SIZE),
-		Vector2(60 * TILE_SIZE, 46 * TILE_SIZE)
-	]
+	var bed_positions := _farm_bed_positions()
 	for index in range(mini(4, bed_positions.size())):
 		var rect := Rect2(bed_positions[index] + Vector2(2, 3), Vector2(26, 22))
 		draw_rect(Rect2(rect.position + Vector2(-2, 4), rect.size + Vector2(4, 2)), Color(0.22, 0.16, 0.11, 0.38))
