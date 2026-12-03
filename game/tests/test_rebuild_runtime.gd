@@ -62,7 +62,7 @@ func _run_runtime_checks() -> void:
 	assert(game.dialogue_actions.get_child_count() == 1, "The bag should offer an action for edible food.")
 	var eat_button: Button = game.dialogue_actions.get_child(0)
 	eat_button.emit_signal("pressed")
-	assert(int(game.bag.get("窝头", 0)) == wotou_before, "Eating should consume one staple food item.")
+	assert(int(game.bag.get("窝头", 0)) == wotou_before - 1, "Eating should consume one staple food item.")
 	assert(game.energy == mini(100, energy_before + 18), "Eating should restore energy.")
 	assert(game.memories.has("在街边吃了一个热乎窝头"), "Eating should create a real memory.")
 
