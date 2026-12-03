@@ -22,6 +22,7 @@ var navigation_grid: AStarGrid2D
 var _tile_cache: Dictionary = {}
 var _animated_objects: Array[Dictionary] = []
 var _elapsed := 0.0
+var _farm_plot_states: Array[Dictionary] = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -311,6 +312,49 @@ func exit_at(world_position: Vector2) -> Dictionary:
 
 func map_bounds() -> Rect2:
 	return Rect2(Vector2.ZERO, map_size_px)
+
+func set_farm_plots(plots: Array[Dictionary]) -> void:
+	_farm_plot_states.clear()
+	for plot in plots:
+		_farm_plot_states.append(plot.duplicate(true))
+	queue_redraw()
+
+func _draw() -> void:
+	if current_map_id != "home":
+		return
+	# Four small raised beds sit in the sunny south-east corner of the courtyard.
+	# Their fixed world positions are independent from crop save data.
+	var bed_positions := [
+		Vector2(57 * TILE_SIZE, 43 * TILE_SIZE),
+		Vector2(60 * TILE_SIZE, 43 * TILE_SIZE),
+		Vector2(57 * TILE_SIZE, 46 * TILE_SIZE),
+		Vector2(60 * TILE_SIZE, 46 * TILE_SIZE)
+	]
+	for index in range(mini(4, bed_positions.size())):
+		var rect := Rect2(bed_positions[index] + Vector2(2, 3), Vector2(26, 22))
+		draw_rect(Rect2(rect.position + Vector2(-2, 4), rect.size + Vector2(4, 2)), Color(0.22, 0.16, 0.11, 0.38))
+		draw_rect(rect, Color(0.48, 0.31, 0.19))
+		draw_rect(Rect2(rect.position + Vector2(2, 2), rect.size - Vector2(4, 4)), Color(0.31, 0.21, 0.14))
+		draw_line(rect.position + Vector2(3, 4), rect.position + Vector2(rect.size.x - 3, 4), Color(0.68, 0.49, 0.31), 1.0)
+		if index >= _farm_plot_states.size():
+			continue
+		var plot: Dictionary = _farm_plot_states[index]
+		var crop_id := str(plot.get("crop_id", ""))
+		if crop_id.is_empty():
+			continue
+		if int(plot.get("watered_day", -1)) >= int(plot.get("planted_day", 0)):
+			draw_rect(Rect2(rect.position + Vector2(3, 7), rect.size - Vector2(6, 10)), Color(0.20, 0.30, 0.31, 0.72))
+		var ready := bool(plot.get("ready", false))
+		var progress := clampf(float(plot.get("growth_days", 0)) / maxf(1.0, float(plot.get("required_days", 5))), 0.0, 1.0)
+		var plant_color := Color(0.34, 0.54, 0.25) if not ready else Color(0.72, 0.68, 0.30)
+		var plant_count := 3 if progress < 0.35 else 5
+		for plant_index in range(plant_count):
+			var px := rect.position.x + 6 + float(plant_index % 3) * 7
+			var py := rect.position.y + 9 + float(plant_index / 3) * 7
+			draw_rect(Rect2(Vector2(px, py), Vector2(3, 5)), plant_color)
+			draw_rect(Rect2(Vector2(px - 1, py + 1), Vector2(5, 2)), plant_color.lightened(0.16))
+		if ready:
+			draw_rect(Rect2(rect.position + Vector2(rect.size.x - 7, 2), Vector2(5, 5)), Color(0.94, 0.78, 0.32))
 
 func _process(delta: float) -> void:
 	_elapsed += delta
