@@ -56,18 +56,30 @@
     },
     {
       "from_minute": 840,
-      "to_minute": 1020,
-      "map_id": "street",
+      "to_minute": 960,
+      "map_id": "station",
       "target_world_px": [
-        3050,
-        1150
+        2048,
+        1184
+      ],
+      "activity_key": "npc.activity.continue_delivery",
+      "pose": "working",
+      "facing": "down"
+    },
+    {
+      "from_minute": 960,
+      "to_minute": 1080,
+      "map_id": "riverside",
+      "target_world_px": [
+        2304,
+        1312
       ],
       "activity_key": "npc.activity.continue_delivery",
       "pose": "walking",
       "facing": "down"
     },
     {
-      "from_minute": 1020,
+      "from_minute": 1080,
       "to_minute": 1440,
       "map_id": "street",
       "target_world_px": [
