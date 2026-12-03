@@ -131,6 +131,20 @@ func _run_runtime_checks() -> void:
 
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
+	game.player.position = Vector2(1060, 390)
+	game.player.set("facing", "right")
+	game._interact()
+	assert(game.dialogue_text.text.contains("百货商店"), "The department-store doorway should open a shop interior interaction.")
+	var soap_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and _action_caption(action).contains("肥皂"):
+			soap_button = action
+	assert(soap_button != null, "The department store should offer household goods.")
+	var soap_cash_before: float = game.cash
+	soap_button.emit_signal("pressed")
+	assert(int(game.bag.get("肥皂", 0)) == 1 and is_equal_approx(game.cash, soap_cash_before - 0.25), "Buying soap should update the bag and cash.")
+	game.dialogue_panel.visible = false
+	game.interaction_cooldown = 0.0
 	game.player.position = Vector2(1430, 455)
 	game.player.set("facing", "right")
 	game._interact()
