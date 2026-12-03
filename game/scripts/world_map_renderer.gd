@@ -7,7 +7,7 @@ const ATLAS_PATH := "res://assets/world/qinghe_tileset.svg"
 const TILE_SIZE := 32
 const ATLAS_CELL := 64
 const ALPHABET := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/"
-const TREE_BLOCKERS := [41, 48, 49, 54, 55, 57, 59, 60]
+const WORLD_OBJECT_BLOCKERS := [33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 47, 48, 49, 52, 54, 55, 57, 59, 60, 61, 62, 63]
 
 var atlas: Texture2D
 var atlas_image: Image
@@ -15,6 +15,7 @@ var current_map_id := ""
 var map_size_px := Vector2.ZERO
 var interactables: Array = []
 var exits: Array = []
+var blocked_rects: Array = []
 var map_name := ""
 var minimap_texture: Texture2D
 var _tile_cache: Dictionary = {}
@@ -71,6 +72,7 @@ func load_map(map_id: String) -> bool:
 	map_size_px = Vector2(width * TILE_SIZE, height * TILE_SIZE)
 	interactables = data.get("interactables", [])
 	exits = data.get("exits", [])
+	blocked_rects = data.get("blocked", [])
 	var ground_image := Image.create(int(map_size_px.x), int(map_size_px.y), false, Image.FORMAT_RGBA8)
 	for y in range(height):
 		var row := str(rows[y])
@@ -119,7 +121,12 @@ func load_map(map_id: String) -> bool:
 		sprite.texture = atlas
 		sprite.region_enabled = true
 		sprite.region_rect = Rect2((tile_index % 8) * ATLAS_CELL, int(tile_index / 8) * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
-		sprite.scale = Vector2.ONE * 0.5
+		var object_scale := 0.5
+		if tile_index in [48, 52]:
+			object_scale = 1.25
+		elif tile_index in [41, 54, 55, 57, 59, 60, 63]:
+			object_scale = 0.85
+		sprite.scale = Vector2.ONE * object_scale
 		sprite.position = Vector2((tile_x + 0.5) * TILE_SIZE, (tile_y + 0.5) * TILE_SIZE)
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if str(object_data.get("layer", "world")) == "front":
@@ -128,9 +135,9 @@ func load_map(map_id: String) -> bool:
 			object_root.add_child(sprite)
 		if tile_index == 48 or tile_index == 52:
 			_animated_objects.append({"node": sprite, "phase": float((tile_x * 7 + tile_y * 13) % 31) * 0.13, "base": sprite.rotation})
-		if tile_index in TREE_BLOCKERS:
+		if tile_index in WORLD_OBJECT_BLOCKERS:
 			_add_collision_to(collision_root, Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
-	for blocked_variant in data.get("blocked", []):
+	for blocked_variant in blocked_rects:
 		if not (blocked_variant is Dictionary):
 			continue
 		var blocked: Dictionary = blocked_variant
