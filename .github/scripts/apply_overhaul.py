@@ -342,14 +342,14 @@ func _switch_extra_zone(zone_name: String) -> void:
 		current_zone = "street"
 		world_sprite.texture = WORLD_TEX
 		player.position = Vector2(820, 555)
-		var street_positions := [Vector2(690,300),Vector2(510,465),Vector2(1280,470),Vector2(1090,650),Vector2(930,475)]
+		var street_positions := [Vector2(930,475),Vector2(510,465),Vector2(1090,650),Vector2(1280,470),Vector2(1370,540)]
 		for i in range(mini(npc_nodes.size(), street_positions.size())):
 			npc_nodes[i].position = street_positions[i]
 	elif zone_name == "courtyard":
 		current_zone = "courtyard"
 		world_sprite.texture = COURTYARD_TEX
 		player.position = Vector2(420, 390)
-		var courtyard_positions := [Vector2(650,270),Vector2(300,360),Vector2(600,390),Vector2(200,410),Vector2(470,300)]
+		var courtyard_positions := [Vector2(650,390),Vector2(300,360),Vector2(600,390),Vector2(200,410),Vector2(470,300)]
 		for i in range(mini(npc_nodes.size(), courtyard_positions.size())):
 			npc_nodes[i].position = courtyard_positions[i]
 	elif zone_name == "market":
@@ -1316,8 +1316,29 @@ _memory_book_runtime = r'''func _open_memory_book() -> void:
 	_add_modal_close(box)
 '''
 
+
+_open_nearby_store_runtime = r'''func _open_nearby_store() -> void:
+	if current_zone == "factory":
+		if player.position.distance_to(Vector2(950, 620)) < 145:
+			_leave_factory()
+		else:
+			_say("机械厂", "这里是生产区域。走近赵师傅，和他商量今天的工作。")
+		return
+	if player.position.distance_to(Vector2(690, 300)) < 220:
+		_open_shop()
+	elif player.position.distance_to(Vector2(1370, 540)) < 220:
+		_open_market()
+	elif player.position.distance_to(Vector2(1180, 300)) < 210:
+		_say("百货商店", "店员正在整理柜台。百货商品目录会在后续版本开放。")
+	elif player.position.distance_to(Vector2(1570, 470)) < 180:
+		_enter_factory()
+	else:
+		_say("提示", "走近供销社、集市或机械厂入口，再打开商店 / 互动。")
+'''
+
 for _name, _body in [
     ("_interact", _interact_runtime),
+    ("_open_nearby_store", _open_nearby_store_runtime),
     ("_enter_factory", _enter_factory_runtime),
     ("_leave_factory", _leave_factory_runtime),
     ("_work", _work_runtime),
