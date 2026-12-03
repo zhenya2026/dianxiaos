@@ -174,7 +174,7 @@
       "display_name": "赵师傅",
       "role": "机械厂师傅",
       "schedule_id": "zhao",
-      "movement": "static",
+      "movement": "scheduled",
       "spawn_world_px": [
         2250,
         1300
