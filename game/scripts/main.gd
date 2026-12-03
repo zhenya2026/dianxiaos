@@ -14,6 +14,7 @@ var dialogue_text: Label
 var clock_label: Label
 var status_label: Label
 var quest_label: Label
+var minimap: TextureRect
 var day := 1
 var minutes := 8 * 60 + 30
 var cash := 20.0
@@ -175,28 +176,55 @@ func _build_hud() -> void:
 
 	var status := PanelContainer.new()
 	status.position = Vector2(16, 14)
-	status.size = Vector2(310, 104)
+	status.size = Vector2(350, 112)
+	_style_panel(status)
 	root.add_child(status)
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 10)
+	status.add_child(status_row)
+	var portrait := TextureRect.new()
+	var portrait_atlas := AtlasTexture.new()
+	portrait_atlas.atlas = load("res://assets/migration/walk-player.png")
+	portrait_atlas.region = Rect2(90, 8, 190, 205)
+	portrait.texture = portrait_atlas
+	portrait.custom_minimum_size = Vector2(78, 88)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	status_row.add_child(portrait)
 	status_label = Label.new()
-	status_label.add_theme_font_size_override("font_size", 22)
-	status.add_child(status_label)
+	status_label.add_theme_font_size_override("font_size", 20)
+	status_row.add_child(status_label)
 
 	var top_right := PanelContainer.new()
 	top_right.anchor_left = 1
 	top_right.anchor_right = 1
-	top_right.offset_left = -330
-	top_right.offset_right = -16
+	top_right.offset_left = -425
+	top_right.offset_right = -220
 	top_right.offset_top = 14
-	top_right.offset_bottom = 76
+	top_right.offset_bottom = 82
+	_style_panel(top_right)
 	root.add_child(top_right)
 	clock_label = Label.new()
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock_label.add_theme_font_size_override("font_size", 21)
+	clock_label.add_theme_font_size_override("font_size", 18)
 	top_right.add_child(clock_label)
+
+	minimap = TextureRect.new()
+	minimap.texture = load("res://assets/migration/reference-scene-live.jpg")
+	minimap.anchor_left = 1
+	minimap.anchor_right = 1
+	minimap.offset_left = -205
+	minimap.offset_right = -16
+	minimap.offset_top = 14
+	minimap.offset_bottom = 124
+	minimap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	minimap.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	root.add_child(minimap)
 
 	var quest := PanelContainer.new()
 	quest.position = Vector2(16, 132)
 	quest.size = Vector2(260, 72)
+	_style_panel(quest)
 	root.add_child(quest)
 	quest_label = Label.new()
 	quest_label.text = "主线任务\n去供销社买些生活用品"
@@ -228,11 +256,26 @@ func _build_hud() -> void:
 	dialogue_panel.offset_top = -178
 	dialogue_panel.offset_bottom = -18
 	dialogue_panel.visible = false
+	_style_panel(dialogue_panel)
 	root.add_child(dialogue_panel)
 	dialogue_text = Label.new()
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_text.add_theme_font_size_override("font_size", 23)
 	dialogue_panel.add_child(dialogue_text)
+
+func _style_panel(panel: PanelContainer) -> void:
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.12, 0.10, 0.08, 0.88)
+	frame.border_color = Color(0.78, 0.64, 0.42, 1.0)
+	frame.set_border_width_all(3)
+	frame.set_corner_radius_all(7)
+	frame.shadow_color = Color(0.02, 0.02, 0.02, 0.65)
+	frame.shadow_size = 5
+	frame.content_margin_left = 10
+	frame.content_margin_right = 10
+	frame.content_margin_top = 7
+	frame.content_margin_bottom = 7
+	panel.add_theme_stylebox_override("panel", frame)
 
 func _make_button(parent: Control, caption: String, at: Vector2, dimensions: Vector2) -> Button:
 	var button := Button.new()
