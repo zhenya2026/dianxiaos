@@ -49,6 +49,7 @@ func _run_runtime_checks() -> void:
 	assert(game.cycling_rigs.size() == 1, "The market should include one animated bicycle rig.")
 	assert(game.cycling_rigs[0].has("rider") and game.cycling_rigs[0].rider is AnimatedSprite2D, "The bicycle must have a visible animated rider, not an empty bicycle over a baked person.")
 	assert(game.cycling_rigs[0].rider.sprite_frames.has_animation("walk_right"), "The bicycle rider should animate while cycling.")
+	assert(game.cycling_rigs[0].node.position.y > 350.0, "The animated bicycle must use the lower open lane and not overlap the cyclist painted into the market background.")
 	var saved_test_position: Vector2 = game.player.position
 	game._apply_location("school", false)
 	assert(game.background_sprite.material.get_shader_parameter("animate_school_flag"), "The baked school flag should animate in place without a duplicate overlay.")
