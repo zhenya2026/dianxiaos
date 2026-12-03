@@ -571,7 +571,7 @@ func _update_hud() -> void:
 	if display_hour == 0:
 		display_hour = 12
 	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d %s" % [day, (day - 1) % 7 + 1, display_hour, minute, period]
-	quest_label.text = "主线任务\n" + ("已完成：买到白菜" if first_shop_purchase_done else "去供销社买些生活用品")
+	quest_label.text = "主线任务\n" + ("已完成：买到生活用品" if first_shop_purchase_done else "去供销社买些生活用品")
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
