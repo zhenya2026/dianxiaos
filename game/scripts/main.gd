@@ -343,6 +343,10 @@ func _update_foreground_animation(delta: float) -> void:
 			var phase := float(item.phase)
 			if str(item.kind) == "sway":
 				node.rotation = sin(world_animation_time * 1.745 + phase) * deg_to_rad(3.4)
+			elif str(item.kind) == "breathe_patch":
+				var breathe := (sin(world_animation_time * TAU / 3.1 + phase) + 1.0) * 0.5
+				node.position = item.base_position + Vector2(0, 1.5 * breathe)
+				node.scale = Vector2(item.base_scale.x, item.base_scale.y * (1.0 + 0.014 * breathe))
 			else:
 				node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
 				node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
