@@ -23,6 +23,7 @@ const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
 const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
 const GAME_CATALOG = preload("res://scripts/game_catalog.gd")
 const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
+const FARMING_SYSTEM = preload("res://scripts/farming_system.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
@@ -31,6 +32,8 @@ var FOOD_EFFECTS: Dictionary = {}
 var DEPARTMENT_GOODS: Dictionary = {}
 var MARKET_SELL_PRICES: Dictionary = {}
 var COOKING_RECIPES: Dictionary = {}
+var farming_system: RefCounted
+var farm_plots: Array[Dictionary] = []
 
 var player: CharacterBody2D
 var background_sprite: Sprite2D
@@ -106,6 +109,9 @@ func _ready() -> void:
 		DEPARTMENT_GOODS = GAME_CATALOG.department_goods()
 		MARKET_SELL_PRICES = GAME_CATALOG.market_sell_prices()
 		COOKING_RECIPES = GAME_CATALOG.cooking_recipes()
+	farming_system = FARMING_SYSTEM.new()
+	for plot_index in range(4):
+		farm_plots.append(farming_system.create_plot("yard_%02d" % (plot_index + 1)))
 	_build_world()
 	_build_hud()
 	_load_game()
@@ -1238,6 +1244,11 @@ func _handle_map_interactable(target: Dictionary) -> void:
 			_show_dialogue(target_name, "河面映着天光，水草随着水流轻轻摆动。你把鱼竿拿在手里，准备找个安静的位置试试。")
 		"counter":
 			_show_dialogue(target_name, "售票员正在窗口后整理车票。")
+		"activity":
+			if target_id == "courtyard" and current_location == "home":
+				_show_garden_menu()
+			else:
+				_show_dialogue(target_name, "石桌旁很清静，街坊们常在这里歇脚聊天。")
 		_:
 			_show_dialogue(target_name, "%s就在眼前。你停下来看看周围，记住了这个地方。" % target_name)
 
@@ -1598,6 +1609,9 @@ func _buy_from_supply_coop() -> void:
 	_add_shop_action("鸡蛋", 0.50)
 	_add_shop_action("土豆", 0.15)
 	_add_shop_action("窝头", 0.10)
+	_add_shop_action("白菜种子", 0.12)
+	_add_shop_action("土豆种", 0.15)
+	_add_shop_action("葱种", 0.08)
 
 func _add_shop_action(item_name: String, price: float) -> void:
 	if int(shop_stock.get(item_name, 0)) <= 0:
@@ -1633,6 +1647,9 @@ func _show_shop(message: String) -> void:
 	_add_shop_action("鸡蛋", 0.50)
 	_add_shop_action("土豆", 0.15)
 	_add_shop_action("窝头", 0.10)
+	_add_shop_action("白菜种子", 0.12)
+	_add_shop_action("土豆种", 0.15)
+	_add_shop_action("葱种", 0.08)
 
 func _advance_time(minutes_to_add: int) -> void:
 	var clock_result: Dictionary = WORLD_CLOCK.advance(minutes, minutes_to_add)
@@ -1644,7 +1661,9 @@ func _advance_time(minutes_to_add: int) -> void:
 		_update_weather()
 		energy = 100
 		health = mini(100, health + 5)
-		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
+		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20, "白菜种子": 8, "土豆种": 8, "葱种": 8}
+		for plot in farm_plots:
+			farming_system.advance_day(plot, day, weather)
 		var morning_memory := "第%d天的清河清晨" % day
 		if not memories.has(morning_memory):
 			memories.append(morning_memory)
@@ -1814,7 +1833,11 @@ func _action_icon_for_text(caption: String) -> String:
 func _interact_location() -> void:
 	match current_location:
 		"home":
-			_show_dialogue("居民大院", "院子里安静下来。你可以在灶台蒸些窝头，也可以在背风处歇一会儿。")
+			_show_dialogue("居民大院", "院子里安静下来。你可以照料后院菜畦、在灶台做饭，也可以在背风处歇一会儿。")
+			var garden_action := Button.new()
+			garden_action.text = "照料后院菜畦"
+			garden_action.pressed.connect(_show_garden_menu)
+			dialogue_actions.add_child(garden_action)
 			var rest_action := Button.new()
 			rest_action.text = "在院子里歇一小时"
 			rest_action.custom_minimum_size = Vector2(180, 38)
@@ -1839,6 +1862,112 @@ func _interact_location() -> void:
 			_add_factory_work_action()
 		_:
 			_show_dialogue("街巷", "这里暂时没有可以互动的地点。")
+
+func _season_key() -> String:
+	if calendar_month in [3, 4, 5]:
+		return "spring"
+	if calendar_month in [6, 7, 8]:
+		return "summer"
+	if calendar_month in [9, 10, 11]:
+		return "autumn"
+	return "winter"
+
+func _show_garden_menu() -> void:
+	var lines: PackedStringArray = ["后院有四块菜畦。春风吹过院墙，土腥气里带着一点潮湿。"]
+	for plot in farm_plots:
+		var crop_id := str(plot.get("crop_id", ""))
+		if crop_id.is_empty():
+			lines.append("%s：空地" % str(plot.plot_id))
+		else:
+			var crop: Dictionary = farming_system.crops.get(crop_id, {})
+			var percent := int(round(farming_system.progress(plot) * 100.0))
+			var state := "已成熟" if bool(plot.get("ready", false)) else "生长中 %d%%" % percent
+			lines.append("%s：%s（%s）" % [str(plot.plot_id), str(crop.get("name", crop_id)), state])
+	_show_dialogue("后院菜畦", "\n".join(lines))
+	for plot in farm_plots:
+		var plot_id := str(plot.plot_id)
+		if str(plot.get("crop_id", "")).is_empty():
+			if int(bag.get("白菜种子", 0)) > 0:
+				_add_garden_action("%s 播种白菜" % plot_id, _garden_plant.bind(plot_id, "cabbage"))
+			if int(bag.get("土豆种", 0)) > 0:
+				_add_garden_action("%s 播种土豆" % plot_id, _garden_plant.bind(plot_id, "potato"))
+			if int(bag.get("葱种", 0)) > 0:
+				_add_garden_action("%s 播种葱" % plot_id, _garden_plant.bind(plot_id, "green_onion"))
+		elif bool(plot.get("ready", false)):
+			_add_garden_action("%s 收获" % plot_id, _garden_harvest.bind(plot_id))
+		else:
+			_add_garden_action("%s 浇水" % plot_id, _garden_water.bind(plot_id))
+	var close_button := Button.new()
+	close_button.text = "收起"
+	close_button.pressed.connect(func() -> void: dialogue_panel.visible = false)
+	dialogue_actions.add_child(close_button)
+
+func _add_garden_action(caption: String, callback: Callable) -> void:
+	var action := Button.new()
+	action.text = caption
+	action.custom_minimum_size = Vector2(150, 38)
+	action.pressed.connect(callback)
+	dialogue_actions.add_child(action)
+
+func _find_farm_plot(plot_id: String) -> Dictionary:
+	for plot in farm_plots:
+		if str(plot.get("plot_id", "")) == plot_id:
+			return plot
+	return {}
+
+func _garden_plant(plot_id: String, crop_id: String) -> void:
+	var plot := _find_farm_plot(plot_id)
+	if plot.is_empty():
+		return
+	var crop: Dictionary = farming_system.crops.get(crop_id, {})
+	var seed_name := str(crop.get("seed_name", ""))
+	if int(bag.get(seed_name, 0)) <= 0:
+		_show_garden_menu()
+		return
+	if energy < 2:
+		_show_dialogue("后院菜畦", "今天有些累了，歇一会儿再翻土播种吧。")
+		return
+	var result: Dictionary = farming_system.plant(plot, crop_id, day, _season_key())
+	if bool(result.get("ok", false)):
+		bag[seed_name] = int(bag[seed_name]) - 1
+		energy -= 2
+		_advance_time(10)
+		memories.append("在后院种下了%s" % str(crop.get("name", "种子")))
+		_save_game()
+		_update_hud()
+	_show_dialogue("后院菜畦", str(result.get("message", "")))
+	_show_garden_menu()
+
+func _garden_water(plot_id: String) -> void:
+	var plot := _find_farm_plot(plot_id)
+	if plot.is_empty():
+		return
+	if energy < 1:
+		_show_dialogue("后院菜畦", "提水桶也需要力气，先歇一歇吧。")
+		return
+	var result: Dictionary = farming_system.water(plot, day)
+	if bool(result.get("ok", false)):
+		energy -= 1
+		_advance_time(5)
+		_save_game()
+		_update_hud()
+	_show_dialogue("后院菜畦", str(result.get("message", "")))
+	_show_garden_menu()
+
+func _garden_harvest(plot_id: String) -> void:
+	var plot := _find_farm_plot(plot_id)
+	if plot.is_empty():
+		return
+	var result: Dictionary = farming_system.harvest(plot)
+	if bool(result.get("ok", false)):
+		var reward: Dictionary = result.reward
+		var item_name := str(reward.get("item", ""))
+		bag[item_name] = int(bag.get(item_name, 0)) + int(reward.get("count", 0))
+		memories.append("从后院收获了%s" % item_name)
+		_save_game()
+		_update_hud()
+	_show_dialogue("后院菜畦", str(result.get("message", "")))
+	_show_garden_menu()
 
 func _add_market_sell_actions() -> void:
 	for item_name in MARKET_SELL_PRICES.keys():
@@ -2118,6 +2247,7 @@ func _save_game() -> void:
 	cfg.set_value("player", "energy", energy)
 	cfg.set_value("player", "position", player.position)
 	cfg.set_value("player", "bag", bag)
+	cfg.set_value("farming", "plots", farming_system.serialize_plots(farm_plots))
 	cfg.set_value("shop", "stock", shop_stock)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
@@ -2151,6 +2281,13 @@ func _load_game() -> void:
 			saved_position *= 2.5
 		player.position = saved_position
 	bag = cfg.get_value("player", "bag", bag)
+	var saved_plots: Array = cfg.get_value("farming", "plots", [])
+	if not saved_plots.is_empty():
+		var restored_plots: Array = farming_system.restore_plots(saved_plots)
+		if restored_plots.size() == farm_plots.size():
+			farm_plots.clear()
+			for restored_plot in restored_plots:
+				farm_plots.append(restored_plot)
 	shop_stock = cfg.get_value("shop", "stock", shop_stock)
 	var saved_memories: Array = cfg.get_value("story", "memories", memories)
 	memories.clear()
