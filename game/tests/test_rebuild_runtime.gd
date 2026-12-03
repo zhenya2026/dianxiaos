@@ -28,7 +28,7 @@ func _run_runtime_checks() -> void:
 	game.player.position = Vector2(660, 390)
 	game.player.set("facing", "down")
 	game._interact()
-	assert(game.dialogue_actions.get_child_count() == 4, "The supply coop should show four selectable goods.")
+	assert(game.dialogue_actions.get_child_count() == 5, "The supply coop should show five selectable goods.")
 	var cash_before: float = game.cash
 	var cabbage_before: int = int(game.bag.get("白菜", 0))
 	var cabbage_button: Button = game.dialogue_actions.get_child(0)
@@ -38,6 +38,16 @@ func _run_runtime_checks() -> void:
 	assert(int(game.shop_stock["白菜"]) == 9, "Shop stock should decrease after a purchase.")
 	assert(game.first_shop_purchase_done, "The first purchase should complete the opening errand.")
 	assert(game.quest_label.text.contains("买到生活用品"), "The opening quest text should reflect the actual purchase objective.")
+
+	var energy_before: int = game.energy
+	var wotou_before: int = int(game.bag.get("窝头", 0))
+	game._show_bag()
+	assert(game.dialogue_actions.get_child_count() == 1, "The bag should offer an action for edible food.")
+	var eat_button: Button = game.dialogue_actions.get_child(0)
+	eat_button.emit_signal("pressed")
+	assert(int(game.bag.get("窝头", 0)) == wotou_before - 1, "Eating should consume one staple food item.")
+	assert(game.energy == mini(100, energy_before + 18), "Eating should restore energy.")
+	assert(game.memories.has("在街边吃了一个热乎窝头"), "Eating should create a real memory.")
 
 	var saved_cash: float = game.cash
 	var saved_position: Vector2 = game.player.position
