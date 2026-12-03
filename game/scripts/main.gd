@@ -1,6 +1,7 @@
 extends Node2D
 
 const STRIDE_SYNC = preload("res://scripts/stride_sync.gd")
+const CALENDAR_RULES = preload("res://scripts/calendar_rules.gd")
 
 const WORLD_SIZE := Vector2(1672.0, 694.0)
 const LOCATION_DATA := {
@@ -1558,26 +1559,13 @@ func _advance_time(minutes_to_add: int) -> void:
 			memories.append(morning_memory)
 
 func _advance_calendar_date() -> void:
-	var month_lengths := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-	var leap_year := calendar_year % 4 == 0 and (calendar_year % 100 != 0 or calendar_year % 400 == 0)
-	if leap_year:
-		month_lengths[1] = 29
-	calendar_day += 1
-	if calendar_day > int(month_lengths[calendar_month - 1]):
-		calendar_day = 1
-		calendar_month += 1
-		if calendar_month > 12:
-			calendar_month = 1
-			calendar_year += 1
+	var next_date: Dictionary = CALENDAR_RULES.next_date(calendar_year, calendar_month, calendar_day)
+	calendar_year = int(next_date.year)
+	calendar_month = int(next_date.month)
+	calendar_day = int(next_date.day)
 
 func _season_name() -> String:
-	if calendar_month >= 3 and calendar_month <= 5:
-		return "春季"
-	if calendar_month >= 6 and calendar_month <= 8:
-		return "夏季"
-	if calendar_month >= 9 and calendar_month <= 11:
-		return "秋季"
-	return "冬季"
+	return CALENDAR_RULES.season_name(calendar_month)
 
 func _rest_for_hour() -> void:
 	_advance_time(60)
