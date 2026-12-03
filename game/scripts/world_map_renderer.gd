@@ -16,6 +16,7 @@ var map_size_px := Vector2.ZERO
 var interactables: Array = []
 var exits: Array = []
 var map_name := ""
+var minimap_texture: Texture2D
 var _tile_cache: Dictionary = {}
 var _animated_objects: Array[Dictionary] = []
 var _elapsed := 0.0
@@ -83,6 +84,9 @@ func load_map(map_id: String) -> bool:
 				return false
 			var tile_image := _tile_image(tile_index)
 			ground_image.blit_rect(tile_image, Rect2i(0, 0, TILE_SIZE, TILE_SIZE), Vector2i(x * TILE_SIZE, y * TILE_SIZE))
+	var preview_image := ground_image.duplicate()
+	preview_image.resize(256, 112, Image.INTERPOLATE_NEAREST)
+	minimap_texture = ImageTexture.create_from_image(preview_image)
 	var ground_sprite := Sprite2D.new()
 	ground_sprite.name = "GroundLayer"
 	ground_sprite.texture = ImageTexture.create_from_image(ground_image)
