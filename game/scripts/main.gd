@@ -35,6 +35,7 @@ const COOKING_RECIPES := {
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 const NPC_SCHEDULE = preload("res://scripts/npc_schedule.gd")
+const NPC_CATALOG = preload("res://scripts/npc_catalog.gd")
 const NPC_GIFT_PREFERENCES := {"wang":"窝头", "fang":"白菜", "xiaoming":"窝头", "laoliu":"玉米面", "girl":"鸡蛋", "postman":"窝头", "zhao":"窝头"}
 const NPC_FAVORITE_GIFT_STORIES := {
 	"wang": {"memory":"王大爷提起了多年前的老棋友", "response":"王大爷接过窝头，笑意慢慢安静下来：以前有个老棋友，每天下午都来找我下棋。后来他搬去外地帮儿女带孩子，棋盘倒一直留着。哪天你有空，陪我摆两盘？"},
@@ -219,13 +220,25 @@ func _build_world() -> void:
 	_build_location_collision_groups()
 	_set_active_location_collisions("street")
 
-	_add_npc("王大爷", "王大爷", Vector2(510, 465), Vector2(565, 465), "res://assets/migration/walk-wang.png", Vector2i(322, 372), 70, 110)
-	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
-	_add_npc("小明", "小明", Vector2(1020, 470), Vector2(1080, 470), "res://assets/migration/walk-xiaoming.png", Vector2i(282, 339), 55, 106)
-	_add_npc("刘大爷", "集市摊主", Vector2(1450, 455), Vector2(1500, 455), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
-	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
-	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
-	_add_static_npc("赵师傅", "机械厂师傅", Vector2(900, 520), "res://assets/migration/npc-laoren.png", 62, 108)
+	if not NPC_CATALOG.validate():
+		push_error("NPC 主表加载失败：" + NPC_CATALOG.load_error())
+	else:
+		for resident in NPC_CATALOG.characters():
+			var resident_name := str(resident.get("display_name", ""))
+			var role := str(resident.get("role", ""))
+			var spawn_data: Array = resident.get("spawn_world_px", [0, 0])
+			var target_data: Array = resident.get("initial_target_world_px", spawn_data)
+			var spawn := Vector2(float(spawn_data[0]), float(spawn_data[1]))
+			var target := Vector2(float(target_data[0]), float(target_data[1]))
+			var sprite_path := str(resident.get("sprite_path", ""))
+			var display_width := float(resident.get("display_width_px", 0))
+			var display_height := float(resident.get("display_height_px", 0))
+			if str(resident.get("movement", "")) == "static":
+				_add_static_npc(resident_name, role, spawn, sprite_path, display_width, display_height)
+			else:
+				var cell_data: Array = resident.get("cell_px", [0, 0])
+				var cell := Vector2i(int(cell_data[0]), int(cell_data[1]))
+				_add_npc(resident_name, role, spawn, target, sprite_path, cell, display_width, display_height)
 	_add_market_crowd()
 	_build_bicycle_rigs()
 
