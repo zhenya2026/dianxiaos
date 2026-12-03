@@ -1,5 +1,5 @@
 name: Reference Art Rebuild - Validate and Build Android
-# Re-run the validation after moving resident definitions into JSON data.
+# Re-run validation after moving NPC and economy catalogs into JSON data.
 
 on:
   push:
