@@ -725,6 +725,7 @@ func _update_hud() -> void:
 		3:
 			quest_text = "第一天的街坊都认识了，继续探索清河"
 	quest_label.text = "第一章·回到清河\n" + quest_text
+	_update_world_lighting()
 
 func _update_world_lighting() -> void:
 	if world_modulate == null:
