@@ -4,6 +4,7 @@ const RelationshipModelScript = preload("res://scripts/systems/relationship_mode
 const MemoryBookScript = preload("res://scripts/systems/memory_book.gd")
 const NPCScheduleScript = preload("res://scripts/systems/npc_schedule.gd")
 const NPCActivityCatalogScript = preload("res://scripts/systems/npc_activity_catalog.gd")
+const NPCInteractionCatalogScript = preload("res://scripts/systems/npc_interaction_catalog.gd")
 
 func _initialize() -> void:
 	_test_relationship_model()
@@ -13,6 +14,7 @@ func _initialize() -> void:
 	_test_navigation_grid()
 	_test_navigation_no_route()
 	_test_npc_activity_catalog()
+	_test_npc_interaction_catalog()
 	print("Gameplay systems tests passed.")
 	quit(0)
 
@@ -112,3 +114,16 @@ func _test_npc_activity_catalog() -> void:
 	assert(NPCActivityCatalogScript.activity_label("unknown_activity").is_empty(), "Unknown activities should not display misleading labels.")
 	assert(NPCActivityCatalogScript.facing_animation("repair_bicycle") == "walk_left", "Bicycle repair should face the work area.")
 	assert(NPCActivityCatalogScript.facing_animation("unknown_activity") == "idle", "Unknown activities should use a neutral idle.")
+
+func _test_npc_interaction_catalog() -> void:
+	for npc_id in NPCInteractionCatalogScript.known_npc_ids():
+		var first: Dictionary = NPCInteractionCatalogScript.get_interaction(npc_id, "default", true)
+		assert(not str(first.get("text", "")).is_empty(), "Every major NPC needs a first-meeting line.")
+		assert(not str(first.get("memory_id", "")).is_empty(), "Every first meeting should produce a unique memory id.")
+		assert(first.get("interaction_kind") == "first_meeting", "First meetings should be distinguishable from daily chats.")
+	var chess: Dictionary = NPCInteractionCatalogScript.get_interaction("wang", "play_chess")
+	assert(chess.get("text", "").contains("下棋"), "Wang's chess routine should produce contextual dialogue.")
+	assert(chess.get("memory_id", "") == "", "Ordinary repeated chats must not create first-meeting memories.")
+	var bicycle: Dictionary = NPCInteractionCatalogScript.get_interaction("xiaoming", "repair_bicycle")
+	assert(bicycle.get("text", "").contains("车链子"), "Xiaoming's repair routine should produce contextual dialogue.")
+	assert(NPCInteractionCatalogScript.get_interaction("unknown", "default").is_empty(), "Unknown NPC ids should not create fabricated dialogue.")
