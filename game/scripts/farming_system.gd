@@ -102,6 +102,24 @@ func validate_plot(plot: Dictionary) -> bool:
 	var growth := int(plot.get("growth", -1))
 	return growth >= 0 and growth <= int(crop.get("growth_days", 0)) and bool(plot.get("ready", false)) == (growth >= int(crop.get("growth_days", 0)))
 
+func serialize_plots(plots: Array) -> Array:
+	var saved: Array = []
+	for plot_variant in plots:
+		if not (plot_variant is Dictionary) or not validate_plot(plot_variant):
+			continue
+		saved.append(plot_variant.duplicate(true))
+	return saved
+
+func restore_plots(saved_plots: Array) -> Array:
+	var restored: Array = []
+	for plot_variant in saved_plots:
+		if not (plot_variant is Dictionary):
+			continue
+		var plot: Dictionary = plot_variant.duplicate(true)
+		if validate_plot(plot):
+			restored.append(plot)
+	return restored
+
 func _load_catalog() -> void:
 	if not FileAccess.file_exists(CATALOG_PATH):
 		load_error = "找不到作物资料：" + CATALOG_PATH
