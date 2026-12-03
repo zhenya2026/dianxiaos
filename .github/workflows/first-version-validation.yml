@@ -48,6 +48,12 @@ jobs:
           python3 .github/scripts/integrate_migration_art.py
           test -s scripts/systems/npc_interaction_catalog.gd
           grep -q 'NPCInteractionCatalogScript' tests/test_gameplay_systems.gd
+          grep -q 'NPC_INTERACTION_CATALOG.get_interaction' scripts/main.gd
+          grep -q 'func _open_memory_book' scripts/main.gd
+          grep -q 'recorded_memories' scripts/main.gd
+          grep -q 'var npc_defs := \[' scripts/main.gd
+          grep -q '王大爷' scripts/main.gd
+          grep -q '赵师傅' scripts/main.gd
           cp scripts/main.gd build/validation/generated-main.gd
           cp project.godot build/validation/project.godot
 
