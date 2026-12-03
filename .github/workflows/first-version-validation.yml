@@ -46,6 +46,8 @@ jobs:
           unzip -q "./1982场景与人物素材迁移包.zip" -d /tmp/hutong-art
           cp -a /tmp/hutong-art/migration_source/assets/. assets/migration/
           python3 .github/scripts/integrate_migration_art.py
+          echo "=== Runtime integration diagnostics ==="
+          grep -nE 'actions.offset_left|player.position = Vector2\\(420, 550\\)|if current_zone == "market"|npc.visible = npc.name' scripts/main.gd || true
           test -s scripts/systems/npc_interaction_catalog.gd
           grep -q 'NPCInteractionCatalogScript' tests/test_gameplay_systems.gd
           grep -q 'NPC_INTERACTION_CATALOG.get_interaction' scripts/main.gd
