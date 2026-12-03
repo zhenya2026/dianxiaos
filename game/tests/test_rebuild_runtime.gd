@@ -215,6 +215,39 @@ func _run_runtime_checks() -> void:
 	game._talk_to_npc(zhao_entry)
 	assert(game.dialogue_text.text.contains("我姓赵"), "Zhao master should have his own dialogue.")
 	assert(game.story_stage == 4, "Meeting Zhao master should complete the opening chapter introduction chain.")
+	var puzzle_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "跟赵师傅学检修":
+			puzzle_button = action
+	assert(puzzle_button != null, "Zhao master should offer a mechanical repair puzzle.")
+	var repair_cash_before: float = game.cash
+	var repair_energy_before: int = game.energy
+	puzzle_button.emit_signal("pressed")
+	_choose_repair_option(game, "拆下旧件")
+	assert(game.dialogue_text.text.contains("顺序不对"), "An unsafe repair order should explain the mistake.")
+	assert(game.repair_puzzle_day != game.day, "A failed attempt should not consume the daily puzzle.")
+	game.dialogue_panel.visible = false
+	game._talk_to_npc(zhao_entry)
+	var retry_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "跟赵师傅学检修":
+			retry_button = action
+	assert(retry_button != null, "A failed repair attempt should allow another try.")
+	retry_button.emit_signal("pressed")
+	_choose_repair_option(game, "先断电")
+	_choose_repair_option(game, "拆下旧件")
+	_choose_repair_option(game, "装上新件")
+	assert(game.repair_puzzle_day == game.day, "Completing the repair sequence should use the daily puzzle.")
+	assert(is_equal_approx(game.cash, repair_cash_before + 1.50), "A correct repair sequence should earn the listed wage.")
+	assert(game.energy == repair_energy_before - 8, "The repair puzzle should consume a little energy.")
+	assert(game.memories.has("跟赵师傅学会了机器检修的基本顺序"), "Completing the repair puzzle should create a memory.")
+	game.dialogue_panel.visible = false
+	game._talk_to_npc(zhao_entry)
+	var replay_puzzle_button: Button
+	for action in game.dialogue_actions.get_children():
+		if action is Button and action.text == "跟赵师傅学检修":
+			replay_puzzle_button = action
+	assert(replay_puzzle_button == null, "The repair puzzle should be limited to once per day.")
 	var factory_button: Button
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("整理工具"):
@@ -245,6 +278,7 @@ func _run_runtime_checks() -> void:
 	game._load_game()
 	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
 	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
+	assert(game.repair_puzzle_day == game.day, "Save/load should preserve the daily repair puzzle limit.")
 	assert(game.story_stage == 4, "Save/load should preserve the completed opening chapter introduction.")
 	assert(game.current_location == "street", "Save/load should restore the saved location.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Save/load should preserve cooking memories.")
@@ -265,6 +299,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.story_stage == 4, "A fresh game instance should resume the completed opening chapter introduction.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
+	assert(resumed_game.repair_puzzle_day == resumed_game.day, "A fresh game instance should restore the daily repair puzzle limit.")
 	assert(resumed_game.met_npcs.has("zhao"), "A fresh game instance should restore the relationship with Zhao master.")
 	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
 	assert(resumed_game.memories.has("在家蒸了一笼窝头（第1天）"), "A fresh game instance should restore cooking memories.")
@@ -293,3 +328,11 @@ func _has_visible_npc(game, npc_name: String) -> bool:
 		if body.name == npc_name:
 			return body.visible
 	return false
+
+func _choose_repair_option(game, option: String) -> void:
+	var option_button: Button
+	for child in game.dialogue_actions.get_children():
+		if child is Button and child.text == option:
+			option_button = child
+	assert(option_button != null, "The repair puzzle should offer the expected next operation.")
+	option_button.emit_signal("pressed")
