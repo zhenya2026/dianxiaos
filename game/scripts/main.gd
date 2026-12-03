@@ -69,6 +69,8 @@ var interaction_hint: Label
 var cjk_ui_font: Font
 var map_panel: Control
 var route_destination := ""
+var school_flag: Polygon2D
+var school_flag_base_points := PackedVector2Array()
 var day := 1
 var calendar_year := 1982
 var calendar_month := 3
@@ -165,6 +167,7 @@ func _build_world() -> void:
 	foreground_layers.z_index = 40
 	add_child(foreground_layers)
 	_build_street_foreground()
+	_build_school_flag()
 	_build_weather_layer()
 	_build_ambient_grass()
 
@@ -271,6 +274,26 @@ func _build_street_foreground() -> void:
 	leaf_particles.color = Color(1.0, 0.92, 0.76, 0.82)
 	leaf_particles.emitting = true
 	foreground_layers.add_child(leaf_particles)
+
+func _build_school_flag() -> void:
+	var flag_layer := Node2D.new()
+	flag_layer.name = "SchoolFlagAnimation"
+	flag_layer.z_index = 18
+	add_child(flag_layer)
+	var pole := Line2D.new()
+	pole.width = 5.0
+	pole.default_color = Color("#6d5940")
+	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, 112)])
+	flag_layer.position = Vector2(700, 170)
+	flag_layer.add_child(pole)
+	school_flag = Polygon2D.new()
+	school_flag.name = "WavingRedFlag"
+	school_flag.color = Color("#bd3026")
+	school_flag_base_points = PackedVector2Array([Vector2(1, 4), Vector2(62, 12), Vector2(50, 29), Vector2(62, 48), Vector2(1, 43)])
+	school_flag.polygon = school_flag_base_points
+	flag_layer.add_child(school_flag)
+	flag_layer.visible = false
+	school_flag.set_meta("flag_layer", flag_layer)
 
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
@@ -1452,27 +1475,28 @@ func _travel_to_location(location_key: String) -> void:
 	if current_location == "street":
 		match location_key:
 			"home":
-				route = [Vector2(130, 500), Vector2(24, 500)]
+				route = [Vector2(130, 500), Vector2(10, 500)]
 			"market":
-				route = [Vector2(1540, 500), Vector2(1648, 500)]
+				route = [Vector2(1540, 500), Vector2(1662, 500)]
 			"school":
-				route = [Vector2(700, 360), Vector2(700, 130), Vector2(700, 24)]
+				route = [Vector2(700, 360), Vector2(700, 130), Vector2(700, 10)]
 			"factory":
-				route = [Vector2(1000, 360), Vector2(1000, 130), Vector2(1000, 24)]
+				route = [Vector2(1000, 360), Vector2(1000, 130), Vector2(1000, 10)]
 	else:
 		match current_location:
 			"home":
-				route = [Vector2(835, 300), Vector2(835, 225)]
+				route = [Vector2(835, 300), Vector2(835, 210)]
 			"school":
-				route = [Vector2(835, 330), Vector2(835, 240)]
+				route = [Vector2(835, 330), Vector2(835, 220)]
 			"market":
-				route = [Vector2(560, 500), Vector2(438, 500)]
+				route = [Vector2(560, 500), Vector2(420, 500)]
 			"factory":
-				route = [Vector2(835, 390), Vector2(835, 300)]
+				route = [Vector2(835, 390), Vector2(835, 280)]
 	if route.is_empty():
 		return
 	player.follow_route(route)
-	_show_dialogue("沿路前往", "你选好了路线。建国正沿着街巷往目的地走，摇杆仍可随时接管方向。")
+	dialogue_panel.visible = false
+	interaction_hint.text = "正在沿路前往%s，可随时用摇杆接管" % str(LOCATION_DATA[location_key].name)
 	_update_hud()
 
 func _update_dialogue_action_icons() -> void:
