@@ -315,16 +315,24 @@ func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 
 func _update_foreground_animation(delta: float) -> void:
 	world_animation_time += delta
-	if foreground_layers == null or not foreground_layers.visible:
-		return
-	for item in foreground_patches:
-		var node: Node2D = item.node
-		var phase := float(item.phase)
-		if str(item.kind) == "sway":
-			node.rotation = sin(world_animation_time * 1.745 + phase) * deg_to_rad(3.4)
-		else:
-			node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
-			node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
+	if foreground_layers != null and foreground_layers.visible:
+		for item in foreground_patches:
+			var node: Node2D = item.node
+			var phase := float(item.phase)
+			if str(item.kind) == "sway":
+				node.rotation = sin(world_animation_time * 1.745 + phase) * deg_to_rad(3.4)
+			else:
+				node.position = item.base_position + Vector2(0, sin(world_animation_time * 1.9 + phase) * 1.5)
+				node.rotation = sin(world_animation_time * 1.9 + phase) * deg_to_rad(0.9)
+	if school_flag != null:
+		var flag_layer := school_flag.get_meta("flag_layer") as Node2D
+		flag_layer.visible = current_location == "school"
+		var points := PackedVector2Array()
+		for index in range(school_flag_base_points.size()):
+			var point: Vector2 = school_flag_base_points[index]
+			var wave := sin(world_animation_time * 4.0 - point.x * 0.075) * point.x * 0.13
+			points.append(point + Vector2(0, wave))
+		school_flag.polygon = points
 	for item in grass_patches:
 		var blade: Node2D = item.node
 		var phase := float(item.phase)
@@ -967,11 +975,16 @@ func _on_joystick_changed(value: Vector2) -> void:
 	player.set_virtual_input(value)
 
 func _interact() -> void:
-	if interaction_cooldown > 0.0 or dialogue_panel.visible:
+	if interaction_cooldown > 0.0 or dialogue_panel.visible or (map_panel != null and is_instance_valid(map_panel)):
 		return
-	if current_location == "street" and player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
-		_buy_from_supply_coop()
-		return
+	if current_location == "street":
+		if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
+			_buy_from_supply_coop()
+			return
+		var building_target := _building_entry_near_player()
+		if not building_target.is_empty():
+			_travel_to_location(building_target)
+			return
 	var nearest := _find_nearest_visible_npc()
 	if not nearest.is_empty():
 		_talk_to_npc(nearest)
@@ -980,6 +993,18 @@ func _interact() -> void:
 		_interact_location()
 		return
 	_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
+
+func _building_entry_near_player() -> String:
+	var p := player.position
+	if p.x < 90.0 and p.y >= 350.0 and p.y <= 650.0:
+		return "home"
+	if p.x > WORLD_SIZE.x - 90.0 and p.y >= 350.0 and p.y <= 650.0:
+		return "market"
+	if p.y < 105.0 and p.x >= 600.0 and p.x <= 800.0:
+		return "school"
+	if p.y < 105.0 and p.x >= 900.0 and p.x <= 1100.0:
+		return "factory"
+	return ""
 
 func _find_nearest_visible_npc() -> Dictionary:
 	var nearest: Dictionary = {}
