@@ -149,6 +149,8 @@ jobs:
           grep -q 'func _cook_wotou' game/scripts/main.gd
           grep -q 'func _cook_recipe' game/scripts/main.gd
           grep -q 'func _eat_food' game/scripts/main.gd
+          grep -q 'func _advance_calendar_date' game/scripts/main.gd
+          grep -q 'func _season_name' game/scripts/main.gd
           grep -q 'func _find_nearest_visible_npc' game/scripts/main.gd
           grep -q 'func _add_static_npc' game/scripts/main.gd
           grep -q 'func _build_street_foreground' game/scripts/main.gd
