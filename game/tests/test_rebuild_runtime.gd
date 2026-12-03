@@ -16,6 +16,9 @@ func _run_runtime_checks() -> void:
 	assert(ScheduleScript.validate_routines(), "Every resident routine should cover the full day without gaps.")
 	assert(game.npc_data[0].activity == "街口下棋", "Wang should follow his morning street routine at 08:30.")
 	assert(ScheduleScript.state_for("小明", 10 * 60).activity == "在学校上课", "Xiaoming should be at school during the morning.")
+	assert(not ScheduleScript.state_for("小明", 10 * 60).present, "Residents away at school should not remain visible in the street scene.")
+	assert(ScheduleScript.state_for("小明", 17 * 60).present, "Xiaoming should return to the street after school.")
+	assert(ScheduleScript.state_for("王大爷", 14 * 60).present, "Wang should be visible at the chess corner in the afternoon.")
 	assert(ScheduleScript.state_for("王大爷", 14 * 60).activity == "街口下棋", "Wang should return to the chess corner in the afternoon.")
 	game.dialogue_panel.visible = false
 	game.interaction_cooldown = 0.0
