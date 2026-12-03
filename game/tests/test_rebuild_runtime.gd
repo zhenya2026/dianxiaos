@@ -164,7 +164,6 @@ func _run_runtime_checks() -> void:
 	assert(int(game.relationships["wang"]["closeness"]) == 4, "Save/load should restore closeness from a gift.")
 	assert(game.story_stage == 3, "Save/load should preserve the current chapter objective.")
 	assert(game.daily_work_day == game.day, "Save/load should preserve the daily work limit.")
-	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
 	assert(game.ring_toss_day == game.day, "Save/load should preserve the daily ring-toss limit.")
 	assert(int(game.shop_stock["白菜"]) == 9, "Save/load should restore shop stock.")
 	assert(game.memories.has("初次认识：王大爷"), "Save/load should restore real memories.")
@@ -217,6 +216,8 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("第%d天的清河清晨" % game.day), "A new morning should be recorded in the memory album.")
 	game._load_game()
 	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
+	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
+	assert(game.current_location == "street", "Save/load should restore the saved location.")
 
 	game.set_process(false)
 	game.queue_free()
