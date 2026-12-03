@@ -454,7 +454,7 @@ func _add_neighbor_gift_action(npc_key: String, npc_name: String) -> void:
 		var gift_button := Button.new()
 		gift_button.text = "送一个" + item_name
 		gift_button.custom_minimum_size = Vector2(140, 38)
-		gift_button.pressed.connect(func() -> void: _give_item_to_neighbor(npc_key, npc_name, item_name))
+		gift_button.pressed.connect(_give_item_to_neighbor.bind(npc_key, npc_name, item_name))
 		dialogue_actions.add_child(gift_button)
 
 func _add_market_work_action() -> void:
