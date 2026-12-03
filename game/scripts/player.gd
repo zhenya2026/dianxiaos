@@ -19,9 +19,9 @@ func _ready() -> void:
 	add_child(shape)
 	var shadow := Polygon2D.new()
 	shadow.name = "FootShadow"
-	shadow.color = Color(0.10, 0.08, 0.06, 0.34)
-	shadow.polygon = _ellipse_points(18.0, 6.5, 20)
-	shadow.position = Vector2(0, -1)
+	shadow.color = Color(0.10, 0.08, 0.06, 0.16)
+	shadow.polygon = _ellipse_points(12.0, 4.0, 24)
+	shadow.position = Vector2(0, 0)
 	add_child(shadow)
 	sprite = AnimatedSprite2D.new()
 	sprite.name = "Character"
