@@ -13,6 +13,15 @@ const FOOD_EFFECTS := {
 	"鸡蛋饼": {"energy":25, "health":3, "memory":"吃了一张热乎鸡蛋饼"},
 	"白菜炖土豆": {"energy":32, "health":5, "memory":"吃了一碗白菜炖土豆"}
 }
+const MARKET_SELL_PRICES := {
+	"白菜":0.12,
+	"玉米面":0.18,
+	"鸡蛋":0.25,
+	"土豆":0.10,
+	"窝头":0.15,
+	"鸡蛋饼":0.35,
+	"白菜炖土豆":0.45
+}
 const COOKING_RECIPES := {
 	"wotou": {"ingredients":{"玉米面":1}, "output":"窝头", "count":2, "energy_cost":5, "memory":"在家蒸了一笼窝头（第%d天）", "result":"玉米面揉好上锅，蒸出两只热乎窝头。屋里渐渐有了粮食的香气。"},
 	"egg_pancake": {"ingredients":{"玉米面":1, "鸡蛋":1}, "output":"鸡蛋饼", "count":1, "energy_cost":6, "memory":"在家做了一张鸡蛋饼（第%d天）", "result":"鸡蛋和玉米面搅匀，摊出一张金黄的鸡蛋饼。"},
@@ -1193,11 +1202,38 @@ func _interact_location() -> void:
 				memories.append(notice_memory)
 		"market":
 			_buy_from_supply_coop()
+			_add_market_sell_actions()
 		"factory":
 			_show_dialogue("红星机械厂门卫", "车间今天需要人手整理工具和零件。做完这班活儿，能领两块钱工钱。")
 			_add_factory_work_action()
 		_:
 			_show_dialogue("街巷", "这里暂时没有可以互动的地点。")
+
+func _add_market_sell_actions() -> void:
+	for item_name in MARKET_SELL_PRICES.keys():
+		if int(bag.get(item_name, 0)) <= 0:
+			continue
+		var price := float(MARKET_SELL_PRICES[item_name])
+		var sell_button := Button.new()
+		sell_button.text = "卖出一份%s（%.2f元）" % [str(item_name), price]
+		sell_button.custom_minimum_size = Vector2(190, 38)
+		sell_button.pressed.connect(_sell_market_item.bind(str(item_name)))
+		dialogue_actions.add_child(sell_button)
+
+func _sell_market_item(item_name: String) -> void:
+	if current_location != "market" or int(bag.get(item_name, 0)) <= 0:
+		return
+	var price := float(MARKET_SELL_PRICES.get(item_name, 0.0))
+	if price <= 0.0:
+		return
+	bag[item_name] = int(bag[item_name]) - 1
+	cash = snappedf(cash + price, 0.01)
+	_advance_time(5)
+	var memory := "在集市卖出了一份%s" % item_name
+	if not memories.has(memory):
+		memories.append(memory)
+	_update_hud()
+	_show_dialogue("刘大爷的摊位", "刘大爷称好东西，递给你零钱：这份%s收下了，往后有好东西还拿来。" % item_name)
 
 func _add_cooking_action(recipe_key: String, button_text: String) -> void:
 	var cook_button := Button.new()
