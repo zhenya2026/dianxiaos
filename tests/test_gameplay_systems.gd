@@ -21,6 +21,7 @@ func _initialize() -> void:
 func _test_relationship_model() -> void:
 	var model = RelationshipModelScript.new()
 	model.apply_interaction("wang", "first_meeting", 1.0)
+	assert(model.get_relationship("wang")["stage"] == "acquaintance", "A first meeting should register as an acquaintance, not a stranger.")
 	var before_gift: Dictionary = model.get_relationship("wang")
 	model.apply_interaction("wang", "gift", 2.0)
 	var after_gift: Dictionary = model.get_relationship("wang")
