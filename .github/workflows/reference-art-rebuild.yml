@@ -51,6 +51,33 @@ jobs:
                   print(name, image.size, image.mode)
           PY
 
+      - name: Generate compact visual audit of migrated scene references
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import base64, io
+          root = Path("game/assets/migration")
+          names = ["reference-scene.jpg", "reference-scene-live.jpg", "scene-home.jpg", "scene-school.jpg", "scene-market.jpg", "scene-factory.jpg"]
+          sheet = Image.new("RGB", (1200, 340), "#30271f")
+          draw = ImageDraw.Draw(sheet)
+          for index, name in enumerate(names):
+              path = root / name
+              if not path.exists():
+                  draw.text(((index % 3) * 400 + 8, (index // 3) * 170 + 8), name + " MISSING", fill="white")
+                  continue
+              with Image.open(path) as source:
+                  preview = source.convert("RGB")
+                  preview.thumbnail((390, 140))
+                  x = (index % 3) * 400 + 5
+                  y = (index // 3) * 170 + 25
+                  sheet.paste(preview, (x, y))
+                  draw.text((x, y - 18), name, fill="white")
+          output = io.BytesIO()
+          sheet.save(output, format="JPEG", quality=72, optimize=True)
+          print("SCENE_PREVIEW_BASE64=" + base64.b64encode(output.getvalue()).decode("ascii"))
+          PY
+
       - name: Check rebuild gameplay integration
         shell: bash
         run: |
