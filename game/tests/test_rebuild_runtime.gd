@@ -11,6 +11,8 @@ func _run_runtime_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	assert(game.npc_data.size() == 7, "The rebuilt world should spawn seven distinct residents, including Zhao master.")
+	assert(game.foreground_layers.get_child_count() == 3 and game.foreground_patches.size() == 3, "The old street should rebuild two animated awning patches and the hanging lantern.")
+	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	game.minutes = 23 * 60
 	game._update_world_lighting()
 	var night_tint: Color = game.world_modulate.color
@@ -177,6 +179,7 @@ func _run_runtime_checks() -> void:
 
 	game._travel_to_location("home")
 	assert(game.current_location == "home", "Travel should switch to the residential courtyard.")
+	assert(not game.foreground_layers.visible, "Street-only foreground overlays should hide in the courtyard.")
 	assert(_has_visible_npc(game, "方婶"), "Fang should be present at home during her morning routine.")
 	assert(game.background_sprite.texture.resource_path.ends_with("scene-home.jpg"), "The courtyard should use its supplied pixel-art background.")
 	game._interact_location()
@@ -263,6 +266,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("初次认识：赵师傅"), "Meeting Zhao master should be recorded in the memory album.")
 	game._travel_to_location("street")
 	assert(game.current_location == "street", "The player should be able to return to the old street.")
+	assert(game.foreground_layers.visible, "Street foreground overlays should return with the old-street scene.")
 	assert(_has_visible_npc(game, "王大爷") and _has_visible_npc(game, "邮递员"), "Street residents should return to their scheduled old-street positions.")
 	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
 	saved_position = game.player.position
