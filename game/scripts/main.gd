@@ -284,7 +284,7 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		var item: Dictionary = npc_data[index]
 		var body: CharacterBody2D = item.node
 		var state: Dictionary = NPC_SCHEDULE.state_for(body.name, minute_of_day)
-		var should_be_visible := bool(state.get("present", true))
+		var should_be_visible := current_location == "street" and bool(state.get("present", true))
 		if force or str(item.get("activity", "")) != str(state.activity) or body.visible != should_be_visible:
 			if body.visible != should_be_visible:
 				body.visible = should_be_visible
@@ -400,6 +400,8 @@ func _build_hud() -> void:
 	memory_button.pressed.connect(_show_memories)
 	var relation_button := _make_button(root, "街坊", Vector2(730, 615), Vector2(120, 82))
 	relation_button.pressed.connect(_show_relationships)
+	var map_button := _make_button(root, "地点", Vector2(595, 520), Vector2(120, 82))
+	map_button.pressed.connect(_show_travel_menu)
 	var rest_button := _make_button(root, "歇一小时", Vector2(595, 615), Vector2(120, 82))
 	rest_button.pressed.connect(_rest_for_hour)
 	var save_button := _make_button(root, "保存", Vector2(865, 615), Vector2(120, 82))
@@ -481,6 +483,9 @@ func _on_joystick_changed(value: Vector2) -> void:
 
 func _interact() -> void:
 	if interaction_cooldown > 0.0 or dialogue_panel.visible:
+		return
+	if current_location != "street":
+		_interact_location()
 		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0 and _is_facing_target(Vector2(660, 390)):
 		_buy_from_supply_coop()
@@ -736,6 +741,9 @@ func _update_interaction_hint() -> void:
 	if dialogue_panel != null and dialogue_panel.visible:
 		interaction_hint.text = ""
 		return
+	if current_location != "street":
+		interaction_hint.text = "已到达%s，点击「对话」进行地点互动，或打开「地点」返回老街" % str(LOCATION_DATA[current_location].name)
+		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0:
 		interaction_hint.text = "转向供销社再购买" if not _is_facing_target(Vector2(660, 390)) else "靠近供销社  ·  点击「对话」购买日用品"
 		return
@@ -884,7 +892,7 @@ func _show_relationships() -> void:
 func _update_hud() -> void:
 	var hour := int(minutes / 60)
 	var minute := minutes % 60
-	status_label.text = "林建国  18岁\n♥ %d/100    ⚡ %d/100\n◉ %.2f元" % [health, energy, cash]
+	status_label.text = "林建国  18岁 · %s\n♥ %d/100    ⚡ %d/100\n◉ %.2f元" % [str(LOCATION_DATA[current_location].name), health, energy, cash]
 	var period := "凌晨" if hour < 6 else ("上午" if hour < 12 else ("下午" if hour < 18 else "晚上"))
 	var display_hour := hour % 12
 	if display_hour == 0:
@@ -933,6 +941,8 @@ func _save_game() -> void:
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
 	cfg.set_value("story", "story_stage", story_stage)
 	cfg.set_value("world", "daily_work_day", daily_work_day)
+	cfg.set_value("world", "factory_work_day", factory_work_day)
+	cfg.set_value("world", "current_location", current_location)
 	cfg.set_value("world", "ring_toss_day", ring_toss_day)
 	cfg.set_value("story", "met_npcs", met_npcs)
 	cfg.set_value("story", "relationships", relationships)
@@ -957,6 +967,7 @@ func _load_game() -> void:
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
 	story_stage = int(cfg.get_value("story", "story_stage", 0))
 	daily_work_day = int(cfg.get_value("world", "daily_work_day", 0))
+	factory_work_day = int(cfg.get_value("world", "factory_work_day", 0))
 	ring_toss_day = int(cfg.get_value("world", "ring_toss_day", 0))
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
