@@ -761,7 +761,7 @@ func _update_npc_walk(_delta: float) -> void:
 		var sprite_node: Node2D = body.get_node("Sprite")
 		var base_position: Vector2 = item.sprite_base_position
 		var base_scale: Vector2 = item.sprite_base_scale
-		var school_child_scale := 1.22 if current_location == "school" and body.name in ["小明", "小女孩"] else 1.0
+		var school_child_scale := 1.10 if current_location == "school" and body.name in ["小明", "小女孩"] else 1.0
 		base_position = Vector2(base_position.x, base_position.y * school_child_scale)
 		base_scale *= school_child_scale
 		var action_prop: Node2D = item.get("action_prop")
@@ -1434,7 +1434,14 @@ func _update_interaction_hint() -> void:
 			interaction_hint.text = "已到达%s，点击「对话」进行地点互动，或打开「地点」返回老街" % str(LOCATION_DATA[current_location].name)
 		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0:
-		interaction_hint.text = "转向供销社再购买" if not _is_facing_target(Vector2(660, 390)) else "靠近供销社  ·  点击「对话」购买日用品"
+		interaction_hint.text = "转向供销社再购买" if not _is_facing_target(Vector2(660, 390)) else "靠近供销社  ·  点击互动图标购买日用品"
+		return
+	if player.position.distance_to(Vector2(1180, 390)) < 125.0:
+		interaction_hint.text = "靠近百货商店  ·  点击互动图标进入"
+		return
+	var building_target := _building_entry_near_player()
+	if not building_target.is_empty():
+		interaction_hint.text = "靠近%s入口  ·  点击互动图标进入" % str(LOCATION_DATA[building_target].name)
 		return
 	var nearest_name := ""
 	var nearest_distance := 105.0
@@ -1670,7 +1677,7 @@ func _travel_to_location(location_key: String) -> void:
 		return
 	player.follow_route(route)
 	dialogue_panel.visible = false
-	interaction_hint.text = "正在沿路前往%s，可随时用摇杆接管" % str(LOCATION_DATA[location_key].name)
+	interaction_hint.text = "沿街巷步行前往%s · 摇杆可随时接管" % str(LOCATION_DATA[location_key].name)
 	_update_hud()
 
 func _update_dialogue_action_icons() -> void:
