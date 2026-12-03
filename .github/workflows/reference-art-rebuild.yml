@@ -63,7 +63,7 @@ jobs:
           grep -q 'func _npc_dialogue' game/scripts/main.gd
           grep -q 'func _purchase_shop_item' game/scripts/main.gd
           grep -q 'func _eat_wotou' game/scripts/main.gd
-          grep -q 'func _give_wotou_to_neighbor' game/scripts/main.gd
+          grep -q 'func _give_item_to_neighbor' game/scripts/main.gd
           grep -q 'last_gift_day' game/scripts/main.gd
           grep -q '1982年·清河' game/scripts/main.gd
           grep -q 'cfg.set_value("shop", "stock", shop_stock)' game/scripts/main.gd
