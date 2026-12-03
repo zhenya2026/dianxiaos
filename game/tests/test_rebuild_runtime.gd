@@ -10,6 +10,24 @@ func _run_runtime_checks() -> void:
 	var game = MainScript.new()
 	root.add_child(game)
 	await process_frame
+	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "A new game should begin on March 1, 1982.")
+	assert(game._season_name() == "春季", "March should be spring in the Qinghe calendar.")
+	game.calendar_day = 31
+	game._advance_calendar_date()
+	assert(game.calendar_month == 4 and game.calendar_day == 1, "The calendar should roll from March 31 to April 1.")
+	game.calendar_year = 1982
+	game.calendar_month = 12
+	game.calendar_day = 31
+	game._advance_calendar_date()
+	assert(game.calendar_year == 1983 and game.calendar_month == 1 and game.calendar_day == 1, "The calendar should roll into the next year.")
+	game.calendar_year = 1984
+	game.calendar_month = 2
+	game.calendar_day = 28
+	game._advance_calendar_date()
+	assert(game.calendar_day == 29, "Leap years should include February 29.")
+	game.calendar_year = 1982
+	game.calendar_month = 3
+	game.calendar_day = 1
 	assert(game.npc_data.size() == 7, "The rebuilt world should spawn seven distinct residents, including Zhao master.")
 	for npc in game.npc_data:
 		assert(npc.has("sprite_base_position") and npc.has("sprite_base_scale"), "Every resident should retain a stable sprite transform for idle breathing.")
@@ -319,6 +337,7 @@ func _run_runtime_checks() -> void:
 	assert(game.memories.has("第%d天的清河清晨" % game.day), "A new morning should be recorded in the memory album.")
 	game._load_game()
 	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
+	assert(game.calendar_year == 1982 and game.calendar_month == 3 and game.calendar_day == 1, "Save/load should restore the 1982 calendar date.")
 	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
 	assert(game.repair_puzzle_day == game.day, "Save/load should preserve the daily repair puzzle limit.")
 	assert(game.story_stage == 5, "Save/load should preserve the completed opening chapter introduction.")
@@ -347,6 +366,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.repair_puzzle_day == resumed_game.day, "A fresh game instance should restore the daily repair puzzle limit.")
 	assert(resumed_game.met_npcs.has("zhao"), "A fresh game instance should restore the relationship with Zhao master.")
 	assert(resumed_game.current_location == "street", "A fresh game instance should restore the saved location.")
+	assert(resumed_game.calendar_year == 1982 and resumed_game.calendar_month == 3 and resumed_game.calendar_day == 1, "A fresh game instance should restore the calendar date.")
 	assert(resumed_game.memories.has("在家蒸了一笼窝头（第1天）"), "A fresh game instance should restore cooking memories.")
 	assert(resumed_game.memories.has("吃了一张热乎鸡蛋饼"), "A fresh game instance should restore cooked-food memories.")
 	assert(resumed_game.ring_toss_day == resumed_game.day, "A fresh game instance should restore the daily ring-toss limit.")
