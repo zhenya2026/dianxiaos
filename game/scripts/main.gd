@@ -768,6 +768,7 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 			item["path_index"] = 1 if route.size() > 1 else 0
 		item["target"] = state.target
 		item["activity"] = state.activity
+		item["pose"] = str(state.get("pose", "idle"))
 		item["location"] = state_location
 		var activity_label: Label = item.activity_label
 		activity_label.text = str(state.activity)
@@ -809,13 +810,33 @@ func _update_npc_walk(_delta: float) -> void:
 		base_scale *= school_child_scale
 		var action_prop: Node2D = item.get("action_prop")
 		var activity := str(item.get("activity", ""))
+		var pose := str(item.get("pose", "idle"))
 		if action_prop != null:
-			action_prop.visible = direction.length() < 8.0 and (activity.contains("看报") or (body.name == "刘大爷" and activity.contains("摆摊")))
+			var stationary := direction.length() < 8.0
+			match action_prop.name:
+				"Newspaper":
+					action_prop.visible = stationary and (activity.contains("看报") or pose == "reading")
+				"VendorCall":
+					action_prop.visible = stationary and (activity.contains("摆摊") or pose == "selling")
+				"ToolPose":
+					action_prop.visible = stationary and pose in ["working", "repairing", "teaching"]
+				"HouseworkPose":
+					action_prop.visible = stationary and pose in ["housework", "cooking"]
+				"SchoolBook":
+					action_prop.visible = stationary and pose in ["studying", "reading"]
 			if action_prop.name == "Newspaper" and action_prop.visible:
 				action_prop.rotation = sin(world_animation_time * 3.8) * 0.10
 			elif action_prop.name == "VendorCall" and action_prop.visible:
 				action_prop.scale = Vector2.ONE * (1.0 + 0.05 * absf(sin(world_animation_time * 5.0)))
 		if direction.length() < 8.0:
+			var posture_rotation := 0.0
+			if pose in ["working", "repairing", "teaching"]:
+				posture_rotation = sin(world_animation_time * 2.8 + float(item.phase)) * 0.045 - 0.035
+			elif pose == "cooking" or pose == "housework":
+				posture_rotation = sin(world_animation_time * 3.6 + float(item.phase)) * 0.035
+			elif pose == "eating":
+				posture_rotation = sin(world_animation_time * 2.0 + float(item.phase)) * 0.02
+			sprite_node.rotation = posture_rotation
 			var breathe := (sin(world_animation_time * TAU / 3.1 + float(item.phase)) + 1.0) * 0.5
 			var breath_strength := 0.010 if body.name == "赵师傅" else 0.014
 			sprite_node.position = base_position + Vector2(0, 1.2 * breathe)
@@ -830,6 +851,7 @@ func _update_npc_walk(_delta: float) -> void:
 			continue
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
+		sprite_node.rotation = 0.0
 		direction = direction.normalized()
 		body.velocity = direction * 48.0
 		var position_before := body.position
@@ -903,6 +925,48 @@ func _make_npc_action_prop(npc_name: String) -> Node2D:
 		callout.add_child(words)
 		callout.visible = false
 		return callout
+	if npc_name == "赵师傅":
+		var tool := Node2D.new()
+		tool.name = "ToolPose"
+		tool.position = Vector2(18, -48)
+		var handle := Polygon2D.new()
+		handle.color = Color("#8c6746")
+		handle.polygon = PackedVector2Array([Vector2(-2, 8), Vector2(2, 8), Vector2(8, -18), Vector2(4, -20)])
+		tool.add_child(handle)
+		var head := Polygon2D.new()
+		head.color = Color("#8d9897")
+		head.polygon = PackedVector2Array([Vector2(0, -21), Vector2(14, -21), Vector2(14, -16), Vector2(0, -16)])
+		tool.add_child(head)
+		tool.visible = false
+		return tool
+	if npc_name == "方婶":
+		var broom := Node2D.new()
+		broom.name = "HouseworkPose"
+		broom.position = Vector2(18, -44)
+		var shaft := Polygon2D.new()
+		shaft.color = Color("#79583d")
+		shaft.polygon = PackedVector2Array([Vector2(-2, 10), Vector2(2, 10), Vector2(9, -24), Vector2(5, -24)])
+		broom.add_child(shaft)
+		var bristles := Polygon2D.new()
+		bristles.color = Color("#c2a36c")
+		bristles.polygon = PackedVector2Array([Vector2(4, -27), Vector2(16, -25), Vector2(12, -17), Vector2(2, -18)])
+		broom.add_child(bristles)
+		broom.visible = false
+		return broom
+	if npc_name == "小明":
+		var book := Node2D.new()
+		book.name = "SchoolBook"
+		book.position = Vector2(15, -42)
+		var cover := Polygon2D.new()
+		cover.color = Color("#8d4b3e")
+		cover.polygon = PackedVector2Array([Vector2(-9, -8), Vector2(5, -8), Vector2(5, 9), Vector2(-9, 9)])
+		book.add_child(cover)
+		var pages := Polygon2D.new()
+		pages.color = Color("#e6d9bd")
+		pages.polygon = PackedVector2Array([Vector2(-6, -6), Vector2(3, -6), Vector2(3, 7), Vector2(-6, 7)])
+		book.add_child(pages)
+		book.visible = false
+		return book
 	return null
 
 func _update_map_transitions(delta: float) -> void:
