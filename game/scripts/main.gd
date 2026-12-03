@@ -320,7 +320,7 @@ func _build_market_lanterns() -> void:
 	market_lantern_layer.visible = false
 	add_child(market_lantern_layer)
 	var lantern_texture: Texture2D = load("res://assets/migration/prop-lantern.png")
-	var positions := [Vector2(296, 280), Vector2(709, 280), Vector2(1176, 310), Vector2(1256, 310)]
+	var positions := [Vector2(155, 254), Vector2(555, 254), Vector2(962, 254), Vector2(1448, 254), Vector2(1515, 254), Vector2(1608, 254)]
 	for index in range(positions.size()):
 		var pivot := Node2D.new()
 		pivot.name = "MarketLantern_%d" % index
@@ -328,63 +328,54 @@ func _build_market_lanterns() -> void:
 		var sprite := Sprite2D.new()
 		sprite.texture = lantern_texture
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.scale = Vector2.ONE * (82.0 / lantern_texture.get_height())
-		sprite.position = Vector2(0, 41)
+		sprite.scale = Vector2.ONE * (68.0 / lantern_texture.get_height())
+		sprite.position = Vector2(0, 34)
 		pivot.add_child(sprite)
 		market_lantern_layer.add_child(pivot)
-		market_lanterns.append({"node":pivot, "phase":float(index) * 0.85})
+		market_lanterns.append({"node":pivot, "phase":float(index) * 0.65})
 
 func _build_bicycle_rigs() -> void:
-	var bicycle_positions := [Vector2(1230, 210), Vector2(1600, 455)]
-	for index in range(bicycle_positions.size()):
-		var rig := Node2D.new()
-		rig.name = "CyclingResident_%d" % index
-		rig.position = bicycle_positions[index]
-		rig.z_index = 4
-		var wheels: Array[Node2D] = []
-		for wheel_x in [-30.0, 30.0]:
-			var wheel := Node2D.new()
-			wheel.position = Vector2(wheel_x, 0)
-			var rim := Line2D.new()
-			rim.width = 2.0
-			rim.default_color = Color("#3b3028")
-			var circle := PackedVector2Array()
-			for point_index in range(25):
-				var angle := TAU * float(point_index) / 24.0
-				circle.append(Vector2(cos(angle), sin(angle)) * 22.0)
-			rim.points = circle
-			wheel.add_child(rim)
-			var spokes := Line2D.new()
-			spokes.width = 1.5
-			spokes.default_color = Color("#5a4635")
-			spokes.points = PackedVector2Array([Vector2.ZERO, Vector2(22, 0), Vector2.ZERO, Vector2(-22, 0), Vector2.ZERO, Vector2(0, 22), Vector2.ZERO, Vector2(0, -22)])
-			wheel.add_child(spokes)
-			rig.add_child(wheel)
-			wheels.append(wheel)
-		var frame := Line2D.new()
-		frame.width = 3.0
-		frame.default_color = Color("#59402e")
-		frame.points = PackedVector2Array([Vector2(-30, 0), Vector2(-8, 0), Vector2(30, 0), Vector2(-30, 0), Vector2(-10, -22), Vector2(30, 0), Vector2(-10, -22), Vector2(8, -22), Vector2(30, 0)])
-		rig.add_child(frame)
-		var handlebar := Line2D.new()
-		handlebar.width = 3.0
-		handlebar.default_color = Color("#59402e")
-		handlebar.points = PackedVector2Array([Vector2(30, 0), Vector2(26, -24), Vector2(39, -24)])
-		rig.add_child(handlebar)
-		var seat := Line2D.new()
-		seat.width = 3.0
-		seat.default_color = Color("#30251f")
-		seat.points = PackedVector2Array([Vector2(-15, -25), Vector2(-4, -25)])
-		rig.add_child(seat)
-		var rider := AnimatedSprite2D.new()
-		rider.name = "CyclingRider"
-		rider.sprite_frames = _make_npc_frames(load("res://assets/migration/walk-man.png"), Vector2i(369, 402))
-		rider.scale = Vector2.ONE * 0.16
-		rider.position = Vector2(0, -30)
-		rider.play("walk_right")
-		rig.add_child(rider)
-		actors.add_child(rig)
-		cycling_rigs.append({"node":rig, "wheels":wheels, "rider":rider, "phase":float(index) * 1.7, "base_position":rig.position})
+	var rig := Node2D.new()
+	rig.name = "CyclingResident_Market"
+	rig.position = Vector2(1485, 220)
+	rig.z_index = 4
+	var wheels: Array[Node2D] = []
+	for wheel_x in [-45.0, 45.0]:
+		var wheel := Node2D.new()
+		wheel.position = Vector2(wheel_x, 0)
+		var rim := Line2D.new()
+		rim.width = 2.0
+		rim.default_color = Color("#3b3028")
+		var circle := PackedVector2Array()
+		for point_index in range(25):
+			var angle := TAU * float(point_index) / 24.0
+			circle.append(Vector2(cos(angle), sin(angle)) * 24.0)
+		rim.points = circle
+		wheel.add_child(rim)
+		var spokes := Line2D.new()
+		spokes.width = 1.5
+		spokes.default_color = Color("#5a4635")
+		spokes.points = PackedVector2Array([Vector2.ZERO, Vector2(24, 0), Vector2.ZERO, Vector2(-24, 0), Vector2.ZERO, Vector2(0, 24), Vector2.ZERO, Vector2(0, -24)])
+		wheel.add_child(spokes)
+		rig.add_child(wheel)
+		wheels.append(wheel)
+	var frame := Line2D.new()
+	frame.width = 3.0
+	frame.default_color = Color("#59402e")
+	frame.points = PackedVector2Array([Vector2(-45, 0), Vector2(-10, 0), Vector2(45, 0), Vector2(-45, 0), Vector2(-14, -26), Vector2(45, 0), Vector2(-14, -26), Vector2(12, -26), Vector2(45, 0)])
+	rig.add_child(frame)
+	var handlebar := Line2D.new()
+	handlebar.width = 3.0
+	handlebar.default_color = Color("#59402e")
+	handlebar.points = PackedVector2Array([Vector2(45, 0), Vector2(40, -28), Vector2(54, -28)])
+	rig.add_child(handlebar)
+	var seat := Line2D.new()
+	seat.width = 3.0
+	seat.default_color = Color("#30251f")
+	seat.points = PackedVector2Array([Vector2(-20, -30), Vector2(-7, -30)])
+	rig.add_child(seat)
+	actors.add_child(rig)
+	cycling_rigs.append({"node":rig, "wheels":wheels, "phase":0.0, "base_position":rig.position})
 
 func _build_school_flag() -> void:
 	var flag_layer := Node2D.new()
@@ -476,12 +467,8 @@ func _update_foreground_animation(delta: float) -> void:
 		rig.visible = current_location == "market"
 		if not rig.visible:
 			continue
-		var phase := float(item.phase)
-		rig.position = item.base_position + Vector2(sin(world_animation_time * 0.7 + phase) * 3.0, sin(world_animation_time * 5.0 + phase) * 1.2)
 		for wheel in item.wheels:
 			wheel.rotation += delta * 3.6
-		var rider: AnimatedSprite2D = item.rider
-		rider.position.y = -30.0 + sin(world_animation_time * 7.2 + phase) * 1.2
 	for item in market_lanterns:
 		var lantern: Node2D = item.node
 		lantern.rotation = sin(world_animation_time * 1.8 + float(item.phase)) * deg_to_rad(3.4)
