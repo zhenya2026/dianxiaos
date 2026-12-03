@@ -214,6 +214,7 @@ func _run_runtime_checks() -> void:
 	assert(zhao_entry.size() > 0 and _has_visible_npc(game, "赵师傅"), "Zhao master should appear in the factory during his shift.")
 	game._talk_to_npc(zhao_entry)
 	assert(game.dialogue_text.text.contains("我姓赵"), "Zhao master should have his own dialogue.")
+	assert(game.story_stage == 4, "Meeting Zhao master should complete the opening chapter introduction chain.")
 	var factory_button: Button
 	for action in game.dialogue_actions.get_children():
 		if action is Button and action.text.begins_with("整理工具"):
@@ -244,6 +245,7 @@ func _run_runtime_checks() -> void:
 	game._load_game()
 	assert(game.day == day_before_rollover, "Loading should restore the saved day after a simulated rollover.")
 	assert(game.factory_work_day == game.day, "Save/load should preserve the daily factory work limit.")
+	assert(game.story_stage == 4, "Save/load should preserve the completed opening chapter introduction.")
 	assert(game.current_location == "street", "Save/load should restore the saved location.")
 	assert(game.memories.has("在家蒸了一笼窝头（第1天）"), "Save/load should preserve cooking memories.")
 
@@ -260,7 +262,7 @@ func _run_runtime_checks() -> void:
 	assert(resumed_game.met_npcs.has("wang"), "A fresh game instance should restore known neighbors.")
 	assert(int(resumed_game.shop_stock["白菜"]) == 9, "A fresh game instance should restore shop stock.")
 	assert(int(resumed_game.relationships["wang"]["closeness"]) == 4, "A fresh game instance should restore relationship dimensions.")
-	assert(resumed_game.story_stage == 3, "A fresh game instance should resume the current chapter stage.")
+	assert(resumed_game.story_stage == 4, "A fresh game instance should resume the completed opening chapter introduction.")
 	assert(resumed_game.daily_work_day == resumed_game.day, "A fresh game instance should restore the daily work limit.")
 	assert(resumed_game.factory_work_day == resumed_game.day, "A fresh game instance should restore the daily factory work limit.")
 	assert(resumed_game.met_npcs.has("zhao"), "A fresh game instance should restore the relationship with Zhao master.")
