@@ -29,7 +29,7 @@ var interaction_cooldown := 0.0
 var current_dialogue := ""
 var first_shop_purchase_done := false
 var relationships: Dictionary = {}
-var met_npcs: Array[String] = []
+var met_npcs: Array = []
 
 func _ready() -> void:
 	_build_world()
@@ -102,6 +102,8 @@ func _build_world() -> void:
 	_add_npc("方婶", "方婶", Vector2(430, 500), Vector2(485, 500), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
 	_add_npc("小明", "小明", Vector2(1020, 470), Vector2(1080, 470), "res://assets/migration/walk-xiaoming.png", Vector2i(282, 339), 55, 106)
 	_add_npc("刘大爷", "集市摊主", Vector2(1450, 455), Vector2(1500, 455), "res://assets/migration/walk-man.png", Vector2i(369, 402), 64, 112)
+	_add_npc("小女孩", "街坊孩子", Vector2(850, 480), Vector2(900, 480), "res://assets/migration/walk-girl.png", Vector2i(323, 384), 50, 104)
+	_add_npc("邮递员", "邮递员", Vector2(1220, 460), Vector2(1270, 460), "res://assets/migration/walk-boy.png", Vector2i(207, 270), 69, 92)
 
 func _add_collision(position: Vector2, dimensions: Vector2) -> void:
 	var body := StaticBody2D.new()
@@ -359,6 +361,7 @@ func _interact() -> void:
 		met_npcs.append(npc_key)
 		relation["familiarity"] = mini(100, int(relation.familiarity) + 8)
 		relation["trust"] = mini(100, int(relation.trust) + 2)
+		relation["last_talk_day"] = day
 		var event_name := "初次认识：" + body.name
 		if not memories.has(event_name):
 			memories.append(event_name)
@@ -376,6 +379,8 @@ func _npc_key(npc_name: String) -> String:
 		"方婶": return "fang"
 		"小明": return "xiaoming"
 		"刘大爷": return "laoliu"
+		"小女孩": return "girl"
+		"邮递员": return "postman"
 	return "unknown"
 
 func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
@@ -385,11 +390,15 @@ func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
 			"方婶": return "刚搬来吧？我是方婶。街坊邻里住得近，有什么缺的少的，别客气。"
 			"小明": return "你好！我叫小明。等我放学了，带你去街口看看，那边可热闹了！"
 			"刘大爷": return "同志，来赶集啊？我这摊子天天在这儿，有需要就过来瞧瞧。"
+		"小女孩": return "叔叔好！我刚从学校回来，正等妈妈买完东西。"
+		"邮递员": return "今天的信件都送到了。街坊之间有话，写封信也挺好。"
 	match npc_name:
 		"王大爷": return "今天这盘棋还没下完呢。棋啊，急不得，落子前得多想一步。"
 		"方婶": return "家里锅里还热着饭。街坊之间互相照应，日子才过得有滋味。"
 		"小明": return "我今天在学校学了新东西，等有空讲给你听！"
 		"刘大爷": return "今天集上人多，白菜和土豆都新鲜。买东西先看看成色，不用着急。"
+		"小女孩": return "我今天在学校学了新歌，回家要唱给妈妈听。"
+		"邮递员": return "路上风大，信都给收好了。你也慢点走。"
 	return "今儿天气不错，慢慢逛。"
 
 func _update_interaction_hint() -> void:
@@ -446,7 +455,7 @@ func _show_memories() -> void:
 func _show_relationships() -> void:
 	var names := {"wang":"王大爷", "fang":"方婶", "xiaoming":"小明", "laoliu":"刘大爷"}
 	var lines: PackedStringArray = []
-	for key in ["wang", "fang", "xiaoming", "laoliu"]:
+	for key in ["wang", "fang", "xiaoming", "laoliu", "girl", "postman"]:
 		if not met_npcs.has(key):
 			lines.append(str(names[key]) + "：还未相识")
 			continue
@@ -489,5 +498,8 @@ func _load_game() -> void:
 	bag = cfg.get_value("player", "bag", bag)
 	memories = cfg.get_value("story", "memories", memories)
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
-	met_npcs = cfg.get_value("story", "met_npcs", met_npcs)
+	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
+	met_npcs.clear()
+	for saved_npc in saved_met:
+		met_npcs.append(str(saved_npc))
 	relationships = cfg.get_value("story", "relationships", relationships)
