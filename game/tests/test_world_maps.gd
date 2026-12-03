@@ -40,9 +40,14 @@ func _run_checks() -> void:
 					assert(not rect.has_point(Vector2(float(tile.x), float(tile.y))), "Doorway must not be blocked: " + map_id + "/" + str(item.get("id", "")))
 	renderer.load_map("riverside")
 	assert(renderer.navigation_grid != null, "AStar navigation grid missing.")
-	var river_crossing := renderer.path_between(Vector2(1488, 1296), Vector2(2704, 1296))
+	var river_crossing := renderer.path_between(Vector2(1488, 656), Vector2(1488, 1360))
 	assert(not river_crossing.is_empty(), "Riverside path should cross the river using the bridge.")
 	assert(river_crossing.size() > 4, "River crossing path should route around the water, not walk straight through it.")
+	var bridge_waypoints := 0
+	for waypoint in river_crossing:
+		if waypoint.x >= 1920.0 and waypoint.x < 2176.0 and waypoint.y >= 672.0 and waypoint.y <= 1248.0:
+			bridge_waypoints += 1
+	assert(bridge_waypoints > 0, "River crossing path must use the authored stone bridge.")
 	assert(renderer.current_map_id == "riverside", "Riverside map did not remain active after path test.")
 	renderer.queue_free()
 	print("Qinghe large-map data and renderer tests passed.")
