@@ -69,13 +69,13 @@
     {
       "from_minute": 900,
       "to_minute": 1020,
-      "map_id": "street",
+      "map_id": "riverside",
       "target_world_px": [
-        1412.5,
-        1162.5
+        1408,
+        1312
       ],
       "activity_key": "npc.activity.reading",
-      "pose": "reading",
+      "pose": "walking",
       "facing": "down"
     },
     {
