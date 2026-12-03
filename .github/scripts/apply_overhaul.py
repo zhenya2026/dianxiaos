@@ -1428,6 +1428,7 @@ if _func_matches:
 # Keep the mobile action dock compact and on the lower-right, clear of the movement joystick.
 src = src.replace('actions.anchor_left = 0.5\n\tactions.anchor_right = 0.5', 'actions.anchor_left = 1.0\n\tactions.anchor_right = 1.0')
 src = src.replace('actions.offset_left = -250\n\tactions.offset_right = 250\n\tactions.offset_top = -76\n\tactions.offset_bottom = -8', 'actions.offset_left = -540\n\tactions.offset_right = -10\n\tactions.offset_top = -58\n\tactions.offset_bottom = -8')
+src = src.replace('actions.offset_left = -132\n\tactions.offset_right = -10\n\tactions.offset_top = -350\n\tactions.offset_bottom = -10', 'actions.offset_left = -540\n\tactions.offset_right = -10\n\tactions.offset_top = -58\n\tactions.offset_bottom = -8')
 src = src.replace('button.custom_minimum_size = Vector2(58, 58)', 'button.custom_minimum_size = Vector2(48, 48)')
 src = src.replace('Vector2(116,36))', 'Vector2(88,48))')
 src = src.replace('dialogue_panel.offset_top = -115\n\tdialogue_panel.offset_bottom = -12', 'dialogue_panel.offset_top = -170\n\tdialogue_panel.offset_bottom = -70')
