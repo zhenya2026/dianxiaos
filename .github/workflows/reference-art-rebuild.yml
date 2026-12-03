@@ -221,6 +221,19 @@ jobs:
             await create_timer(2.0).timeout
             image = root.get_texture().get_image()
             image.save_png("res://screenshots/02-world.png")
+            instance._show_travel_menu()
+            await process_frame
+            await create_timer(0.4).timeout
+            image = root.get_texture().get_image()
+            image.save_png("res://screenshots/03-route-map.png")
+            if instance.map_panel != null:
+              instance.map_panel.queue_free()
+              instance.map_panel = null
+            instance._apply_location("school", true)
+            await process_frame
+            await create_timer(0.6).timeout
+            image = root.get_texture().get_image()
+            image.save_png("res://screenshots/04-school-flag.png")
             quit()
           GDSCRIPT
           xvfb-run -a godot --path game --script res://tests/capture_screenshot.gd
