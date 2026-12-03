@@ -142,6 +142,9 @@ jobs:
           grep -q 'CATALOG_PATH' game/scripts/game_catalog.gd
           test -s game/data/economy/catalog.json
           test -s game/assets/world/qinghe_tileset.svg
+          test -s game/assets/characters/player.svg
+          test "$(find game/assets/characters -maxdepth 1 -name '*.svg' | wc -l)" -eq 7
+          grep -q 'assets/characters/player.svg' game/scripts/player.gd
           test -s game/data/maps/index.json
           test "$(find game/data/maps -maxdepth 1 -name '*.json' | wc -l)" -eq 11
           grep -q 'WORLD_MAP_RENDERER' game/scripts/main.gd
