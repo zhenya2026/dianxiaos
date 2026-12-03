@@ -11,6 +11,8 @@ var auto_route: Array[Vector2] = []
 var stride_distance: float = 0.0
 
 func _ready() -> void:
+	# This is a top-down world: every contact is a blocking side, never a floor.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = 1
 	collision_mask = 3
 	var shape := CollisionShape2D.new()
