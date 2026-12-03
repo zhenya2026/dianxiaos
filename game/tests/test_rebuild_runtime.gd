@@ -17,6 +17,14 @@ func _run_runtime_checks() -> void:
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME, 4) == 1, "One stride interval should advance one animation frame.")
 	assert(StrideSyncScript.frame_index(StrideSyncScript.STRIDE_PX_PER_FRAME * 4.0, 4) == 0, "Stride animation should wrap after a complete four-frame cycle.")
 	assert(StrideSyncScript.frame_index(100.0, 0) == 0, "Stride animation should handle empty frame sets safely.")
+	game.player.set_virtual_input(Vector2.RIGHT)
+	for _frame in range(6):
+		await physics_frame
+	assert(game.player.stride_distance > 0.0, "Player stride phase should accumulate only after real movement.")
+	assert(not game.player.sprite.is_playing(), "Distance-driven player walk animation should be paused between explicit frame advances.")
+	game.player.set_virtual_input(Vector2.ZERO)
+	await physics_frame
+	assert(is_zero_approx(game.player.stride_distance), "Player stride phase should reset when movement stops.")
 	game._update_npc_walk(0.016)
 	var visible_activity_labels := 0
 	for npc in game.npc_data:
