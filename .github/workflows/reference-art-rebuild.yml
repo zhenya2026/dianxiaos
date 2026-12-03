@@ -51,6 +51,28 @@ jobs:
                   print(name, image.size, image.mode)
           PY
 
+      - name: Inspect original migration scene composition
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("/tmp/migration/migration_source")
+          for filename, patterns in {
+              "App.tsx": [r"<img", r"backgroundImage", r"anim-", r"position:", r"src="],
+              "theme.css": [r"@keyframes", r"anim-", r"background-image", r"position:", r"transform:"],
+              "MIGRATION_README.json": [r".*"]
+          }.items():
+              path = root / filename
+              if not path.exists():
+                  print("MIGRATION_SOURCE_MISSING", filename)
+                  continue
+              print("MIGRATION_SOURCE_FILE", filename)
+              lines = path.read_text(encoding="utf-8").splitlines()
+              for number, line in enumerate(lines, 1):
+                  if any(re.search(pattern, line) for pattern in patterns):
+                      print(f"{number}: {line.strip()[:260]}")
+          PY
+
       - name: Generate compact visual audit of migrated scene references
         run: |
           python3 - <<'PY'
