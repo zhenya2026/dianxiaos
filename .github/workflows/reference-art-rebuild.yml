@@ -89,13 +89,13 @@ jobs:
       - name: Export Android arm64 APK
         run: |
           set -euo pipefail
-          mkdir -p game/build/android
+          mkdir -p build/android
           godot --headless --path game --export-debug "Android" build/android/Hutong1982-Rebuild.apk
-          test -s game/build/android/Hutong1982-Rebuild.apk
-          ls -lh game/build/android/Hutong1982-Rebuild.apk
+          test -s build/android/Hutong1982-Rebuild.apk
+          ls -lh build/android/Hutong1982-Rebuild.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: Hutong1982-Reference-Art-Rebuild-APK
-          path: game/build/android/Hutong1982-Rebuild.apk
+          path: build/android/Hutong1982-Rebuild.apk
           if-no-files-found: error
