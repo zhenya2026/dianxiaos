@@ -10,7 +10,7 @@
 ## 现状审计（当前分支源码）
 - Godot 4.7.2、GDScript、GL Compatibility；主场景由 game/scenes/main.tscn 载入。
 - game/scripts/main.gd 仍承担场景构建、区域切换、NPC生成/移动、UI、任务、经济、小游戏、天气、时间与存档等大量职责，是最大的维护风险。
-- 玩家控制已拆到 game/scripts/player.gd；NPC日程已拆到 game/scripts/npc_schedule.gd；步速同步已有独立纯逻辑模块。
+- 玩家控制已拆到 game/scripts/player.gd；NPC日程已拆到 game/scripts/npc_schedule.gd；步速同步、日历规则和世界时钟分钟归一化已有独立纯逻辑模块。
 - 五个地点目前主要通过切换整张背景图实现；可走区域和碰撞由代码中的矩形块构建。背景中大部分建筑/道具仍是烘焙图层，不能直接互动或独立动画。
 - NPC已有日程和角色图，但日程目标、移动、区域可见性与碰撞仍需统一验证。
 - 存档使用 ConfigFile 写入单一文件，当前实现未体现 schema_version、原子替换和迁移流程。
@@ -74,13 +74,16 @@
 - [x] 增加运行时回归断言，防止角色运动模式和碰撞位配置回退。
 - [ ] 让CI在本分支真实运行并确认测试结果。
 - [ ] 细化关键建筑/道具碰撞体，并增加不能穿越/能通过入口的行为测试。
-- [ ] 从main.gd抽离世界时间与NPC控制器，保持当前玩法不变。
+- [x] 抽离世界时钟分钟归一化规则到 game/scripts/world_clock.gd，并增加同日推进、跨午夜、多日推进和异常输入边界测试。
+- [ ] 从main.gd继续抽离日期/天气与NPC控制器，保持当前玩法不变。
 
 ## Godot 4.7.2 引擎升级迁移
 
 - 目标版本：Godot 4.7.2 stable；不采用 4.8 RC/dev 预发布版。
 - 升级分支：`godot-4.7.2-upgrade`，从当时的 `reference-art-rebuild` 提交创建；原分支保留作为回退基线。
 - 项目 feature tag 与 CI 引擎/Android export templates 同步更新到 4.7.2。
+- 迁移分支新增 WorldClock 纯逻辑模块，main.gd 已委托分钟推进归一化；日期、天气、恢复体力和补货等副作用仍由主场景负责。
+- 当前多次 Actions 任务均在执行步骤创建前失败，job steps 为空且日志资源不存在；暂时无法判定为 Godot 兼容性失败，必须先恢复 Runner/Actions 执行，再做引擎验收。
 - 验收顺序：资源导入 → 全脚本解析 → 玩法测试 → 运行时 smoke test → 实际游戏截图 → Android arm64 APK 导出。
 - 若升级引入行为或渲染回归，先在升级分支定位修复；不把未验证的升级合回原分支。
 - 升级完成定义：所有自动检查通过、截图审查无明显画面回归、APK 成功导出；真机触控/生命周期仍需实际设备确认。
