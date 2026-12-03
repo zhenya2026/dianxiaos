@@ -88,6 +88,12 @@ func _run_runtime_checks() -> void:
 	assert(game.energy == energy_before_work - 12, "Market work should consume energy.")
 	assert(game.daily_work_day == game.day, "Market work should be limited to once per day.")
 	assert(game.memories.has("帮刘大爷搬货，挣了1.20元"), "Paid work should create a real memory.")
+	var time_before_rest: int = game.minutes
+	var energy_before_rest: int = game.energy
+	game._rest_for_hour()
+	assert(game.minutes == time_before_rest + 60, "Resting should advance the world clock by one hour.")
+	assert(game.energy == mini(100, energy_before_rest + 30), "Resting should restore energy.")
+	assert(game.memories.has("在街边歇了一会儿（第1天）"), "Resting should be recorded in the memory album.")
 
 	game.energy = 50
 	var energy_before: int = game.energy
