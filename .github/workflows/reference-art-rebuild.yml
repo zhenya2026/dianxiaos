@@ -59,7 +59,7 @@ jobs:
           import base64, io
           root = Path("game/assets/migration")
           names = ["reference-scene.jpg", "reference-scene-live.jpg", "scene-home.jpg", "scene-school.jpg", "scene-market.jpg", "scene-factory.jpg"]
-          sheet = Image.new("RGB", (1200, 340), "#30271f")
+          sheet = Image.new("RGB", (1920, 560), "#30271f")
           draw = ImageDraw.Draw(sheet)
           for index, name in enumerate(names):
               path = root / name
@@ -68,11 +68,12 @@ jobs:
                   continue
               with Image.open(path) as source:
                   preview = source.convert("RGB")
-                  preview.thumbnail((390, 140))
-                  x = (index % 3) * 400 + 5
-                  y = (index // 3) * 170 + 25
+                  preview.thumbnail((630, 245))
+                  x = (index % 3) * 640 + 5
+                  y = (index // 3) * 280 + 28
                   sheet.paste(preview, (x, y))
-                  draw.text((x, y - 18), name, fill="white")
+                  draw.text((x, y - 20), name, fill="white")
+                  print("SCENE_DIMENSION", name, source.size)
           output = io.BytesIO()
           sheet.save(output, format="JPEG", quality=72, optimize=True)
           print("SCENE_PREVIEW_BASE64=" + base64.b64encode(output.getvalue()).decode("ascii"))
