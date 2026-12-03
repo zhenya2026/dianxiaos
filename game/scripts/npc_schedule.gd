@@ -6,7 +6,7 @@ extends RefCounted
 const DAY_MINUTES := 24 * 60
 const INDEX_PATH := "res://data/npc/schedules/index.json"
 const STRINGS_PATH := "res://data/strings/zh_CN.json"
-const VALID_LOCATIONS := ["street", "home", "school", "market", "factory"]
+const VALID_LOCATIONS := ["street", "home", "school", "market", "factory", "riverside", "station", "interior_home", "interior_factory", "interior_school"]
 
 static var _load_state := 0
 static var _load_error := ""
