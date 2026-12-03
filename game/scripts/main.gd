@@ -365,7 +365,7 @@ func _interact() -> void:
 	for item in npc_data:
 		var body: CharacterBody2D = item.node
 		var distance := player.position.distance_to(body.position)
-		if distance < best:
+		if distance < best and _is_facing_target(body.position) and _has_clear_line_of_sight(body.position):
 			best = distance
 			nearest = item
 	if nearest.is_empty():
@@ -437,6 +437,26 @@ func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
 			return "路上风大，信都给收好了。你也慢点走。"
 	return "今儿天气不错，慢慢逛。"
 
+func _is_facing_target(target: Vector2) -> bool:
+	var direction := target - player.position
+	if direction.length() < 24.0:
+		return true
+	var facing_vector := Vector2.DOWN
+	match player.facing:
+		"up":
+			facing_vector = Vector2.UP
+		"left":
+			facing_vector = Vector2.LEFT
+		"right":
+			facing_vector = Vector2.RIGHT
+	return direction.normalized().dot(facing_vector) > 0.2
+
+func _has_clear_line_of_sight(target: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(player.position + Vector2(0, -12), target + Vector2(0, -12))
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
 func _update_interaction_hint() -> void:
 	if interaction_hint == null:
 		return
@@ -454,7 +474,21 @@ func _update_interaction_hint() -> void:
 		if distance < nearest_distance:
 			nearest_distance = distance
 			nearest_name = body.name
-	interaction_hint.text = "靠近 " + nearest_name + "  ·  点击「对话」" if not nearest_name.is_empty() else "在街巷中走走，靠近街坊后可以交谈"
+	if nearest_name.is_empty():
+		interaction_hint.text = "在街巷中走走，靠近街坊后可以交谈"
+	elif not _is_facing_target(_nearest_npc_position(nearest_name)):
+		interaction_hint.text = "转向 " + nearest_name + " 再交谈"
+	elif not _has_clear_line_of_sight(_nearest_npc_position(nearest_name)):
+		interaction_hint.text = "前面有东西挡着，换个位置试试"
+	else:
+		interaction_hint.text = "靠近 " + nearest_name + "  ·  点击「对话」"
+
+func _nearest_npc_position(npc_name: String) -> Vector2:
+	for item in npc_data:
+		var body: CharacterBody2D = item.node
+		if body.name == npc_name:
+			return body.position
+	return player.position
 
 func _buy_from_supply_coop() -> void:
 	_show_dialogue("供销社售货员", "同志，想买点什么？白菜、玉米面、鸡蛋和土豆今天都有货。")
