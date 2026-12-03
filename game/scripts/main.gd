@@ -55,6 +55,9 @@ var quest_label: Label
 var minimap: TextureRect
 var interaction_hint: Label
 var day := 1
+var calendar_year := 1982
+var calendar_month := 3
+var calendar_day := 1
 var minutes := 8 * 60 + 30
 var cash := 20.0
 var health := 100
@@ -1011,12 +1014,35 @@ func _advance_time(minutes_to_add: int) -> void:
 	while minutes >= 24 * 60:
 		minutes = 6 * 60 + (minutes - 24 * 60)
 		day += 1
+		_advance_calendar_date()
 		energy = 100
 		health = mini(100, health + 5)
 		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20}
 		var morning_memory := "第%d天的清河清晨" % day
 		if not memories.has(morning_memory):
 			memories.append(morning_memory)
+
+func _advance_calendar_date() -> void:
+	var month_lengths := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	var leap_year := calendar_year % 4 == 0 and (calendar_year % 100 != 0 or calendar_year % 400 == 0)
+	if leap_year:
+		month_lengths[1] = 29
+	calendar_day += 1
+	if calendar_day > int(month_lengths[calendar_month - 1]):
+		calendar_day = 1
+		calendar_month += 1
+		if calendar_month > 12:
+			calendar_month = 1
+			calendar_year += 1
+
+func _season_name() -> String:
+	if calendar_month >= 3 and calendar_month <= 5:
+		return "春季"
+	if calendar_month >= 6 and calendar_month <= 8:
+		return "夏季"
+	if calendar_month >= 9 and calendar_month <= 11:
+		return "秋季"
+	return "冬季"
 
 func _rest_for_hour() -> void:
 	_advance_time(60)
@@ -1278,7 +1304,9 @@ func _update_hud() -> void:
 	var display_hour := hour % 12
 	if display_hour == 0:
 		display_hour = 12
-	clock_label.text = "1982年3月%d日  星期%d\n%02d:%02d %s" % [day, (day - 1) % 7 + 1, display_hour, minute, period]
+	var weekdays := ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+	var weekday_name: String = weekdays[(day - 1) % 7]
+	clock_label.text = "%d年%d月%d日  %s\n%02d:%02d %s · %s" % [calendar_year, calendar_month, calendar_day, weekday_name, display_hour, minute, period, _season_name()]
 	var quest_text := "去供销社买些生活用品"
 	match story_stage:
 		1:
@@ -1315,6 +1343,9 @@ func _update_world_lighting() -> void:
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("world", "day", day)
+	cfg.set_value("world", "calendar_year", calendar_year)
+	cfg.set_value("world", "calendar_month", calendar_month)
+	cfg.set_value("world", "calendar_day", calendar_day)
 	cfg.set_value("world", "minutes", minutes)
 	cfg.set_value("player", "cash", cash)
 	cfg.set_value("player", "health", health)
