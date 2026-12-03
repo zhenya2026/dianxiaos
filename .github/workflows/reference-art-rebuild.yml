@@ -190,6 +190,25 @@ jobs:
           ! grep -q "SCRIPT ERROR" build/audit/rebuild-runtime-tests.log
           grep -q "Rebuild runtime interaction and save tests passed." build/audit/rebuild-runtime-tests.log
 
+      - name: Capture real game screenshots
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p build/screenshots
+          xvfb-run -a godot --path game --write-movie build/screenshots/gameplay.avi --fixed-fps 30 --quit-after 180
+          ffmpeg -y -ss 0.5 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/01-start.png
+          ffmpeg -y -ss 2.0 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/02-world.png
+          ffmpeg -y -ss 4.0 -i build/screenshots/gameplay.avi -frames:v 1 build/screenshots/03-world-later.png
+          test -s build/screenshots/01-start.png
+          test -s build/screenshots/02-world.png
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('build/screenshots/*.png') != ''
+        with:
+          name: Hutong1982-Real-Game-Screenshots
+          path: build/screenshots/*.png
+          if-no-files-found: ignore
+
       - uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
