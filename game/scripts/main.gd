@@ -15,6 +15,7 @@ var clock_label: Label
 var status_label: Label
 var quest_label: Label
 var minimap: TextureRect
+var interaction_hint: Label
 var day := 1
 var minutes := 8 * 60 + 30
 var cash := 20.0
@@ -27,6 +28,8 @@ var elapsed := 0.0
 var interaction_cooldown := 0.0
 var current_dialogue := ""
 var first_shop_purchase_done := false
+var relationships: Dictionary = {}
+var met_npcs: Array[String] = []
 
 func _ready() -> void:
 	_build_world()
@@ -47,6 +50,7 @@ func _process(delta: float) -> void:
 			health = mini(100, health + 5)
 		_update_hud()
 	_update_npc_walk(delta)
+	_update_interaction_hint()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
@@ -161,12 +165,20 @@ func _update_npc_walk(delta: float) -> void:
 		var direction := (target - body.position)
 		if direction.length() < 8.0:
 			item.target = item.origin if target != item.origin else item.origin + Vector2(95, 0)
+			var idle_sprite: AnimatedSprite2D = body.get_node("Sprite")
+			var idle_face := "idle_right" if target.x >= body.position.x else "idle_left"
+			idle_sprite.play(idle_face)
+			body.velocity = Vector2.ZERO
 			continue
 		direction = direction.normalized()
 		body.velocity = direction * 24.0
 		body.move_and_slide()
 		var sprite: AnimatedSprite2D = body.get_node("Sprite")
-		var face := "right" if direction.x >= 0 else "left"
+		var face := "right"
+		if absf(direction.y) > absf(direction.x):
+			face = "down" if direction.y > 0.0 else "up"
+		else:
+			face = "right" if direction.x > 0.0 else "left"
 		sprite.play("walk_" + face)
 
 func _build_hud() -> void:
@@ -246,8 +258,20 @@ func _build_hud() -> void:
 	bag_button.pressed.connect(_show_bag)
 	var memory_button := _make_button(root, "记忆册", Vector2(1000, 615), Vector2(120, 82))
 	memory_button.pressed.connect(_show_memories)
+	var relation_button := _make_button(root, "街坊", Vector2(730, 615), Vector2(120, 82))
+	relation_button.pressed.connect(_show_relationships)
 	var save_button := _make_button(root, "保存", Vector2(865, 615), Vector2(120, 82))
 	save_button.pressed.connect(_save_and_notify)
+	interaction_hint = Label.new()
+	interaction_hint.position = Vector2(390, 560)
+	interaction_hint.size = Vector2(500, 42)
+	interaction_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	interaction_hint.add_theme_font_size_override("font_size", 20)
+	interaction_hint.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72, 1.0))
+	interaction_hint.add_theme_color_override("font_shadow_color", Color(0.08, 0.06, 0.04, 1.0))
+	interaction_hint.add_theme_constant_override("shadow_offset_x", 2)
+	interaction_hint.add_theme_constant_override("shadow_offset_y", 2)
+	root.add_child(interaction_hint)
 
 	dialogue_panel = PanelContainer.new()
 	dialogue_panel.anchor_left = 0.5
@@ -311,7 +335,7 @@ func _on_joystick_changed(value: Vector2) -> void:
 	player.set_virtual_input(value)
 
 func _interact() -> void:
-	if interaction_cooldown > 0.0:
+	if interaction_cooldown > 0.0 or dialogue_panel.visible:
 		return
 	if player.position.distance_to(Vector2(660, 390)) < 125.0:
 		_buy_from_supply_coop()
@@ -325,23 +349,67 @@ func _interact() -> void:
 			best = distance
 			nearest = item
 	if nearest.is_empty():
-		_show_dialogue("街巷", "前面是热闹的老街，供销社和百货商店都开着门。四处走走，看看有什么需要帮忙的。")
+		_show_dialogue("街巷", "石板路被早晨的阳光晒得暖暖的。远处传来车铃声，供销社门口有人排队买东西。")
 		return
 	var body: CharacterBody2D = nearest.node
-	var text := ""
-	match body.name:
-		"王大爷":
-			text = "小林啊，今天天气不错。忙完了来陪我下盘棋，别总一个人闷着。"
-		"方婶":
-			text = "建国，早饭别总凑合。家里还有些白菜，晚上过来吃饭。"
-		"小明":
-			text = "建国哥！放学以后咱们去河边看看吧，我听说那边有好多小鱼。"
-		_:
-			text = "来看看吧，今天刚到了一批新鲜蔬菜，都是一早从郊外送来的。"
+	var npc_key := _npc_key(body.name)
+	var first_meeting := not met_npcs.has(npc_key)
+	var relation: Dictionary = relationships.get(npc_key, {"familiarity":0,"trust":0,"closeness":0,"respect":0,"last_talk_day":0})
+	if first_meeting:
+		met_npcs.append(npc_key)
+		relation["familiarity"] = mini(100, int(relation.familiarity) + 8)
+		relation["trust"] = mini(100, int(relation.trust) + 2)
+		var event_name := "初次认识：" + body.name
+		if not memories.has(event_name):
+			memories.append(event_name)
+	elif int(relation.last_talk_day) != day:
+		relation["familiarity"] = mini(100, int(relation.familiarity) + 2)
+		relation["last_talk_day"] = day
+	relationships[npc_key] = relation
+	var text := _npc_dialogue(body.name, first_meeting)
 	_show_dialogue(body.name, text)
-	var event_name := "初次认识：" + body.name
-	if not memories.has(event_name):
-		memories.append(event_name)
+	_update_hud()
+
+func _npc_key(npc_name: String) -> String:
+	match npc_name:
+		"王大爷": return "wang"
+		"方婶": return "fang"
+		"小明": return "xiaoming"
+		"刘大爷": return "laoliu"
+	return "unknown"
+
+func _npc_dialogue(npc_name: String, first_meeting: bool) -> String:
+	if first_meeting:
+		match npc_name:
+			"王大爷": return "我姓王，院里人都叫我王大爷。年轻时在厂里干活，退休后就爱摆弄这副棋。以后得空，过来坐坐。"
+			"方婶": return "刚搬来吧？我是方婶。街坊邻里住得近，有什么缺的少的，别客气。"
+			"小明": return "你好！我叫小明。等我放学了，带你去街口看看，那边可热闹了！"
+			"刘大爷": return "同志，来赶集啊？我这摊子天天在这儿，有需要就过来瞧瞧。"
+	match npc_name:
+		"王大爷": return "今天这盘棋还没下完呢。棋啊，急不得，落子前得多想一步。"
+		"方婶": return "家里锅里还热着饭。街坊之间互相照应，日子才过得有滋味。"
+		"小明": return "我今天在学校学了新东西，等有空讲给你听！"
+		"刘大爷": return "今天集上人多，白菜和土豆都新鲜。买东西先看看成色，不用着急。"
+	return "今儿天气不错，慢慢逛。"
+
+func _update_interaction_hint() -> void:
+	if interaction_hint == null:
+		return
+	if dialogue_panel != null and dialogue_panel.visible:
+		interaction_hint.text = ""
+		return
+	if player.position.distance_to(Vector2(660, 390)) < 125.0:
+		interaction_hint.text = "靠近供销社  ·  点击「对话」购买白菜"
+		return
+	var nearest_name := ""
+	var nearest_distance := 105.0
+	for item in npc_data:
+		var body: CharacterBody2D = item.node
+		var distance := player.position.distance_to(body.position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_name = body.name
+	interaction_hint.text = "靠近 " + nearest_name + "  ·  点击「对话」" if not nearest_name.is_empty() else "在街巷中走走，靠近街坊后可以交谈"
 
 func _buy_from_supply_coop() -> void:
 	if cash < 0.2:
@@ -375,6 +443,17 @@ func _show_bag() -> void:
 func _show_memories() -> void:
 	_show_dialogue("记忆册", "\n".join(memories) if not memories.is_empty() else "还没有值得记下的回忆，慢慢来吧。")
 
+func _show_relationships() -> void:
+	var names := {"wang":"王大爷", "fang":"方婶", "xiaoming":"小明", "laoliu":"刘大爷"}
+	var lines: PackedStringArray = []
+	for key in ["wang", "fang", "xiaoming", "laoliu"]:
+		if not met_npcs.has(key):
+			lines.append(str(names[key]) + "：还未相识")
+			continue
+		var relation: Dictionary = relationships.get(key, {})
+		lines.append("%s：熟悉 %d  ·  信任 %d" % [names[key], int(relation.get("familiarity", 0)), int(relation.get("trust", 0))])
+	_show_dialogue("街坊关系", "\n".join(lines))
+
 func _update_hud() -> void:
 	var hour := int(minutes / 60)
 	var minute := minutes % 60
@@ -393,6 +472,8 @@ func _save_game() -> void:
 	cfg.set_value("player", "bag", bag)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "shop_purchase_done", first_shop_purchase_done)
+	cfg.set_value("story", "met_npcs", met_npcs)
+	cfg.set_value("story", "relationships", relationships)
 	cfg.save(SAVE_PATH)
 
 func _load_game() -> void:
@@ -408,3 +489,5 @@ func _load_game() -> void:
 	bag = cfg.get_value("player", "bag", bag)
 	memories = cfg.get_value("story", "memories", memories)
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
+	met_npcs = cfg.get_value("story", "met_npcs", met_npcs)
+	relationships = cfg.get_value("story", "relationships", relationships)
