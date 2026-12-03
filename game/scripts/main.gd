@@ -9,6 +9,7 @@ const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 var player: CharacterBody2D
 var actors: Node2D
 var camera: Camera2D
+var world_modulate: CanvasModulate
 var hud: CanvasLayer
 var dialogue_panel: PanelContainer
 var dialogue_text: Label
@@ -75,6 +76,10 @@ func _build_world() -> void:
 	background.position = Vector2.ZERO
 	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(background)
+
+	world_modulate = CanvasModulate.new()
+	world_modulate.name = "WorldLighting"
+	add_child(world_modulate)
 
 	actors = Node2D.new()
 	actors.name = "ActorsYSort"
@@ -720,6 +725,24 @@ func _update_hud() -> void:
 		3:
 			quest_text = "第一天的街坊都认识了，继续探索清河"
 	quest_label.text = "第一章·回到清河\n" + quest_text
+
+func _update_world_lighting() -> void:
+	if world_modulate == null:
+		return
+	var clock_hour := float(minutes) / 60.0
+	var daylight := Color(1.0, 1.0, 1.0, 1.0)
+	var dawn_night := Color(0.48, 0.54, 0.70, 1.0)
+	var evening := Color(0.88, 0.73, 0.62, 1.0)
+	if clock_hour < 6.0 or clock_hour >= 21.0:
+		world_modulate.color = dawn_night
+	elif clock_hour < 8.0:
+		world_modulate.color = dawn_night.lerp(daylight, clampf((clock_hour - 6.0) / 2.0, 0.0, 1.0))
+	elif clock_hour < 17.0:
+		world_modulate.color = daylight
+	elif clock_hour < 20.0:
+		world_modulate.color = daylight.lerp(evening, clampf((clock_hour - 17.0) / 3.0, 0.0, 1.0))
+	else:
+		world_modulate.color = evening.lerp(dawn_night, clampf(clock_hour - 20.0, 0.0, 1.0))
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
