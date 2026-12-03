@@ -484,7 +484,7 @@ func _show_memories() -> void:
 	_show_dialogue("记忆册", "\n".join(memories) if not memories.is_empty() else "还没有值得记下的回忆，慢慢来吧。")
 
 func _show_relationships() -> void:
-	var names := {"wang":"王大爷", "fang":"方婶", "xiaoming":"小明", "laoliu":"刘大爷"}
+	var names := {"wang":"王大爷", "fang":"方婶", "xiaoming":"小明", "laoliu":"刘大爷", "girl":"小女孩", "postman":"邮递员"}
 	var lines: PackedStringArray = []
 	for key in ["wang", "fang", "xiaoming", "laoliu", "girl", "postman"]:
 		if not met_npcs.has(key):
@@ -531,7 +531,10 @@ func _load_game() -> void:
 	energy = int(cfg.get_value("player", "energy", energy))
 	player.position = cfg.get_value("player", "position", player.position)
 	bag = cfg.get_value("player", "bag", bag)
-	memories = cfg.get_value("story", "memories", memories)
+	var saved_memories: Array = cfg.get_value("story", "memories", memories)
+	memories.clear()
+	for saved_memory in saved_memories:
+		memories.append(str(saved_memory))
 	first_shop_purchase_done = bool(cfg.get_value("story", "shop_purchase_done", false))
 	var saved_met: Array = cfg.get_value("story", "met_npcs", met_npcs)
 	met_npcs.clear()
