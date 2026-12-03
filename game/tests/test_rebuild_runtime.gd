@@ -204,6 +204,8 @@ func _run_runtime_checks() -> void:
 	game._travel_to_location("street")
 	assert(game.current_location == "street", "The player should be able to return to the old street.")
 	assert(game.background_sprite.texture.resource_path.ends_with("reference-scene-live.jpg"), "Returning should restore the old-street background.")
+	saved_position = game.player.position
+	game._save_game()
 
 	var day_before_rollover: int = game.day
 	game.minutes = 23 * 60 + 30
