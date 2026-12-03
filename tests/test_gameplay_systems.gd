@@ -113,7 +113,7 @@ func _test_navigation_no_route() -> void:
 	assert(path.is_empty(), "An unreachable NPC destination must return no route, not a path through the wall.")
 
 func _test_npc_activity_catalog() -> void:
-	assert(NPCActivityCatalogScript.activity_label("play_chess") == "正在下棋", "Wang's chess routine should have a readable activity label.")
+	assert(NPCActivityCatalogScript.activity_label("play_chess") == "在棋桌旁", "Wang's chess routine should have a readable activity label.")
 	assert(NPCActivityCatalogScript.activity_label("repair_bicycle") == "修理自行车", "Xiaoming's bicycle routine should have a readable activity label.")
 	assert(NPCActivityCatalogScript.activity_label("machine_repair") == "维修机器", "Zhao's workshop routine should have a readable activity label.")
 	assert(NPCActivityCatalogScript.activity_label("unknown_activity").is_empty(), "Unknown activities should not display misleading labels.")
