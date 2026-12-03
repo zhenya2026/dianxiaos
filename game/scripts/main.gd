@@ -371,7 +371,7 @@ func _build_school_flag() -> void:
 	school_flag = Polygon2D.new()
 	school_flag.name = "WavingRedFlag"
 	school_flag.color = Color("#bd3026")
-	school_flag_base_points = PackedVector2Array([Vector2(1, 4), Vector2(62, 12), Vector2(50, 29), Vector2(62, 48), Vector2(1, 43)])
+	school_flag_base_points = PackedVector2Array([Vector2(1, 4), Vector2(64, 10), Vector2(49, 20), Vector2(64, 30), Vector2(48, 42), Vector2(1, 46)])
 	school_flag.polygon = school_flag_base_points
 	flag_layer.add_child(school_flag)
 	flag_layer.visible = false
