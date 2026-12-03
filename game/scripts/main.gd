@@ -373,8 +373,18 @@ func _build_bicycle_rigs() -> void:
 	seat.default_color = Color("#30251f")
 	seat.points = PackedVector2Array([Vector2(-20, -30), Vector2(-7, -30)])
 	rig.add_child(seat)
+	# A real resident sprite sits on the saddle; the bicycle is not an empty prop.
+	var rider := AnimatedSprite2D.new()
+	rider.name = "CyclingResident"
+	rider.sprite_frames = _make_npc_frames(load("res://assets/migration/walk-man.png"), Vector2i(369, 402))
+	rider.animation = "walk_right"
+	rider.play()
+	rider.position = Vector2(-4, -58)
+	rider.scale = Vector2.ONE * 0.285
+	rider.z_index = 2
+	rig.add_child(rider)
 	actors.add_child(rig)
-	cycling_rigs.append({"node":rig, "wheels":wheels, "phase":0.0, "base_position":rig.position})
+	cycling_rigs.append({"node":rig, "wheels":wheels, "rider":rider, "phase":0.0, "base_position":rig.position, "direction":1.0})
 
 func _add_scene_fringe_patch(region: Rect2, phase: float) -> void:
 	var atlas := AtlasTexture.new()
@@ -414,8 +424,17 @@ func _update_foreground_animation(delta: float) -> void:
 		rig.visible = current_location == "market"
 		if not rig.visible:
 			continue
+		var rider: AnimatedSprite2D = item.rider
+		var phase := float(item.phase) + delta * 1.15
+		item.phase = phase
+		var direction := float(item.direction)
+		var base: Vector2 = item.base_position
+		var travel := sin(phase) * 92.0
+		rig.position = base + Vector2(travel, 0)
+		rider.flip_h = cos(phase) < 0.0
+		rider.position.y = -58.0 + sin(phase * 8.0) * 2.0
 		for wheel in item.wheels:
-			wheel.rotation += delta * 3.6
+			wheel.rotation += delta * 3.6 * (1.0 if cos(phase) >= 0.0 else -1.0)
 	for item in market_lanterns:
 		var lantern: Node2D = item.node
 		lantern.rotation = sin(world_animation_time * 1.8 + float(item.phase)) * deg_to_rad(3.4)
@@ -611,8 +630,9 @@ func _add_npc(npc_name: String, role: String, start: Vector2, target: Vector2, s
 	body.add_child(activity_label)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
-	var uniform_scale := height / float(cell.y)
-	sprite.position = Vector2(0, -height * 0.5)
+	# Increase character presence while preserving the source sprite's natural aspect ratio.
+	var uniform_scale := (height * 1.14) / float(cell.y)
+	sprite.position = Vector2(0, -height * 0.57)
 	sprite.scale = Vector2.ONE * uniform_scale
 	sprite.sprite_frames = _make_npc_frames(load(sheet_path), cell)
 	sprite.play("idle_down")
@@ -659,7 +679,7 @@ func _add_static_npc(npc_name: String, role: String, position: Vector2, texture_
 	sprite.texture = load(texture_path)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var texture_size := sprite.texture.get_size()
-	var scale_factor := minf(width / texture_size.x, height / texture_size.y)
+	var scale_factor := minf(width / texture_size.x, height / texture_size.y) * 1.12
 	sprite.scale = Vector2.ONE * scale_factor
 	sprite.position = Vector2(0, -texture_size.y * scale_factor * 0.5)
 	body.add_child(sprite)
