@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "fish": {
+    "crucian_carp": {
+      "name": "鲫鱼",
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "time_start": 360,
+      "time_end": 1140,
+      "weather": ["晴", "阴", "小雨", "阵雨"],
+      "min_skill": 0,
+      "weight": 55,
+      "sell_price": 0.35
+    },
+    "common_carp": {
+      "name": "鲤鱼",
+      "seasons": ["spring", "summer", "autumn"],
+      "time_start": 300,
+      "time_end": 1260,
+      "weather": ["晴", "阴", "小雨"],
+      "min_skill": 1,
+      "weight": 30,
+      "sell_price": 0.65
+    },
+    "grass_carp": {
+      "name": "草鱼",
+      "seasons": ["summer", "autumn"],
+      "time_start": 420,
+      "time_end": 1080,
+      "weather": ["晴", "阴"],
+      "min_skill": 2,
+      "weight": 15,
+      "sell_price": 0.90
+    }
+  }
+}
