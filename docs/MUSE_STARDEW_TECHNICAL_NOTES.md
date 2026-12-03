@@ -145,3 +145,12 @@ Muse Issue #3 提供的是 APK 结构盘点与关键数据文件抽样的经验�
 **本轮工程落地：**新增 `game/data/npc/characters.json`、`game/scripts/npc_catalog.gd` 和 `game/tests/test_npc_catalog.gd`；`main.gd` 的居民生成改为读取主表；CI 加入新测试并更新硬编码数量检查。以上是我们自己的字段结构与代码，不包含原游戏人物、剧情、路线、对白或素材。
 
 **尚未完成：**完整 C# 逻辑反编译、所有 69 张表的每个字段名/默认值、全部事件条件优先级，以及 Godot runner 真正执行后的测试结果。APK 分析报告对这些边界均已单独标注，不能把类型读取器列表误称为完整字段 schema。
+
+
+## 八、NPC 主表与礼物数据第二轮迁移（2026-12-04）
+
+在第一轮七人日程 JSON 化后，继续把七名居民的身份/素材/出生点集中到 `game/data/npc/characters.json`，并把各自最喜欢的礼物、个人记忆和反馈对白一并放入每个角色的 `gift_profile`。新增 `npc_catalog.gd`，统一校验 ID、姓名、日程索引、素材路径、坐标、尺寸和礼物字段；`main.gd` 现在通过角色主表创建居民，并通过 `gift_profile_for_id()` 读取送礼偏好和个人反馈。原先硬编码的 NPC 生成调用和两张礼物常量表已从主场景移除。
+
+新增/更新测试：`game/tests/test_npc_catalog.gd` 验证七名角色、ID/姓名查询、日程引用和礼物档案；Godot CI 已加入该测试并更新静态检查。静态 JSON/引用检查已通过。
+
+最新 GitHub Actions run `47175842219` 在 runner 分配阶段失败，job 没有任何执行步骤（`steps=[]`、`runner_id=0`）。因此 Godot 解析、运行时测试、截图和 APK 构建仍未得到实际验证，PR #2 继续保持未合并状态。
