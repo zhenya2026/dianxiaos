@@ -43,7 +43,7 @@ func _run_runtime_checks() -> void:
 	assert(game.npc_data.size() == 7, "The rebuilt world should spawn seven distinct residents, including Zhao master.")
 	for npc in game.npc_data:
 		assert(npc.has("sprite_base_position") and npc.has("sprite_base_scale"), "Every resident should retain a stable sprite transform for idle breathing.")
-	assert(game.foreground_layers.get_child_count() == 4 and game.foreground_patches.size() == 3, "The old street should rebuild two animated awning patches and the hanging lantern.")
+	assert(game.foreground_layers.get_child_count() >= 7 and game.foreground_patches.size() == 6, "The old street should include animated awnings, the hanging lantern, and three soft-masked breathing residents.")
 	assert(game.foreground_layers.visible, "Street foreground details should be visible on the old street.")
 	assert(game.foreground_layers.get_node_or_null("HutongFallingLeaves") is CPUParticles2D, "The old street should show subtle falling leaf particles.")
 	game.minutes = 23 * 60
