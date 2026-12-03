@@ -94,6 +94,11 @@ func load_map(map_id: String) -> bool:
 	ground_sprite.texture = ImageTexture.create_from_image(ground_image)
 	ground_sprite.centered = false
 	ground_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var water_shader := Shader.new()
+	water_shader.code = "shader_type canvas_item;\nvoid fragment() {\n vec4 c = texture(TEXTURE, UV);\n if (c.b > c.r * 1.25 && c.g > c.r * 1.10) { float wave = sin(UV.x * 480.0 + UV.y * 240.0 + TIME * 2.2); c.rgb += vec3(0.018, 0.032, 0.038) * max(wave, 0.0); }\n COLOR = c;\n}"
+	var water_material := ShaderMaterial.new()
+	water_material.shader = water_shader
+	ground_sprite.material = water_material
 	ground_sprite.z_index = -10
 	add_child(ground_sprite)
 	var collision_root := Node2D.new()
@@ -124,6 +129,10 @@ func load_map(map_id: String) -> bool:
 		var object_scale := 0.5
 		if tile_index in [48, 52]:
 			object_scale = 1.25
+		elif tile_index == 31:
+			object_scale = 1.0
+		elif tile_index == 32:
+			object_scale = 0.78
 		elif tile_index in [41, 54, 55, 57, 59, 60, 63]:
 			object_scale = 0.85
 		sprite.scale = Vector2.ONE * object_scale
@@ -133,8 +142,10 @@ func load_map(map_id: String) -> bool:
 			foreground_root.add_child(sprite)
 		else:
 			object_root.add_child(sprite)
-		if tile_index == 48 or tile_index == 52:
+		if tile_index in [32, 48, 52, 62]:
 			_animated_objects.append({"node": sprite, "phase": float((tile_x * 7 + tile_y * 13) % 31) * 0.13, "base": sprite.rotation})
+		if tile_index == 63:
+			_add_chimney_smoke(foreground_root, sprite.position + Vector2(0, -22))
 		if tile_index in WORLD_OBJECT_BLOCKERS:
 			_add_collision_to(collision_root, Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
 	for blocked_variant in blocked_rects:
@@ -143,6 +154,33 @@ func load_map(map_id: String) -> bool:
 		var blocked: Dictionary = blocked_variant
 		_add_collision_to(collision_root, Vector2(float(blocked.get("x", 0)), float(blocked.get("y", 0))) * TILE_SIZE, Vector2(float(blocked.get("w", 1)), float(blocked.get("h", 1))) * TILE_SIZE)
 	return true
+
+func _add_chimney_smoke(parent: Node2D, smoke_position: Vector2) -> void:
+	var smoke_image := Image.create(5, 5, false, Image.FORMAT_RGBA8)
+	smoke_image.fill(Color(0, 0, 0, 0))
+	for y in range(5):
+		for x in range(5):
+			if Vector2(x - 2, y - 2).length() <= 2.0:
+				smoke_image.set_pixel(x, y, Color(0.82, 0.82, 0.78, 0.55))
+	var particles := CPUParticles2D.new()
+	particles.name = "ChimneySmoke"
+	particles.position = smoke_position
+	particles.texture = ImageTexture.create_from_image(smoke_image)
+	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.amount = 7
+	particles.lifetime = 3.8
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	particles.emission_sphere_radius = 5.0
+	particles.direction = Vector2(0, -1)
+	particles.spread = 22.0
+	particles.gravity = Vector2(0, -4)
+	particles.initial_velocity_min = 7.0
+	particles.initial_velocity_max = 13.0
+	particles.scale_amount_min = 0.7
+	particles.scale_amount_max = 1.4
+	particles.color = Color(0.86, 0.85, 0.81, 0.62)
+	particles.emitting = true
+	parent.add_child(particles)
 
 func _tile_image(tile_index: int) -> Image:
 	if _tile_cache.has(tile_index):
