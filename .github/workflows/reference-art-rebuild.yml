@@ -54,8 +54,11 @@ jobs:
       - name: Import project and parse all scripts
         run: |
           set -euo pipefail
-          godot --headless --editor --path game --quit
-          godot --headless --path game --quit-after 3
+          mkdir -p build/audit
+          godot --headless --editor --path game --quit 2>&1 | tee build/audit/godot-import.log
+          ! grep -q "SCRIPT ERROR" build/audit/godot-import.log
+          godot --headless --path game --quit-after 3 2>&1 | tee build/audit/godot-smoke.log
+          ! grep -q "SCRIPT ERROR" build/audit/godot-smoke.log
 
       - name: Prepare Android signing and SDK
         run: |
