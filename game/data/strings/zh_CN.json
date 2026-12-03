@@ -33,6 +33,7 @@
     "npc.activity.prepare_shift": "早班前准备",
     "npc.activity.repair_in_workshop": "在车间检修",
     "npc.activity.mentor_apprentice": "在车间带徒弟",
-    "npc.activity.finish_shift": "收工回家"
+    "npc.activity.finish_shift": "收工回家",
+    "npc.activity.unscheduled": "在附近活动"
   }
 }
