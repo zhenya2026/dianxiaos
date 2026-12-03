@@ -347,20 +347,22 @@ func _update_npc_walk(_delta: float) -> void:
 		var activity_label: Label = item.activity_label
 		activity_label.visible = player.position.distance_to(body.position) < 190.0
 		if direction.length() < 8.0:
-			var idle_sprite: AnimatedSprite2D = body.get_node("Sprite")
-			idle_sprite.play("idle_down")
+			var idle_sprite: Node = body.get_node("Sprite")
+			if idle_sprite is AnimatedSprite2D:
+				idle_sprite.play("idle_down")
 			body.velocity = Vector2.ZERO
 			continue
 		direction = direction.normalized()
 		body.velocity = direction * 24.0
 		body.move_and_slide()
-		var sprite: AnimatedSprite2D = body.get_node("Sprite")
-		var face := "right"
-		if absf(direction.y) > absf(direction.x):
-			face = "down" if direction.y > 0.0 else "up"
-		else:
-			face = "right" if direction.x > 0.0 else "left"
-		sprite.play("walk_" + face)
+		var sprite: Node = body.get_node("Sprite")
+		if sprite is AnimatedSprite2D:
+			var face := "right"
+			if absf(direction.y) > absf(direction.x):
+				face = "down" if direction.y > 0.0 else "up"
+			else:
+				face = "right" if direction.x > 0.0 else "left"
+			sprite.play("walk_" + face)
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
