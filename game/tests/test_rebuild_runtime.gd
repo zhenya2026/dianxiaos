@@ -459,6 +459,9 @@ func _run_runtime_checks() -> void:
 	game.fish_caught_total = 6
 	saved_position = game.player.position
 	game._save_game()
+	var save_probe := ConfigFile.new()
+	assert(save_probe.load("user://qinghe_rebuild_save.cfg") == OK, "Versioned save file should be readable.")
+	assert(int(save_probe.get_value("meta", "schema_version", 0)) == 2, "Save file should carry the current schema version.")
 
 	var day_before_rollover: int = game.day
 	game.minutes = 23 * 60 + 30
