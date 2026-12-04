@@ -1,0 +1,24 @@
+name: Actions Runner Diagnostic
+
+on:
+  push:
+    branches: [architecture-first-pass]
+    paths:
+      - ".github/workflows/runner-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-diagnostic:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm hosted runner startup
+        run: |
+          set -euo pipefail
+          echo "RUNNER_STARTED"
+          echo "OS=$(uname -a)"
+          echo "UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "RUNNER_NAME=${RUNNER_NAME:-unknown}"
