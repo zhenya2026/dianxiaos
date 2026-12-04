@@ -44,6 +44,11 @@ func register_definitions(records: Array) -> bool:
 				return _fail("任务前置引用不存在：%s -> %s" % [quest_id, prerequisite_id])
 			if prerequisite_id == quest_id:
 				return _fail("任务不能以前置条件引用自身：" + quest_id)
+	var visiting: Dictionary = {}
+	var visited: Dictionary = {}
+	for quest_id in next_definitions:
+		if _has_prerequisite_cycle(quest_id, next_definitions, visiting, visited):
+			return _fail("任务前置条件存在循环引用：" + quest_id)
 	definitions = next_definitions
 	return true
 
@@ -74,9 +79,47 @@ func _validate_definition(definition: Dictionary) -> bool:
 	if not (rewards is Array):
 		return _fail("任务 rewards 必须是数组：" + str(definition.get("id", "")))
 	for reward_variant in rewards:
-		if not (reward_variant is Dictionary) or str(reward_variant.get("type", "")) not in ["item", "money", "flag", "relationship"]:
-			return _fail("任务奖励类型无效：" + str(definition.get("id", "")))
+		if not (reward_variant is Dictionary):
+			return _fail("任务奖励必须是对象：" + str(definition.get("id", "")))
+		var reward: Dictionary = reward_variant
+		var reward_type := str(reward.get("type", ""))
+		match reward_type:
+			"item":
+				if str(reward.get("item_id", "")).is_empty() or not _is_positive_integer(reward.get("amount", null)):
+					return _fail("任务物品奖励参数无效：" + str(definition.get("id", "")))
+			"money":
+				if not _is_number(reward.get("amount", null)) or float(reward.get("amount", -1)) < 0:
+					return _fail("任务金钱奖励参数无效：" + str(definition.get("id", "")))
+			"flag":
+				if str(reward.get("key", "")).is_empty() or typeof(reward.get("value", null)) != TYPE_BOOL:
+					return _fail("任务标记奖励参数无效：" + str(definition.get("id", "")))
+			"relationship":
+				if str(reward.get("npc_id", "")).is_empty() or not _is_number(reward.get("amount", null)):
+					return _fail("任务关系奖励参数无效：" + str(definition.get("id", "")))
+			_:
+				return _fail("任务奖励类型无效：" + str(definition.get("id", "")))
 	return true
+
+
+func _has_prerequisite_cycle(quest_id: String, graph: Dictionary, visiting: Dictionary, visited: Dictionary) -> bool:
+	if visited.has(quest_id):
+		return false
+	if visiting.has(quest_id):
+		return true
+	visiting[quest_id] = true
+	var definition: Dictionary = graph[quest_id]
+	for prerequisite_variant in definition.get("prerequisites", []):
+		if _has_prerequisite_cycle(str(prerequisite_variant), graph, visiting, visited):
+			return true
+	visiting.erase(quest_id)
+	visited[quest_id] = true
+	return false
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT]
+
+func _is_positive_integer(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT and int(value) > 0
 
 func can_start(quest_id: String, state: GameState) -> bool:
 	if state == null or not definitions.has(quest_id):
