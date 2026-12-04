@@ -134,6 +134,8 @@ func load_map(map_id: String) -> bool:
 		var object_scale := 0.5
 		if tile_index == 43:
 			object_scale = 1.45
+		elif tile_index == 44:
+			object_scale = 1.15
 		elif tile_index in [48, 52]:
 			object_scale = 1.25
 		elif tile_index == 31:
