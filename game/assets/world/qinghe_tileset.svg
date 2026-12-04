@@ -6,4 +6,16 @@
 <path d="M8 27L13 15 23 12 29 18 24 28 14 34zM31 13L41 8 52 15 54 25 44 31 34 25zM18 37L28 29 38 34 39 45 28 50 17 46zM42 34L53 29 58 38 51 47 40 44z" fill="#5f8747" stroke="#3d6539" stroke-width="2"/>
 <path d="M14 17l6-5 5 3m18-1l7 4m-29 24l7-5m17-1l7-4" fill="none" stroke="#a9b968" stroke-width="3"/>
 <path d="M17 21l3-3m23-3l4 3m-24 23l4-3" stroke="#d1c477" stroke-width="2"/>
+</g><g transform="translate(0,352)">
+<rect width="64" height="64" fill="none"/>
+<path d="M12 62V13m40 49V13" stroke="#62442f" stroke-width="5"/>
+<path d="M7 10h50v39H7z" fill="#6d4a31" stroke="#392d25" stroke-width="3"/>
+<path d="M11 14h42v31H11z" fill="#d5c39a" stroke="#332b24" stroke-width="2"/>
+<path d="M15 18h34v5H15z" fill="#a94e3c"/>
+<path d="M17 27h12v14H17z" fill="#e8dfc6" stroke="#8c795e" stroke-width="1"/>
+<path d="M33 27h14v2H33zm0 5h12v2H33zm0 5h14v2H33z" fill="#8c7659"/>
+<path d="M19 29h8m-8 4h7m-7 4h8" stroke="#6f6a55" stroke-width="1"/>
+<path d="M3 12h58" stroke="#b38a55" stroke-width="3"/>
+<path d="M8 50h48" stroke="#4b3628" stroke-width="3"/>
+<path d="M9 58l-4 5m50-5l4 5" stroke="#8b6745" stroke-width="3"/>
 </g></svg>
