@@ -30,6 +30,7 @@ const GAME_STATE = preload("res://scripts/core/game_state.gd")
 const QUEST_SYSTEM = preload("res://scripts/systems/quest_system.gd")
 const EVENT_ACTION_EXECUTOR = preload("res://scripts/systems/event_action_executor.gd")
 const EVENT_RUNTIME = preload("res://scripts/core/event_runtime.gd")
+const WORLD_DAY_CYCLE = preload("res://scripts/systems/world_day_cycle.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_SCHEMA_VERSION := 2
@@ -1743,12 +1744,23 @@ func _advance_time(minutes_to_add: int) -> void:
 	minutes = int(clock_result.minutes)
 	var elapsed_days := int(clock_result.days_elapsed)
 	for _day_index in range(elapsed_days):
-		day += 1
-		_advance_calendar_date()
+		var day_snapshot := WORLD_DAY_CYCLE.advance_day({
+			"year": calendar_year,
+			"month": calendar_month,
+			"date_day": calendar_day,
+			"absolute_day": day,
+			"health": health,
+			"energy": energy,
+			"shop_stock": shop_stock
+		})
+		day = int(day_snapshot.absolute_day)
+		calendar_year = int(day_snapshot.year)
+		calendar_month = int(day_snapshot.month)
+		calendar_day = int(day_snapshot.date_day)
+		health = int(day_snapshot.health)
+		energy = int(day_snapshot.energy)
+		shop_stock = day_snapshot.shop_stock
 		_update_weather()
-		energy = 100
-		health = mini(100, health + 5)
-		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20, "白菜种子": 8, "土豆种": 8, "葱种": 8}
 		for plot in farm_plots:
 			farming_system.advance_day(plot, day, weather)
 		var morning_memory := "第%d天的清河清晨" % day
