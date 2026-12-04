@@ -177,7 +177,7 @@ jobs:
           grep -q 'func _cook_recipe' game/scripts/main.gd
           grep -q 'func _eat_food' game/scripts/main.gd
           grep -q 'func _sell_market_item' game/scripts/main.gd
-          grep -q 'func _advance_calendar_date' game/scripts/main.gd
+          grep -q 'WORLD_DAY_CYCLE' game/scripts/main.gd
           grep -q 'func _season_name' game/scripts/main.gd
           grep -q 'func _build_weather_layer' game/scripts/main.gd
           grep -q 'func _update_weather' game/scripts/main.gd
@@ -271,6 +271,9 @@ jobs:
           godot --headless --path game --script res://tests/test_npc_route_follower.gd 2>&1 | tee build/audit/npc-route-follower-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/npc-route-follower-tests.log
           grep -q "NPC route follower tests passed." build/audit/npc-route-follower-tests.log
+          godot --headless --path game --script res://tests/test_npc_route_recovery.gd 2>&1 | tee build/audit/npc-route-recovery-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-route-recovery-tests.log
+          grep -q "NPC route blockage recovery tests passed." build/audit/npc-route-recovery-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd
