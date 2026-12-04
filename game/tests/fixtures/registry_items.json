@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "records": [
+    {"id": "cabbage", "name": "白菜", "category": "vegetable"},
+    {"id": "potato", "name": "土豆", "category": "vegetable"}
+  ]
+}

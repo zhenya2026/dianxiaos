@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "wang_old_chess_friend",
+  "title": "旧棋友的故事",
+  "trigger": "npc_interaction",
+  "conditions": [
+    {"type": "season_is", "value": "spring"},
+    {"type": "relationship_at_least", "key": "wang", "value": 2},
+    {"type": "flag_false", "key": "wang_old_chess_friend_heard"}
+  ],
+  "steps": [
+    {"command": "set_flag", "args": {"key": "wang_old_chess_friend_heard", "value": true}},
+    {"command": "modify_relationship", "args": {"npc_id": "wang", "delta": 1}},
+    {"command": "start_quest", "args": {"quest_id": "find_old_chess_friend"}}
+  ]
+}

@@ -26,6 +26,12 @@ const WORLD_MAP_RENDERER = preload("res://scripts/world_map_renderer.gd")
 const FARMING_SYSTEM = preload("res://scripts/farming_system.gd")
 const FISHING_SYSTEM = preload("res://scripts/fishing_system.gd")
 const RELATIONSHIP_SYSTEM = preload("res://scripts/relationship_system.gd")
+const GAME_STATE = preload("res://scripts/core/game_state.gd")
+const QUEST_SYSTEM = preload("res://scripts/systems/quest_system.gd")
+const EVENT_ACTION_EXECUTOR = preload("res://scripts/systems/event_action_executor.gd")
+const EVENT_RUNTIME = preload("res://scripts/core/event_runtime.gd")
+const WORLD_DAY_CYCLE = preload("res://scripts/systems/world_day_cycle.gd")
+const NPC_ROUTE_FOLLOWER = preload("res://scripts/actors/npc_route_follower.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_SCHEMA_VERSION := 2
@@ -38,6 +44,11 @@ var COOKING_RECIPES: Dictionary = {}
 var farming_system
 var fishing_system
 var relationship_system
+var quest_system
+var quest_action_executor
+var event_runtime
+var event_definitions: Dictionary = {}
+var quest_state
 var fishing_skill := 0
 var fish_caught_total := 0
 var save_read_only := false
@@ -120,6 +131,7 @@ func _ready() -> void:
 	farming_system = FARMING_SYSTEM.new()
 	fishing_system = FISHING_SYSTEM.new()
 	relationship_system = RELATIONSHIP_SYSTEM.new()
+	_initialize_quest_system()
 	MARKET_SELL_PRICES.merge({"鲫鱼": 0.35, "鲤鱼": 0.65, "草鱼": 0.90}, true)
 	for plot_index in range(4):
 		farm_plots.append(farming_system.create_plot("yard_%02d" % (plot_index + 1)))
@@ -793,7 +805,7 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		item.activity_label = activity_label
 		npc_data[index] = item
 
-func _update_npc_walk(_delta: float) -> void:
+func _update_npc_walk(delta: float) -> void:
 	# Show only the closest resident's activity caption; stacked labels obscure faces and scenery.
 	var nearest_label_index := -1
 	var nearest_label_distance := 142.0
@@ -809,15 +821,11 @@ func _update_npc_walk(_delta: float) -> void:
 		var target: Vector2 = item.target
 		var route: PackedVector2Array = item.get("path", PackedVector2Array())
 		var route_index := int(item.get("path_index", 0))
-		var direction := Vector2.ZERO
-		if route_index < route.size():
-			var waypoint: Vector2 = route[route_index]
-			while route_index < route.size() - 1 and body.position.distance_to(waypoint) < 12.0:
-				route_index += 1
-				waypoint = route[route_index]
-			item["path_index"] = route_index
-			npc_data[index]["path_index"] = route_index
-			direction = waypoint - body.position
+		var steering: Dictionary = NPC_ROUTE_FOLLOWER.steering(body.position, route, route_index)
+		var direction: Vector2 = steering.direction
+		route_index = int(steering.route_index)
+		item["path_index"] = route_index
+		npc_data[index]["path_index"] = route_index
 		var activity_label: Label = item.activity_label
 		activity_label.visible = index == nearest_label_index
 		var sprite_node: Node2D = body.get_node("Sprite")
@@ -866,6 +874,8 @@ func _update_npc_walk(_delta: float) -> void:
 				sprite_node.frame = 0
 				sprite_node.stop()
 			npc_data[index]["stride_distance"] = 0.0
+			npc_data[index]["blocked_timer"] = 0.0
+			npc_data[index]["repath_cooldown"] = maxf(0.0, float(item.get("repath_cooldown", 0.0)) - delta)
 			continue
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
@@ -888,6 +898,17 @@ func _update_npc_walk(_delta: float) -> void:
 				var stride_distance := float(item.get("stride_distance", 0.0)) + travelled
 				npc_data[index]["stride_distance"] = stride_distance
 				sprite_node.frame = STRIDE_SYNC.frame_index(stride_distance, sprite_node.sprite_frames.get_frame_count(walk_animation))
+			var blocked_state: Dictionary = NPC_ROUTE_FOLLOWER.update_stuck_timer(float(item.get("blocked_timer", 0.0)), delta, travelled, true)
+			var repath_cooldown := maxf(0.0, float(item.get("repath_cooldown", 0.0)) - delta)
+			item["blocked_timer"] = float(blocked_state.timer)
+			item["repath_cooldown"] = repath_cooldown
+			if bool(blocked_state.should_repath) and repath_cooldown <= 0.0 and world_map_renderer != null:
+				var replacement_route: PackedVector2Array = world_map_renderer.path_between(body.position, target)
+				if not replacement_route.is_empty():
+					item["path"] = replacement_route
+					item["path_index"] = 1 if replacement_route.size() > 1 else 0
+				item["repath_cooldown"] = 1.6
+			npc_data[index] = item
 			sprite_node.pause()
 
 func _build_ambient_grass() -> void:
@@ -1237,7 +1258,7 @@ func _handle_map_interactable(target: Dictionary) -> void:
 		"door":
 			_travel_to_location(str(target.get("target", "")))
 		"board":
-			_show_dialogue(target_name, "公告栏上贴着街道通知、招工消息和邻里互助的小纸条。你停下脚步，仔细看了看。")
+			_show_quest_board()
 		"work":
 			if current_location == "factory" or current_location == "interior_factory":
 				if not zhao_repair_learned:
@@ -1355,8 +1376,12 @@ func _talk_to_npc(nearest: Dictionary) -> void:
 		relation["closeness"] = mini(100, int(relation.get("closeness", 0)) + 2)
 		relation["last_talk_day"] = day
 	relationships[npc_key] = relation
+	var story_event_text := _run_npc_story_event(npc_key)
+	_record_quest_progress("talk", npc_key, 1)
 	_refresh_story_stage()
 	var text := _npc_dialogue(body.name, first_meeting)
+	if not story_event_text.is_empty():
+		text += "\n\n" + story_event_text
 	var relationship_event := _check_relationship_milestone(npc_key)
 	if not relationship_event.is_empty():
 		text += "\n\n" + relationship_event
@@ -1705,6 +1730,7 @@ func _purchase_shop_item(item_name: String, price: float) -> void:
 	cash = snappedf(cash - price, 0.01)
 	shop_stock[item_name] = int(shop_stock[item_name]) - 1
 	bag[item_name] = int(bag.get(item_name, 0)) + 1
+	_record_quest_progress("purchase", item_name, 1)
 	if not first_shop_purchase_done:
 		first_shop_purchase_done = true
 		memories.append("第一次到供销社买东西")
@@ -1728,23 +1754,28 @@ func _advance_time(minutes_to_add: int) -> void:
 	minutes = int(clock_result.minutes)
 	var elapsed_days := int(clock_result.days_elapsed)
 	for _day_index in range(elapsed_days):
-		day += 1
-		_advance_calendar_date()
+		var day_snapshot := WORLD_DAY_CYCLE.advance_day({
+			"year": calendar_year,
+			"month": calendar_month,
+			"date_day": calendar_day,
+			"absolute_day": day,
+			"health": health,
+			"energy": energy,
+			"shop_stock": shop_stock
+		})
+		day = int(day_snapshot.absolute_day)
+		calendar_year = int(day_snapshot.year)
+		calendar_month = int(day_snapshot.month)
+		calendar_day = int(day_snapshot.date_day)
+		health = int(day_snapshot.health)
+		energy = int(day_snapshot.energy)
+		shop_stock = day_snapshot.shop_stock
 		_update_weather()
-		energy = 100
-		health = mini(100, health + 5)
-		shop_stock = {"白菜": 10, "玉米面": 8, "鸡蛋": 6, "土豆": 10, "窝头": 20, "白菜种子": 8, "土豆种": 8, "葱种": 8}
 		for plot in farm_plots:
 			farming_system.advance_day(plot, day, weather)
 		var morning_memory := "第%d天的清河清晨" % day
 		if not memories.has(morning_memory):
 			memories.append(morning_memory)
-
-func _advance_calendar_date() -> void:
-	var next_date: Dictionary = CALENDAR_RULES.next_date(calendar_year, calendar_month, calendar_day)
-	calendar_year = int(next_date.year)
-	calendar_month = int(next_date.month)
-	calendar_day = int(next_date.day)
 
 func _season_name() -> String:
 	return CALENDAR_RULES.season_name(calendar_month)
@@ -2327,6 +2358,7 @@ func _update_world_lighting() -> void:
 func _save_game() -> void:
 	if save_read_only:
 		return
+	_sync_quest_state_from_legacy()
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "schema_version", SAVE_SCHEMA_VERSION)
 	cfg.set_value("world", "day", day)
@@ -2354,12 +2386,15 @@ func _save_game() -> void:
 	cfg.set_value("world", "ring_toss_day", ring_toss_day)
 	cfg.set_value("story", "met_npcs", met_npcs)
 	cfg.set_value("story", "relationships", relationships)
+	cfg.set_value("story", "quest_state", quest_state.quests if quest_state != null else {})
+	cfg.set_value("story", "quest_flags", quest_state.world_flags if quest_state != null else {})
 	cfg.save(SAVE_PATH)
 
 func _load_game() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
-		return	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
+		return
+	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
 	if schema_version < 1 or schema_version > SAVE_SCHEMA_VERSION:
 		save_read_only = true
 		push_warning("存档版本不受支持，当前会话进入只读模式，原文件不会被覆盖：" + str(schema_version))
@@ -2408,6 +2443,168 @@ func _load_game() -> void:
 	for saved_npc in saved_met:
 		met_npcs.append(str(saved_npc))
 	relationships = cfg.get_value("story", "relationships", relationships)
+	var saved_quest_state: Variant = cfg.get_value("story", "quest_state", {})
+	var saved_quest_flags: Variant = cfg.get_value("story", "quest_flags", {})
+	if saved_quest_state is Dictionary:
+		quest_state.quests = saved_quest_state.duplicate(true)
+	if saved_quest_flags is Dictionary:
+		quest_state.world_flags = saved_quest_flags.duplicate(true)
+	_sync_quest_state_from_legacy()
+
+
+func _initialize_quest_system() -> void:
+	quest_system = QUEST_SYSTEM.new()
+	quest_action_executor = EVENT_ACTION_EXECUTOR.new()
+	quest_state = GAME_STATE.new()
+	event_runtime = EVENT_RUNTIME.new()
+	if not quest_system.load_collection("res://data/quests/catalog.json"):
+		push_error("任务数据加载失败：" + quest_system.last_error)
+	_load_event_definitions()
+	_sync_quest_state_from_legacy()
+
+
+func _load_event_definitions() -> void:
+	event_definitions.clear()
+	var file := FileAccess.open("res://data/events/catalog.json", FileAccess.READ)
+	if file == null:
+		push_error("剧情事件数据无法打开。")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not (parsed is Dictionary) or int(parsed.get("schema_version", 0)) != 1:
+		push_error("剧情事件数据结构或版本无效。")
+		return
+	var records: Variant = parsed.get("records", null)
+	if not (records is Array):
+		push_error("剧情事件数据缺少 records 数组。")
+		return
+	for record_variant in records:
+		if not (record_variant is Dictionary):
+			push_error("剧情事件定义必须是对象。")
+			continue
+		var event_id := str(record_variant.get("id", ""))
+		if event_id.is_empty() or event_definitions.has(event_id):
+			push_error("剧情事件 ID 为空或重复：" + event_id)
+			continue
+		event_definitions[event_id] = record_variant.duplicate(true)
+
+func _run_npc_story_event(npc_id: String) -> String:
+	var event_id := ""
+	if npc_id == "wang":
+		event_id = "wang_old_chess_friend"
+	if event_id.is_empty() or not event_definitions.has(event_id):
+		return ""
+	_sync_quest_state_from_legacy()
+	var relation: Dictionary = relationships.get(npc_id, {})
+	quest_state.relationships[npc_id] = int(relation.get("familiarity", 0))
+	var resolved: Dictionary = event_runtime.resolve_event(event_definitions[event_id], quest_state)
+	if not resolved.get("ok", false):
+		push_error("剧情事件解析失败：" + str(resolved.get("error", "")))
+		return ""
+	if not resolved.get("started", false):
+		return ""
+	var executed: Dictionary = quest_action_executor.execute(resolved.get("actions", []), quest_state, quest_system)
+	if not executed.get("ok", false):
+		push_error("剧情事件执行失败：" + str(executed.get("error", "")))
+		return ""
+	relation["familiarity"] = int(quest_state.relationships.get(npc_id, relation.get("familiarity", 0)))
+	relationships[npc_id] = relation
+	if not memories.has("王大爷提起了多年未见的老棋友"):
+		memories.append("王大爷提起了多年未见的老棋友")
+	_save_game()
+	return "王大爷聊起一位多年没见的老棋友，说起当年在厂门口下棋的日子，眼神里多了几分怀念。你答应替他向街坊打听打听。公告栏上也许会有新的纸条。"
+
+func _sync_quest_state_from_legacy() -> void:
+	if quest_state == null:
+		return
+	var season_id := "spring"
+	if calendar_month >= 6 and calendar_month <= 8:
+		season_id = "summer"
+	elif calendar_month >= 9 and calendar_month <= 11:
+		season_id = "autumn"
+	elif calendar_month == 12 or calendar_month <= 2:
+		season_id = "winter"
+	quest_state.calendar["absolute_day"] = maxi(0, day - 1)
+	quest_state.calendar["season"] = season_id
+	quest_state.calendar["day_of_season"] = calendar_day
+	quest_state.calendar["minutes_of_day"] = minutes
+	quest_state.player["money"] = cash
+	quest_state.player["health"] = health
+	quest_state.player["energy"] = energy
+	quest_state.inventory = bag.duplicate(true)
+
+func _record_quest_progress(event_type: String, target_id: String, amount: int = 1) -> void:
+	if quest_system == null or quest_state == null or target_id.is_empty():
+		return
+	_sync_quest_state_from_legacy()
+	var updated: Array[String] = quest_system.record_progress(event_type, target_id, amount, quest_state)
+	if not updated.is_empty():
+		_save_game()
+
+func _show_quest_board() -> void:
+	if quest_system == null or quest_state == null:
+		_show_dialogue("街道公告栏", "公告栏上的纸条被风吹得轻轻作响。")
+		return
+	var lines: PackedStringArray = ["街道上最近有些互相帮忙的小事。愿意搭把手的话，可以揭下一张纸条。"]
+	var quest_ids: Array = quest_system.definitions.keys()
+	quest_ids.sort()
+	for quest_id_variant in quest_ids:
+		var quest_id := str(quest_id_variant)
+		var definition: Dictionary = quest_system.get_definition(quest_id)
+		var entry: Variant = quest_state.quests.get(quest_id, {})
+		var status := str(entry.get("status", "available")) if entry is Dictionary else "available"
+		if status == "completed":
+			lines.append("已办妥：" + str(definition.get("title", quest_id)))
+		elif status == "active":
+			var progress: Dictionary = entry.get("progress", {})
+			var objective_text := PackedStringArray()
+			for objective_variant in definition.get("objectives", []):
+				var objective: Dictionary = objective_variant
+				var current := int(progress.get(str(objective.get("id", "")), 0))
+				objective_text.append("%s %d/%d" % [str(objective.get("target_id", "")), current, int(objective.get("required", 1))])
+			lines.append("正在帮忙：" + str(definition.get("title", quest_id)) + "（" + "，".join(objective_text) + "）")
+		elif quest_system.can_start(quest_id, quest_state):
+			lines.append("可接：" + str(definition.get("title", quest_id)) + "——" + str(definition.get("description", "")))
+	_show_dialogue("街道公告栏", "\n".join(lines))
+	for quest_id_variant in quest_ids:
+		var quest_id := str(quest_id_variant)
+		var definition: Dictionary = quest_system.get_definition(quest_id)
+		var title := str(definition.get("title", quest_id))
+		var entry: Variant = quest_state.quests.get(quest_id, {})
+		var status := str(entry.get("status", "available")) if entry is Dictionary else "available"
+		if status == "active" and quest_system.is_ready_to_complete(quest_id, quest_state):
+			var complete_button := Button.new()
+			complete_button.text = "交付：" + title
+			complete_button.custom_minimum_size = Vector2(190, 42)
+			complete_button.pressed.connect(_complete_quest_from_board.bind(quest_id))
+			dialogue_actions.add_child(complete_button)
+		elif status == "available" and quest_system.can_start(quest_id, quest_state):
+			var accept_button := Button.new()
+			accept_button.text = "接下：" + title
+			accept_button.custom_minimum_size = Vector2(190, 42)
+			accept_button.pressed.connect(_accept_quest_from_board.bind(quest_id))
+			dialogue_actions.add_child(accept_button)
+
+func _accept_quest_from_board(quest_id: String) -> void:
+	var result: Dictionary = quest_system.start_quest(quest_id, quest_state)
+	if not result.get("ok", false):
+		_show_dialogue("街道公告栏", str(result.get("error", "这张纸条暂时接不了。")))
+		return
+	_save_game()
+	_show_quest_board()
+
+func _complete_quest_from_board(quest_id: String) -> void:
+	_sync_quest_state_from_legacy()
+	var result: Dictionary = quest_action_executor.execute([
+		{"command": "complete_quest", "args": {"quest_id": quest_id}}
+	], quest_state, quest_system)
+	if not result.get("ok", false):
+		_show_dialogue("街道公告栏", str(result.get("error", "事情还没办妥。")))
+		return
+	cash = float(quest_state.player.get("money", cash))
+	bag = quest_state.inventory.duplicate(true)
+	_save_game()
+	_show_dialogue("街道公告栏", "事情办妥了。街坊们记得你的这份热心，日子就是这样一点点暖起来的。")
+	_update_hud()
 
 func _refresh_story_stage() -> void:
 	var next_stage := 0

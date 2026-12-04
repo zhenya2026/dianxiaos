@@ -3,7 +3,7 @@ name: Reference Art Rebuild - Validate and Build Android
 
 on:
   push:
-    branches: [reference-art-rebuild, godot-4.7.2-upgrade]
+    branches: [reference-art-rebuild, godot-4.7.2-upgrade, architecture-first-pass]
     paths:
       - "game/**"
       - ".github/workflows/reference-art-rebuild.yml"
@@ -163,6 +163,12 @@ jobs:
           grep -q 'func _show_travel_menu' game/scripts/main.gd
           grep -q 'func _travel_to_location' game/scripts/main.gd
           grep -q 'func _interact_location' game/scripts/main.gd
+          test -s game/data/quests/catalog.json
+          test -s game/data/events/catalog.json
+          grep -q 'func _run_npc_story_event' game/scripts/main.gd
+          grep -q 'func _show_quest_board' game/scripts/main.gd
+          grep -q 'func _complete_quest_from_board' game/scripts/main.gd
+          grep -q 'GameEventActionExecutor' game/scripts/systems/event_action_executor.gd
           grep -q 'func _do_factory_work' game/scripts/main.gd
           grep -q 'func _start_repair_puzzle' game/scripts/main.gd
           grep -q 'func _choose_repair_step' game/scripts/main.gd
@@ -171,7 +177,7 @@ jobs:
           grep -q 'func _cook_recipe' game/scripts/main.gd
           grep -q 'func _eat_food' game/scripts/main.gd
           grep -q 'func _sell_market_item' game/scripts/main.gd
-          grep -q 'func _advance_calendar_date' game/scripts/main.gd
+          grep -q 'WORLD_DAY_CYCLE' game/scripts/main.gd
           grep -q 'func _season_name' game/scripts/main.gd
           grep -q 'func _build_weather_layer' game/scripts/main.gd
           grep -q 'func _update_weather' game/scripts/main.gd
@@ -238,6 +244,36 @@ jobs:
           godot --headless --path game --script res://tests/test_relationship_system.gd 2>&1 | tee build/audit/relationship-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/relationship-tests.log
           grep -q "Qinghe relationship milestone tests passed." build/audit/relationship-tests.log
+          godot --headless --path game --script res://tests/test_core_architecture.gd 2>&1 | tee build/audit/core-architecture-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/core-architecture-tests.log
+          grep -q "Core architecture tests passed." build/audit/core-architecture-tests.log
+          godot --headless --path game --script res://tests/test_event_runtime.gd 2>&1 | tee build/audit/event-runtime-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/event-runtime-tests.log
+          grep -q "Data-driven event runtime tests passed." build/audit/event-runtime-tests.log
+          godot --headless --path game --script res://tests/test_quest_system.gd 2>&1 | tee build/audit/quest-system-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/quest-system-tests.log
+          grep -q "Data-driven quest system tests passed." build/audit/quest-system-tests.log
+          godot --headless --path game --script res://tests/test_event_action_executor.gd 2>&1 | tee build/audit/event-action-executor-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/event-action-executor-tests.log
+          grep -q "Event action transaction tests passed." build/audit/event-action-executor-tests.log
+          godot --headless --path game --script res://tests/test_story_event_integration.gd 2>&1 | tee build/audit/story-event-integration-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/story-event-integration-tests.log
+          grep -q "Story event and quest integration tests passed." build/audit/story-event-integration-tests.log
+          godot --headless --path game --script res://tests/test_calendar_rules.gd 2>&1 | tee build/audit/calendar-rules-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/calendar-rules-tests.log
+          grep -q "Calendar date and season tests passed." build/audit/calendar-rules-tests.log
+          godot --headless --path game --script res://tests/test_world_clock.gd 2>&1 | tee build/audit/world-clock-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-clock-tests.log
+          grep -q "World clock rollover tests passed." build/audit/world-clock-tests.log
+          godot --headless --path game --script res://tests/test_world_day_cycle.gd 2>&1 | tee build/audit/world-day-cycle-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-day-cycle-tests.log
+          grep -q "World day cycle tests passed." build/audit/world-day-cycle-tests.log
+          godot --headless --path game --script res://tests/test_npc_route_follower.gd 2>&1 | tee build/audit/npc-route-follower-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-route-follower-tests.log
+          grep -q "NPC route follower tests passed." build/audit/npc-route-follower-tests.log
+          godot --headless --path game --script res://tests/test_npc_route_recovery.gd 2>&1 | tee build/audit/npc-route-recovery-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/npc-route-recovery-tests.log
+          grep -q "NPC route blockage recovery tests passed." build/audit/npc-route-recovery-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd

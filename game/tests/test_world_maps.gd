@@ -9,6 +9,21 @@ func _run_checks() -> void:
 	var renderer := MapRenderer.new()
 	root.add_child(renderer)
 	var ids := ["street","home","market","school","factory","riverside","station","interior_home","interior_factory","interior_school"]
+	assert(renderer.load_map("street"), "Street map must load before building facade checks.")
+	var custom_building_count := 0
+	var world_objects := renderer.get_node("WorldObjects")
+	for child in world_objects.get_children():
+		if child is Sprite2D and child.texture != null and child.texture.resource_path.contains("/assets/world/buildings/"):
+			custom_building_count += 1
+			assert(child.texture.get_width() == 576, "Building facade width must match the authored 18-tile footprint.")
+	assert(custom_building_count == 4, "Street must render all four unique large building facades.")
+	var street_prop_count := 0
+	for child in world_objects.get_children():
+		if child is Sprite2D and child.texture != null and child.texture.resource_path.contains("/assets/world/props/"):
+			street_prop_count += 1
+			assert(child.texture.get_width() >= 48, "Street prop texture must have a readable authored size.")
+	assert(street_prop_count == 4, "Street must render bicycle, produce stall, lamp and laundry props.")
+	assert(renderer.get_node("MapCollision").get_child_count() >= 4, "Large street props must contribute collision shapes.")
 	for map_id in ids:
 		assert(renderer.load_map(map_id), "Map failed to load: " + map_id)
 		assert(renderer.map_size_px == Vector2(4096, 1792), "Map dimensions mismatch: " + map_id)

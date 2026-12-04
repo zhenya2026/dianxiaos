@@ -125,14 +125,32 @@ func load_map(map_id: String) -> bool:
 		var tile_index := int(object_data.get("tile", -1))
 		var tile_x := int(object_data.get("x", -1))
 		var tile_y := int(object_data.get("y", -1))
-		if tile_index < 0 or tile_index > 63 or tile_x < 0 or tile_x >= width or tile_y < 0 or tile_y >= height:
+		var asset_path := str(object_data.get("asset", ""))
+		var has_custom_asset := not asset_path.is_empty()
+		if (not has_custom_asset and (tile_index < 0 or tile_index > 63)) or tile_x < 0 or tile_x >= width or tile_y < 0 or tile_y >= height:
 			continue
 		var sprite := Sprite2D.new()
-		sprite.texture = atlas
-		sprite.region_enabled = true
-		sprite.region_rect = Rect2((tile_index % 8) * ATLAS_CELL, int(tile_index / 8) * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
 		var object_scale := 0.5
-		if tile_index in [48, 52]:
+		if has_custom_asset:
+			var custom_texture := load(asset_path) as Texture2D
+			if custom_texture == null:
+				push_warning("地图物件素材加载失败：" + asset_path)
+				continue
+			sprite.texture = custom_texture
+			sprite.centered = false
+			var asset_height_tiles := float(object_data.get("height_tiles", 13))
+			sprite.position = Vector2(tile_x * TILE_SIZE, (tile_y + asset_height_tiles) * TILE_SIZE)
+			sprite.offset = Vector2(0, -asset_height_tiles * TILE_SIZE)
+			object_scale = 1.0
+		else:
+			sprite.texture = atlas
+			sprite.region_enabled = true
+			sprite.region_rect = Rect2((tile_index % 8) * ATLAS_CELL, int(tile_index / 8) * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
+		if tile_index == 43:
+			object_scale = 1.45
+		elif tile_index == 44:
+			object_scale = 1.15
+		elif tile_index in [48, 52]:
 			object_scale = 1.25
 		elif tile_index == 31:
 			object_scale = 1.0
@@ -141,17 +159,22 @@ func load_map(map_id: String) -> bool:
 		elif tile_index in [41, 54, 55, 57, 59, 60, 63]:
 			object_scale = 0.85
 		sprite.scale = Vector2.ONE * object_scale
-		sprite.position = Vector2((tile_x + 0.5) * TILE_SIZE, (tile_y + 0.5) * TILE_SIZE)
+		if not has_custom_asset:
+			sprite.position = Vector2((tile_x + 0.5) * TILE_SIZE, (tile_y + 0.5) * TILE_SIZE)
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if str(object_data.get("layer", "world")) == "front":
 			foreground_root.add_child(sprite)
 		else:
 			object_root.add_child(sprite)
-		if tile_index in [32, 48, 52, 62]:
+		if not has_custom_asset and tile_index in [32, 48, 52, 62]:
 			_animated_objects.append({"node": sprite, "phase": float((tile_x * 7 + tile_y * 13) % 31) * 0.13, "base": sprite.rotation})
-		if tile_index == 63:
+		if not has_custom_asset and tile_index == 63:
 			_add_chimney_smoke(foreground_root, sprite.position + Vector2(0, -22))
-		if tile_index in WORLD_OBJECT_BLOCKERS:
+		if has_custom_asset:
+			var custom_collision: Array = object_data.get("collision", [])
+			if custom_collision.size() == 4:
+				_add_collision_to(collision_root, Vector2((tile_x + float(custom_collision[0])) * TILE_SIZE, (tile_y + float(custom_collision[1])) * TILE_SIZE), Vector2(float(custom_collision[2]) * TILE_SIZE, float(custom_collision[3]) * TILE_SIZE))
+		elif tile_index in WORLD_OBJECT_BLOCKERS:
 			_add_collision_to(collision_root, Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
 	for blocked_variant in blocked_rects:
 		if not (blocked_variant is Dictionary):
