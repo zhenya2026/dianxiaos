@@ -40,6 +40,7 @@ var fishing_system
 var relationship_system
 var fishing_skill := 0
 var fish_caught_total := 0
+var save_read_only := false
 var farm_plots: Array[Dictionary] = []
 
 var player: CharacterBody2D
@@ -2315,6 +2316,8 @@ func _update_world_lighting() -> void:
 			world_modulate.color = world_modulate.color.darkened(0.05)
 
 func _save_game() -> void:
+	if save_read_only:
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "schema_version", SAVE_SCHEMA_VERSION)
 	cfg.set_value("world", "day", day)
@@ -2349,7 +2352,8 @@ func _load_game() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		return	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
 	if schema_version < 1 or schema_version > SAVE_SCHEMA_VERSION:
-		push_warning("存档版本不受支持，已保留原文件且不会覆盖：" + str(schema_version))
+		save_read_only = true
+		push_warning("存档版本不受支持，当前会话进入只读模式，原文件不会被覆盖：" + str(schema_version))
 		return
 	day = int(cfg.get_value("world", "day", day))
 	calendar_year = int(cfg.get_value("world", "calendar_year", calendar_year))
