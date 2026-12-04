@@ -2359,7 +2359,8 @@ func _save_game() -> void:
 func _load_game() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
-		return	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
+		return
+	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
 	if schema_version < 1 or schema_version > SAVE_SCHEMA_VERSION:
 		save_read_only = true
 		push_warning("存档版本不受支持，当前会话进入只读模式，原文件不会被覆盖：" + str(schema_version))
