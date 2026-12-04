@@ -2254,14 +2254,23 @@ func _show_memories() -> void:
 
 func _show_relationships() -> void:
 	var names := {"wang":"王大爷", "fang":"方婶", "xiaoming":"小明", "laoliu":"刘大爷", "girl":"小女孩", "postman":"邮递员", "zhao":"赵师傅"}
+	var keepsakes := {"wang":"旧棋谱", "fang":"绣花布片", "xiaoming":"小明的画", "laoliu":"老秤砣", "girl":"压花书签", "postman":"旧明信片", "zhao":"赵师傅的钢尺"}
 	var lines: PackedStringArray = []
 	for key in ["wang", "fang", "xiaoming", "laoliu", "girl", "postman", "zhao"]:
 		if not met_npcs.has(key):
 			lines.append(str(names[key]) + "：还未相识")
 			continue
 		var relation: Dictionary = relationships.get(key, {})
-		lines.append("%s：熟悉 %d  ·  信任 %d  ·  亲近 %d  ·  尊重 %d" % [names[key], int(relation.get("familiarity", 0)), int(relation.get("trust", 0)), int(relation.get("closeness", 0)), int(relation.get("respect", 0))])
-	_show_dialogue("街坊关系", "\n".join(lines))
+		var closeness := int(relation.get("closeness", 0))
+		var milestone_text := "已完成两段个人回忆"
+		if closeness < 10:
+			milestone_text = "下一段回忆：亲近 %d/10" % closeness
+		elif closeness < 25:
+			milestone_text = "下一段回忆：亲近 %d/25" % closeness
+		var keepsake := str(keepsakes.get(key, ""))
+		var keepsake_text := "已珍藏" if int(bag.get(keepsake, 0)) > 0 else "尚未收到"
+		lines.append("%s：熟悉 %d · 信任 %d · 亲近 %d · 尊重 %d\n  %s\n  纪念物「%s」：%s" % [names[key], int(relation.get("familiarity", 0)), int(relation.get("trust", 0)), closeness, int(relation.get("respect", 0)), milestone_text, keepsake, keepsake_text])
+	_show_dialogue("街坊关系", "\n\n".join(lines))
 
 func _update_hud() -> void:
 	_update_weather()
