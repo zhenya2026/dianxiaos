@@ -805,7 +805,7 @@ func _refresh_npc_schedules(force: bool = false) -> void:
 		item.activity_label = activity_label
 		npc_data[index] = item
 
-func _update_npc_walk(_delta: float) -> void:
+func _update_npc_walk(delta: float) -> void:
 	# Show only the closest resident's activity caption; stacked labels obscure faces and scenery.
 	var nearest_label_index := -1
 	var nearest_label_distance := 142.0
@@ -874,6 +874,8 @@ func _update_npc_walk(_delta: float) -> void:
 				sprite_node.frame = 0
 				sprite_node.stop()
 			npc_data[index]["stride_distance"] = 0.0
+			npc_data[index]["blocked_timer"] = 0.0
+			npc_data[index]["repath_cooldown"] = maxf(0.0, float(item.get("repath_cooldown", 0.0)) - delta)
 			continue
 		sprite_node.position = base_position
 		sprite_node.scale = base_scale
@@ -896,6 +898,17 @@ func _update_npc_walk(_delta: float) -> void:
 				var stride_distance := float(item.get("stride_distance", 0.0)) + travelled
 				npc_data[index]["stride_distance"] = stride_distance
 				sprite_node.frame = STRIDE_SYNC.frame_index(stride_distance, sprite_node.sprite_frames.get_frame_count(walk_animation))
+			var blocked_state: Dictionary = NPC_ROUTE_FOLLOWER.update_stuck_timer(float(item.get("blocked_timer", 0.0)), delta, travelled, true)
+			var repath_cooldown := maxf(0.0, float(item.get("repath_cooldown", 0.0)) - delta)
+			item["blocked_timer"] = float(blocked_state.timer)
+			item["repath_cooldown"] = repath_cooldown
+			if bool(blocked_state.should_repath) and repath_cooldown <= 0.0 and world_map_renderer != null:
+				var replacement_route: PackedVector2Array = world_map_renderer.path_between(body.position, target)
+				if not replacement_route.is_empty():
+					item["path"] = replacement_route
+					item["path_index"] = 1 if replacement_route.size() > 1 else 0
+				item["repath_cooldown"] = 1.6
+			npc_data[index] = item
 			sprite_node.pause()
 
 func _build_ambient_grass() -> void:
