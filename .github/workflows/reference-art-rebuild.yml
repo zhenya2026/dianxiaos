@@ -163,6 +163,10 @@ jobs:
           grep -q 'func _show_travel_menu' game/scripts/main.gd
           grep -q 'func _travel_to_location' game/scripts/main.gd
           grep -q 'func _interact_location' game/scripts/main.gd
+          test -s game/data/quests/catalog.json
+          grep -q 'func _show_quest_board' game/scripts/main.gd
+          grep -q 'func _complete_quest_from_board' game/scripts/main.gd
+          grep -q 'GameEventActionExecutor' game/scripts/systems/event_action_executor.gd
           grep -q 'func _do_factory_work' game/scripts/main.gd
           grep -q 'func _start_repair_puzzle' game/scripts/main.gd
           grep -q 'func _choose_repair_step' game/scripts/main.gd
