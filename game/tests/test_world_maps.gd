@@ -24,6 +24,13 @@ func _run_checks() -> void:
 			assert(child.texture.get_width() >= 48, "Street prop texture must have a readable authored size.")
 	assert(street_prop_count == 4, "Street must render bicycle, produce stall, lamp and laundry props.")
 	assert(renderer.get_node("MapCollision").get_child_count() >= 4, "Large street props must contribute collision shapes.")
+	var custom_blocker_count := 0
+	for object_data in renderer.get_node("WorldObjects").get_children():
+		if object_data is Sprite2D and object_data.texture != null and (object_data.texture.resource_path.contains("/assets/world/buildings/") or object_data.texture.resource_path.contains("/assets/world/props/")):
+			custom_blocker_count += 1
+	assert(renderer.get_node("MapCollision").get_child_count() >= 8, "All large buildings and street props must contribute collision shapes.")
+	assert(renderer.navigation_grid.is_point_solid(Vector2i(9, 15)), "Supply coop footprint must block NPC navigation.")
+	assert(renderer.navigation_grid.is_point_solid(Vector2i(32, 14)), "Barber shop footprint must block NPC navigation.")
 	for map_id in ids:
 		assert(renderer.load_map(map_id), "Map failed to load: " + map_id)
 		assert(renderer.map_size_px == Vector2(4096, 1792), "Map dimensions mismatch: " + map_id)
