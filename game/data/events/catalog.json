@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "schema_version": 1,
+      "id": "wang_old_chess_friend",
+      "title": "王大爷的旧棋友",
+      "trigger": "npc_interaction",
+      "conditions": [
+        {
+          "type": "season_is",
+          "value": "spring"
+        },
+        {
+          "type": "relationship_at_least",
+          "key": "wang",
+          "value": 10
+        },
+        {
+          "type": "flag_false",
+          "key": "wang_old_chess_friend_heard"
+        }
+      ],
+      "steps": [
+        {
+          "command": "set_flag",
+          "args": {
+            "key": "wang_old_chess_friend_heard",
+            "value": true
+          }
+        },
+        {
+          "command": "modify_relationship",
+          "args": {
+            "npc_id": "wang",
+            "delta": 1
+          }
+        },
+        {
+          "command": "start_quest",
+          "args": {
+            "quest_id": "find_old_chess_friend"
+          }
+        }
+      ]
+    }
+  ]
+}
