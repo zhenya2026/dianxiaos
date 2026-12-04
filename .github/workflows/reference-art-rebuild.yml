@@ -247,6 +247,9 @@ jobs:
           godot --headless --path game --script res://tests/test_quest_system.gd 2>&1 | tee build/audit/quest-system-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/quest-system-tests.log
           grep -q "Data-driven quest system tests passed." build/audit/quest-system-tests.log
+          godot --headless --path game --script res://tests/test_event_action_executor.gd 2>&1 | tee build/audit/event-action-executor-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/event-action-executor-tests.log
+          grep -q "Event action transaction tests passed." build/audit/event-action-executor-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd
