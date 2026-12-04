@@ -20,17 +20,17 @@ func _run() -> void:
 	assert(resolved.get("ok", false) and resolved.get("started", false), runtime.last_error)
 	var actions: Array = resolved.get("actions", [])
 	assert(actions.size() == 3, "The interpreter should preserve the ordered action list.")
-	assert(actions[0].command == "set_flag")
-	assert(actions[1].command == "modify_relationship")
-	assert(actions[2].command == "start_quest")
+	assert(actions[0].get("command") == "set_flag")
+	assert(actions[1].get("command") == "modify_relationship")
+	assert(actions[2].get("command") == "start_quest")
 	assert(not state.world_flags.has("wang_old_chess_friend_heard"), "Resolution must not mutate game state.")
 	state.world_flags["wang_old_chess_friend_heard"] = true
-	assert(not runtime.resolve_event(event_data, state).started, "A completed one-shot event must not trigger again.")
+	assert(not runtime.resolve_event(event_data, state).get("started", false), "A completed one-shot event must not trigger again.")
 	state.world_flags.erase("wang_old_chess_friend_heard")
 	state.relationships["wang"] = 0
-	assert(not runtime.resolve_event(event_data, state).started, "Relationship gates must prevent early events.")
+	assert(not runtime.resolve_event(event_data, state).get("started", false), "Relationship gates must prevent early events.")
 	var invalid := event_data.duplicate(true)
-	invalid.steps[0].command = "execute_arbitrary_code"
+	invalid["steps"][0]["command"] = "execute_arbitrary_code"
 	assert(not runtime.resolve_event(invalid, state).ok, "Unknown commands must be rejected.")
 	print("Data-driven event runtime tests passed.")
 	quit()
