@@ -31,6 +31,7 @@ const QUEST_SYSTEM = preload("res://scripts/systems/quest_system.gd")
 const EVENT_ACTION_EXECUTOR = preload("res://scripts/systems/event_action_executor.gd")
 const EVENT_RUNTIME = preload("res://scripts/core/event_runtime.gd")
 const WORLD_DAY_CYCLE = preload("res://scripts/systems/world_day_cycle.gd")
+const NPC_ROUTE_FOLLOWER = preload("res://scripts/actors/npc_route_follower.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_SCHEMA_VERSION := 2
@@ -820,15 +821,11 @@ func _update_npc_walk(_delta: float) -> void:
 		var target: Vector2 = item.target
 		var route: PackedVector2Array = item.get("path", PackedVector2Array())
 		var route_index := int(item.get("path_index", 0))
-		var direction := Vector2.ZERO
-		if route_index < route.size():
-			var waypoint: Vector2 = route[route_index]
-			while route_index < route.size() - 1 and body.position.distance_to(waypoint) < 12.0:
-				route_index += 1
-				waypoint = route[route_index]
-			item["path_index"] = route_index
-			npc_data[index]["path_index"] = route_index
-			direction = waypoint - body.position
+		var steering: Dictionary = NPC_ROUTE_FOLLOWER.steering(body.position, route, route_index)
+		var direction: Vector2 = steering.direction
+		route_index = int(steering.route_index)
+		item["path_index"] = route_index
+		npc_data[index]["path_index"] = route_index
 		var activity_label: Label = item.activity_label
 		activity_label.visible = index == nearest_label_index
 		var sprite_node: Node2D = body.get_node("Sprite")
