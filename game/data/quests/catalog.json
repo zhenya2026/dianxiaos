@@ -7,25 +7,81 @@
       "description": "去供销社买些家里急用的东西，玉米面和鸡蛋都不能少。",
       "prerequisites": [],
       "objectives": [
-        {"id": "buy_cornmeal", "event": "purchase", "target_id": "玉米面", "required": 1},
-        {"id": "buy_eggs", "event": "purchase", "target_id": "鸡蛋", "required": 2}
+        {
+          "id": "buy_cornmeal",
+          "event": "purchase",
+          "target_id": "玉米面",
+          "required": 1
+        },
+        {
+          "id": "buy_eggs",
+          "event": "purchase",
+          "target_id": "鸡蛋",
+          "required": 2
+        }
       ],
       "rewards": [
-        {"type": "money", "amount": 8},
-        {"type": "flag", "key": "first_supply_trip_complete", "value": true}
+        {
+          "type": "money",
+          "amount": 8
+        },
+        {
+          "type": "flag",
+          "key": "first_supply_trip_complete",
+          "value": true
+        }
       ]
     },
     {
       "id": "help_repair_bicycle",
       "title": "帮街坊修车",
       "description": "和赵师傅聊聊修车的事，看看能不能帮上忙。",
-      "prerequisites": ["buy_household_goods"],
+      "prerequisites": [
+        "buy_household_goods"
+      ],
       "objectives": [
-        {"id": "talk_to_zhao", "event": "talk", "target_id": "zhao", "required": 1}
+        {
+          "id": "talk_to_zhao",
+          "event": "talk",
+          "target_id": "zhao",
+          "required": 1
+        }
       ],
       "rewards": [
-        {"type": "money", "amount": 3},
-        {"type": "flag", "key": "zhao_repair_lead_unlocked", "value": true}
+        {
+          "type": "money",
+          "amount": 3
+        },
+        {
+          "type": "flag",
+          "key": "zhao_repair_lead_unlocked",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "find_old_chess_friend",
+      "title": "替王大爷找老棋友",
+      "description": "王大爷提起一位多年没见的老棋友。去集市问问刘大爷，也许能打听到消息。",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "ask_laoliu",
+          "event": "talk",
+          "target_id": "laoliu",
+          "required": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "money",
+          "amount": 2
+        },
+        {
+          "type": "flag",
+          "key": "wang_old_chess_friend_reunited",
+          "value": true
+        }
       ]
     }
   ]
