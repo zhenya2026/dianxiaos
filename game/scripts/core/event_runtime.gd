@@ -11,6 +11,7 @@ const SUPPORTED_CONDITIONS := [
 	"flag_true", "flag_false", "season_is", "day_at_least",
 	"relationship_at_least", "has_item", "choice_is"
 ]
+const SUPPORTED_SEASONS := ["spring", "summer", "autumn", "winter"]
 
 var last_error := ""
 
@@ -27,7 +28,10 @@ func resolve_event(event_data: Dictionary, state: GameState, context: Dictionary
 	for condition_variant in conditions:
 		if not (condition_variant is Dictionary):
 			return _failure("事件条件必须是对象：" + event_id)
-		if not _condition_matches(condition_variant, state, context):
+		var condition: Dictionary = condition_variant
+		if not _validate_condition(condition):
+			return _failure("%s：%s" % [event_id, last_error])
+		if not _condition_matches(condition, state, context):
 			return {"ok": true, "started": false, "event_id": event_id, "actions": []}
 	var steps: Variant = event_data.get("steps", [])
 	if not (steps is Array) or steps.is_empty():
@@ -48,11 +52,39 @@ func resolve_event(event_data: Dictionary, state: GameState, context: Dictionary
 		actions.append({"command": command, "args": args.duplicate(true)})
 	return {"ok": true, "started": true, "event_id": event_id, "actions": actions}
 
-func _condition_matches(condition: Dictionary, state: GameState, context: Dictionary) -> bool:
+func _validate_condition(condition: Dictionary) -> bool:
 	var kind := str(condition.get("type", ""))
 	if kind not in SUPPORTED_CONDITIONS:
 		last_error = "不支持的事件条件：" + kind
 		return false
+	match kind:
+		"flag_true", "flag_false", "relationship_at_least", "has_item":
+			if str(condition.get("key", "")).is_empty():
+				last_error = "事件条件缺少 key：" + kind
+				return false
+		"season_is":
+			if str(condition.get("value", "")) not in SUPPORTED_SEASONS:
+				last_error = "事件季节条件无效。"
+				return false
+		"day_at_least", "relationship_at_least":
+			if not _is_number(condition.get("value", null)) or float(condition.get("value", -1)) < 0:
+				last_error = "事件数值条件必须是非负数：" + kind
+				return false
+		"has_item":
+			if not _is_number(condition.get("count", 1)) or int(condition.get("count", 1)) < 1:
+				last_error = "物品数量条件必须是正整数。"
+				return false
+		"choice_is":
+			if str(condition.get("value", "")).is_empty():
+				last_error = "选项条件缺少 value。"
+				return false
+	return true
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT]
+
+func _condition_matches(condition: Dictionary, state: GameState, context: Dictionary) -> bool:
+	var kind := str(condition.get("type", ""))
 	var key := str(condition.get("key", ""))
 	match kind:
 		"flag_true":
