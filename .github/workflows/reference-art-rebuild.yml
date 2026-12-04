@@ -265,6 +265,9 @@ jobs:
           godot --headless --path game --script res://tests/test_world_clock.gd 2>&1 | tee build/audit/world-clock-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/world-clock-tests.log
           grep -q "World clock rollover tests passed." build/audit/world-clock-tests.log
+          godot --headless --path game --script res://tests/test_world_day_cycle.gd 2>&1 | tee build/audit/world-day-cycle-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-day-cycle-tests.log
+          grep -q "World day cycle tests passed." build/audit/world-day-cycle-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd
