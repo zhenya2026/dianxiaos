@@ -91,6 +91,7 @@ func load_map(map_id: String) -> bool:
 				return false
 			var tile_image := _tile_image(tile_index)
 			ground_image.blit_rect(tile_image, Rect2i(0, 0, TILE_SIZE, TILE_SIZE), Vector2i(x * TILE_SIZE, y * TILE_SIZE))
+			_decorate_ground_tile(ground_image, tile_index, x, y)
 	var preview_image := ground_image.duplicate()
 	preview_image.resize(256, 112, Image.INTERPOLATE_NEAREST)
 	minimap_texture = ImageTexture.create_from_image(preview_image)
@@ -395,3 +396,54 @@ func _process(delta: float) -> void:
 		var sprite: Sprite2D = item.node
 		if is_instance_valid(sprite):
 			sprite.rotation = float(item.base) + sin(_elapsed * 1.1 + float(item.phase)) * 0.025
+
+
+## Adds deterministic surface variation so repeated ground atlas cells do not read as a flat grid.
+func _decorate_ground_tile(target: Image, tile_index: int, tile_x: int, tile_y: int) -> void:
+	var seed_value := posmod(tile_x * 92821 + tile_y * 68917 + tile_index * 31337, 2147483)
+	var origin := Vector2i(tile_x * TILE_SIZE, tile_y * TILE_SIZE)
+	if tile_index == 17:
+		# Old-town asphalt: fine aggregate, faded repairs and occasional hairline cracks.
+		for i in range(19):
+			seed_value = int(posmod(seed_value * 48271 + 1, 2147483))
+			var px := int(posmod(seed_value, 30)) + 1
+			seed_value = int(posmod(seed_value * 40699 + 17, 2147483))
+			var py := int(posmod(seed_value, 30)) + 1
+			var base := target.get_pixel(origin.x + px, origin.y + py)
+			var amount := 0.035 if i % 3 == 0 else -0.035
+			target.set_pixel(origin.x + px, origin.y + py, base.lightened(amount) if amount > 0.0 else base.darkened(-amount))
+		if posmod(tile_x * 7 + tile_y * 11, 13) == 0:
+			var crack_x := 5 + posmod(tile_x * 3 + tile_y, 18)
+			for step in range(7):
+				var cx := mini(30, crack_x + int(step / 3))
+				var cy := 8 + step * 2
+				var p := target.get_pixel(origin.x + cx, origin.y + cy)
+				target.set_pixel(origin.x + cx, origin.y + cy, p.darkened(0.16))
+	elif tile_index == 2:
+		# Uneven old stone slabs: chipped corners, warm grit and broken grout.
+		for i in range(8):
+			seed_value = int(posmod(seed_value * 48271 + 31, 2147483))
+			var px := 2 + int(posmod(seed_value, 28))
+			seed_value = int(posmod(seed_value * 40699 + 13, 2147483))
+			var py := 2 + int(posmod(seed_value, 28))
+			var p := target.get_pixel(origin.x + px, origin.y + py)
+			target.set_pixel(origin.x + px, origin.y + py, p.lightened(0.09) if i % 2 == 0 else p.darkened(0.08))
+		if posmod(tile_x + tile_y * 3, 5) == 0:
+			for step in range(5):
+				var gx := 9 + step * 2
+				var gy := 25 - step
+				var p := target.get_pixel(origin.x + gx, origin.y + gy)
+				target.set_pixel(origin.x + gx, origin.y + gy, p.darkened(0.13))
+	elif tile_index == 6:
+		# Grass verge: tiny clover, dry blades and darker tufts in irregular clusters.
+		for i in range(5):
+			seed_value = int(posmod(seed_value * 48271 + 7, 2147483))
+			var px := 3 + int(posmod(seed_value, 26))
+			seed_value = int(posmod(seed_value * 40699 + 23, 2147483))
+			var py := 3 + int(posmod(seed_value, 26))
+			var p := target.get_pixel(origin.x + px, origin.y + py)
+			var tint := Color(0.77, 0.79, 0.57, 1.0) if i % 2 == 0 else Color(0.35, 0.48, 0.29, 1.0)
+			target.set_pixel(origin.x + px, origin.y + py, p.lerp(tint, 0.22))
+			if px < 29:
+				var q := target.get_pixel(origin.x + px + 1, origin.y + py)
+				target.set_pixel(origin.x + px + 1, origin.y + py, q.lerp(tint, 0.16))
