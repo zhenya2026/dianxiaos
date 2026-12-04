@@ -224,6 +224,15 @@ func _build_navigation_grid(width: int, height: int, objects: Array, ground_rows
 			var cell := Vector2i(int(item.get("x", 0)), int(item.get("y", 0)))
 			if cell.x >= 0 and cell.x < width and cell.y >= 0 and cell.y < height:
 				navigation_grid.set_point_solid(cell, true)
+		var custom_collision: Array = item.get("collision", [])
+		if not str(item.get("asset", "")).is_empty() and custom_collision.size() == 4:
+			var left := int(floor(float(item.get("x", 0)) + float(custom_collision[0])))
+			var top := int(floor(float(item.get("y", 0)) + float(custom_collision[1])))
+			var right := int(ceil(float(item.get("x", 0)) + float(custom_collision[0]) + float(custom_collision[2])))
+			var bottom := int(ceil(float(item.get("y", 0)) + float(custom_collision[1]) + float(custom_collision[3])))
+			for block_y in range(maxi(0, top), mini(height, bottom)):
+				for block_x in range(maxi(0, left), mini(width, right)):
+					navigation_grid.set_point_solid(Vector2i(block_x, block_y), true)
 
 func path_between(start_world: Vector2, target_world: Vector2) -> PackedVector2Array:
 	if navigation_grid == null:
