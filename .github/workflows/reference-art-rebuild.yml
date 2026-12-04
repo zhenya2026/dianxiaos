@@ -3,7 +3,7 @@ name: Reference Art Rebuild - Validate and Build Android
 
 on:
   push:
-    branches: [reference-art-rebuild, godot-4.7.2-upgrade]
+    branches: [reference-art-rebuild, godot-4.7.2-upgrade, architecture-first-pass]
     paths:
       - "game/**"
       - ".github/workflows/reference-art-rebuild.yml"
@@ -238,6 +238,9 @@ jobs:
           godot --headless --path game --script res://tests/test_relationship_system.gd 2>&1 | tee build/audit/relationship-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/relationship-tests.log
           grep -q "Qinghe relationship milestone tests passed." build/audit/relationship-tests.log
+          godot --headless --path game --script res://tests/test_core_architecture.gd 2>&1 | tee build/audit/core-architecture-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/core-architecture-tests.log
+          grep -q "Core architecture tests passed." build/audit/core-architecture-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd
