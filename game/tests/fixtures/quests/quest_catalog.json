@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "buy_household_goods",
+      "title": "添置日用品",
+      "description": "去供销社买些家里急用的东西。",
+      "prerequisites": [],
+      "objectives": [
+        {"id": "buy_cornmeal", "event": "purchase", "target_id": "cornmeal", "required": 1},
+        {"id": "buy_eggs", "event": "purchase", "target_id": "eggs", "required": 2}
+      ],
+      "rewards": [
+        {"type": "money", "amount": 8},
+        {"type": "flag", "key": "first_supply_trip_complete", "value": true}
+      ]
+    },
+    {
+      "id": "help_repair_bicycle",
+      "title": "帮街坊修车",
+      "description": "带着买来的零件去找赵师傅。",
+      "prerequisites": ["buy_household_goods"],
+      "objectives": [
+        {"id": "talk_to_zhao", "event": "talk", "target_id": "zhao", "required": 1}
+      ],
+      "rewards": [
+        {"type": "relationship", "npc_id": "zhao", "amount": 2}
+      ]
+    }
+  ]
+}
