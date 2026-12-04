@@ -31,5 +31,14 @@ func _run() -> void:
 	var invalid := QuestSystem.new()
 	assert(not invalid.register_definitions([{"id":"broken","objectives":[{"id":"bad","event":"teleport","target_id":"x","required":1}]}]))
 	assert(not invalid.last_error.is_empty(), "Malformed quest data must provide an actionable error.")
+	var cyclic := QuestSystem.new()
+	assert(not cyclic.register_definitions([
+		{"id":"cycle_a","prerequisites":["cycle_b"],"objectives":[{"id":"a","event":"talk","target_id":"npc","required":1}]},
+		{"id":"cycle_b","prerequisites":["cycle_a"],"objectives":[{"id":"b","event":"talk","target_id":"npc","required":1}]}
+	]), "Cyclic prerequisites must be rejected.")
+	var invalid_reward := QuestSystem.new()
+	assert(not invalid_reward.register_definitions([
+		{"id":"bad_reward","objectives":[{"id":"objective","event":"talk","target_id":"npc","required":1}],"rewards":[{"type":"item","amount":2}]}
+	]), "Malformed reward payloads must be rejected before gameplay.")
 	print("Data-driven quest system tests passed.")
 	quit()
