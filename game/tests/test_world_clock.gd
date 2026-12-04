@@ -3,7 +3,7 @@ extends SceneTree
 const WorldClock = preload("res://scripts/world_clock.gd")
 
 func _initialize() -> void:
-	_run()
+	call_deferred("_run")
 
 func _run() -> void:
 	var no_rollover: Dictionary = WorldClock.advance(8 * 60 + 30, 15 * 60)
