@@ -24,7 +24,8 @@
         {"id": "talk_to_zhao", "event": "talk", "target_id": "zhao", "required": 1}
       ],
       "rewards": [
-        {"type": "relationship", "npc_id": "zhao", "amount": 2}
+        {"type": "money", "amount": 3},
+        {"type": "flag", "key": "zhao_repair_lead_unlocked", "value": true}
       ]
     }
   ]
