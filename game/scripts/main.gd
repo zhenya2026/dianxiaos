@@ -28,6 +28,7 @@ const FISHING_SYSTEM = preload("res://scripts/fishing_system.gd")
 const RELATIONSHIP_SYSTEM = preload("res://scripts/relationship_system.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
+const SAVE_SCHEMA_VERSION := 2
 const SAVE_PATH := "user://qinghe_rebuild_save.cfg"
 
 var FOOD_EFFECTS: Dictionary = {}
@@ -2315,6 +2316,7 @@ func _update_world_lighting() -> void:
 
 func _save_game() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "schema_version", SAVE_SCHEMA_VERSION)
 	cfg.set_value("world", "day", day)
 	cfg.set_value("world", "calendar_year", calendar_year)
 	cfg.set_value("world", "calendar_month", calendar_month)
@@ -2345,6 +2347,9 @@ func _save_game() -> void:
 func _load_game() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
+		return	var schema_version := int(cfg.get_value("meta", "schema_version", 1))
+	if schema_version < 1 or schema_version > SAVE_SCHEMA_VERSION:
+		push_warning("存档版本不受支持，已保留原文件且不会覆盖：" + str(schema_version))
 		return
 	day = int(cfg.get_value("world", "day", day))
 	calendar_year = int(cfg.get_value("world", "calendar_year", calendar_year))
