@@ -13,6 +13,11 @@ func save_state(state: GameState, slot_id: String = DEFAULT_SLOT) -> bool:
 		last_error = "存档状态或槽位编号无效。"
 		return false
 	var path := _slot_path(slot_id)
+	var absolute_directory := ProjectSettings.globalize_path("user://saves")
+	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
+	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
+		last_error = "无法创建存档目录，错误码：%d" % directory_error
+		return false
 	var temp_path := path + ".tmp"
 	var config := ConfigFile.new()
 	config.set_value("meta", "schema_version", CURRENT_SCHEMA_VERSION)
