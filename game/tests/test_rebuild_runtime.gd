@@ -453,8 +453,12 @@ func _run_runtime_checks() -> void:
 		if action is Button and action.text == "抛竿试试":
 			fishing_action_found = true
 	assert(fishing_action_found, "The fishing menu should provide a cast action.")
+	game.met_npcs.append("zhao")
+	game.relationships["zhao"] = {"familiarity":12,"trust":8,"closeness":12,"respect":3,"last_talk_day":game.day,"last_gift_day":0}
 	game._show_relationships()
 	assert(game.dialogue_text.text.contains("赵师傅"), "The relationship journal should list every resident, including Zhao.")
+	assert(game.dialogue_text.text.contains("亲近 12/25"), "The relationship journal should show progress toward the next personal memory.")
+	assert(game.dialogue_text.text.contains("赵师傅的钢尺"), "The relationship journal should list each resident keepsake.")
 	game.fishing_skill = 2
 	game.fish_caught_total = 6
 	saved_position = game.player.position
