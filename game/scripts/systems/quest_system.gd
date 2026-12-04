@@ -64,7 +64,7 @@ func _validate_definition(definition: Dictionary) -> bool:
 		var objective_id := str(objective.get("id", ""))
 		var event_type := str(objective.get("event", ""))
 		var target_id := str(objective.get("target_id", ""))
-		var required := objective.get("required", 1)
+		var required: Variant = objective.get("required", 1)
 		if objective_id.is_empty() or objective_ids.has(objective_id):
 			return _fail("任务目标 ID 为空或重复：" + str(definition.get("id", "")))
 		if event_type not in VALID_OBJECTIVE_EVENTS or target_id.is_empty():
