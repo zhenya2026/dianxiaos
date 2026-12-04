@@ -29,6 +29,7 @@ const RELATIONSHIP_SYSTEM = preload("res://scripts/relationship_system.gd")
 const GAME_STATE = preload("res://scripts/core/game_state.gd")
 const QUEST_SYSTEM = preload("res://scripts/systems/quest_system.gd")
 const EVENT_ACTION_EXECUTOR = preload("res://scripts/systems/event_action_executor.gd")
+const EVENT_RUNTIME = preload("res://scripts/core/event_runtime.gd")
 const RING_TARGETS := [30, 55, 78]
 const RING_WIND := [0, 4, -5]
 const SAVE_SCHEMA_VERSION := 2
@@ -43,6 +44,8 @@ var fishing_system
 var relationship_system
 var quest_system
 var quest_action_executor
+var event_runtime
+var event_definitions: Dictionary = {}
 var quest_state
 var fishing_skill := 0
 var fish_caught_total := 0
@@ -1362,9 +1365,12 @@ func _talk_to_npc(nearest: Dictionary) -> void:
 		relation["closeness"] = mini(100, int(relation.get("closeness", 0)) + 2)
 		relation["last_talk_day"] = day
 	relationships[npc_key] = relation
+	var story_event_text := _run_npc_story_event(npc_key)
 	_record_quest_progress("talk", npc_key, 1)
 	_refresh_story_stage()
 	var text := _npc_dialogue(body.name, first_meeting)
+	if not story_event_text.is_empty():
+		text += "\n\n" + story_event_text
 	var relationship_event := _check_relationship_milestone(npc_key)
 	if not relationship_event.is_empty():
 		text += "\n\n" + relationship_event
@@ -2434,9 +2440,62 @@ func _initialize_quest_system() -> void:
 	quest_system = QUEST_SYSTEM.new()
 	quest_action_executor = EVENT_ACTION_EXECUTOR.new()
 	quest_state = GAME_STATE.new()
+	event_runtime = EVENT_RUNTIME.new()
 	if not quest_system.load_collection("res://data/quests/catalog.json"):
 		push_error("任务数据加载失败：" + quest_system.last_error)
+	_load_event_definitions()
 	_sync_quest_state_from_legacy()
+
+
+func _load_event_definitions() -> void:
+	event_definitions.clear()
+	var file := FileAccess.open("res://data/events/catalog.json", FileAccess.READ)
+	if file == null:
+		push_error("剧情事件数据无法打开。")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not (parsed is Dictionary) or int(parsed.get("schema_version", 0)) != 1:
+		push_error("剧情事件数据结构或版本无效。")
+		return
+	var records: Variant = parsed.get("records", null)
+	if not (records is Array):
+		push_error("剧情事件数据缺少 records 数组。")
+		return
+	for record_variant in records:
+		if not (record_variant is Dictionary):
+			push_error("剧情事件定义必须是对象。")
+			continue
+		var event_id := str(record_variant.get("id", ""))
+		if event_id.is_empty() or event_definitions.has(event_id):
+			push_error("剧情事件 ID 为空或重复：" + event_id)
+			continue
+		event_definitions[event_id] = record_variant.duplicate(true)
+
+func _run_npc_story_event(npc_id: String) -> String:
+	var event_id := ""
+	if npc_id == "wang":
+		event_id = "wang_old_chess_friend"
+	if event_id.is_empty() or not event_definitions.has(event_id):
+		return ""
+	_sync_quest_state_from_legacy()
+	var relation: Dictionary = relationships.get(npc_id, {})
+	quest_state.relationships[npc_id] = int(relation.get("familiarity", 0))
+	var resolved: Dictionary = event_runtime.resolve_event(event_definitions[event_id], quest_state)
+	if not resolved.get("ok", false):
+		push_error("剧情事件解析失败：" + str(resolved.get("error", "")))
+		return ""
+	if not resolved.get("started", false):
+		return ""
+	var executed: Dictionary = quest_action_executor.execute(resolved.get("actions", []), quest_state, quest_system)
+	if not executed.get("ok", false):
+		push_error("剧情事件执行失败：" + str(executed.get("error", "")))
+		return ""
+	relation["familiarity"] = int(quest_state.relationships.get(npc_id, relation.get("familiarity", 0)))
+	relationships[npc_id] = relation
+	if not memories.has("王大爷提起了多年未见的老棋友"):
+		memories.append("王大爷提起了多年未见的老棋友")
+	_save_game()
+	return "王大爷聊起一位多年没见的老棋友，说起当年在厂门口下棋的日子，眼神里多了几分怀念。你答应替他向街坊打听打听。公告栏上也许会有新的纸条。"
 
 func _sync_quest_state_from_legacy() -> void:
 	if quest_state == null:
