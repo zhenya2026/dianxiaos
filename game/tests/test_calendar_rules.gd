@@ -3,7 +3,7 @@ extends SceneTree
 const CalendarRules = preload("res://scripts/calendar_rules.gd")
 
 func _initialize() -> void:
-	_run()
+	call_deferred("_run")
 
 func _run() -> void:
 	assert(CalendarRules.is_leap_year(2000), "Gregorian century years divisible by 400 are leap years.")
