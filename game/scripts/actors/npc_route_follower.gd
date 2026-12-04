@@ -17,3 +17,14 @@ static func steering(position: Vector2, route: PackedVector2Array, route_index: 
 		"route_index": index,
 		"arrived": arrived
 	}
+
+static func update_stuck_timer(current: float, delta: float, travelled: float, moving: bool, stuck_after: float = 1.4, movement_epsilon: float = 0.5) -> Dictionary:
+	var timer := maxf(0.0, current)
+	if not moving or travelled >= movement_epsilon:
+		timer = 0.0
+	else:
+		timer += maxf(0.0, delta)
+	var should_repath := moving and timer >= maxf(0.1, stuck_after)
+	if should_repath:
+		timer = 0.0
+	return {"timer": timer, "should_repath": should_repath}
