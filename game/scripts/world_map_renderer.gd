@@ -132,7 +132,9 @@ func load_map(map_id: String) -> bool:
 		sprite.region_enabled = true
 		sprite.region_rect = Rect2((tile_index % 8) * ATLAS_CELL, int(tile_index / 8) * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
 		var object_scale := 0.5
-		if tile_index in [48, 52]:
+		if tile_index == 43:
+			object_scale = 1.45
+		elif tile_index in [48, 52]:
 			object_scale = 1.25
 		elif tile_index == 31:
 			object_scale = 1.0
