@@ -2481,7 +2481,7 @@ func _show_quest_board() -> void:
 			lines.append("已办妥：" + str(definition.get("title", quest_id)))
 		elif status == "active":
 			var progress: Dictionary = entry.get("progress", {})
-			var objective_text: Array[String] = []
+			var objective_text := PackedStringArray()
 			for objective_variant in definition.get("objectives", []):
 				var objective: Dictionary = objective_variant
 				var current := int(progress.get(str(objective.get("id", "")), 0))
