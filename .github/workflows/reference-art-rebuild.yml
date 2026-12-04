@@ -259,6 +259,12 @@ jobs:
           godot --headless --path game --script res://tests/test_story_event_integration.gd 2>&1 | tee build/audit/story-event-integration-tests.log
           ! grep -q "SCRIPT ERROR" build/audit/story-event-integration-tests.log
           grep -q "Story event and quest integration tests passed." build/audit/story-event-integration-tests.log
+          godot --headless --path game --script res://tests/test_calendar_rules.gd 2>&1 | tee build/audit/calendar-rules-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/calendar-rules-tests.log
+          grep -q "Calendar date and season tests passed." build/audit/calendar-rules-tests.log
+          godot --headless --path game --script res://tests/test_world_clock.gd 2>&1 | tee build/audit/world-clock-tests.log
+          ! grep -q "SCRIPT ERROR" build/audit/world-clock-tests.log
+          grep -q "World clock rollover tests passed." build/audit/world-clock-tests.log
           test -s game/data/fishing/fish.json
           grep -q 'func resolve_cast' game/scripts/fishing_system.gd
           grep -q 'func advance_day' game/scripts/farming_system.gd
