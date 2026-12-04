@@ -1767,12 +1767,6 @@ func _advance_time(minutes_to_add: int) -> void:
 		if not memories.has(morning_memory):
 			memories.append(morning_memory)
 
-func _advance_calendar_date() -> void:
-	var next_date: Dictionary = CALENDAR_RULES.next_date(calendar_year, calendar_month, calendar_day)
-	calendar_year = int(next_date.year)
-	calendar_month = int(next_date.month)
-	calendar_day = int(next_date.day)
-
 func _season_name() -> String:
 	return CALENDAR_RULES.season_name(calendar_month)
 
