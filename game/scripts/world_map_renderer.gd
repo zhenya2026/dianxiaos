@@ -170,7 +170,11 @@ func load_map(map_id: String) -> bool:
 			_animated_objects.append({"node": sprite, "phase": float((tile_x * 7 + tile_y * 13) % 31) * 0.13, "base": sprite.rotation})
 		if not has_custom_asset and tile_index == 63:
 			_add_chimney_smoke(foreground_root, sprite.position + Vector2(0, -22))
-		if not has_custom_asset and tile_index in WORLD_OBJECT_BLOCKERS:
+		if has_custom_asset:
+			var custom_collision: Array = object_data.get("collision", [])
+			if custom_collision.size() == 4:
+				_add_collision_to(collision_root, Vector2((tile_x + float(custom_collision[0])) * TILE_SIZE, (tile_y + float(custom_collision[1])) * TILE_SIZE), Vector2(float(custom_collision[2]) * TILE_SIZE, float(custom_collision[3]) * TILE_SIZE))
+		elif tile_index in WORLD_OBJECT_BLOCKERS:
 			_add_collision_to(collision_root, Vector2(tile_x * TILE_SIZE + 8, tile_y * TILE_SIZE + 19), Vector2(16, 11))
 	for blocked_variant in blocked_rects:
 		if not (blocked_variant is Dictionary):
